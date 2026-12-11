@@ -19,3 +19,4 @@
 | [blader/napkin](napkin.md) | A per-repo runbook the agent keeps for itself. It records its own mistakes, your corrections and what worked in `.claude/napkin.md`, reads it at the start of ev… | 1 | 0 |
 | [danyuchn/first-principles-skill](first-principles-skill.md) | A first-principles thinking skill (a fork of tt-a1i/first-principles-skill) that adds a Phase 0, "Delete First": before solving a problem, ask whether it should… | 1 | 0 |
 | [paperclipai/paperclip](paperclip.md) | An open-source server and React UI that orchestrates a team of AI agents to run a business: org chart, budgets, governance and tasks, with Claude Code, Codex, Cursor… | 77 | 6 |
+| [stablyai/orca](orca.md) | An open-source agent IDE for running a fleet of Claude Code, Codex and other agents in parallel git worktrees, with orchestration, bots, diff review and mobile. Its skills drive Orca's CLI (worktrees, browser, Jira/Linear, emulators, plugins). | 12 | 0 |
