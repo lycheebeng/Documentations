@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making AI Worth Letting Go: Lauren Tan's method</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study summary of a translated method guide, edited to be scanned and reused
+   IDEA same Swiss timetable card as the other blog summaries: one picture, then numbered sections
+   PICTURE the five ways to stop a mistake, strongest first; the written-rule rung in red, where most people's reflex lands
+   COLOUR white ground, black ink, signal red for checks, one grey
+   TYPE Archivo wide 800 for titles + Archivo for text, monospace for file names
+   LAYOUT title, three claims and takeaways left, five-layer stack right; phone stacks them */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818);--tint:light-dark(#fde8ec,#2a1015)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.big{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p,li{max-width:70ch}
+.lead{font-size:19px;margin:0 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.meta a{color:inherit}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin:20px 0 0}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+.stat{border-top:3px solid var(--ink);padding:10px 0}
+.stat .big{font-size:clamp(26px,3.4vw,34px);color:var(--red);display:block}
+.stat span{font-size:14px;color:var(--grey)}
+.first{list-style:none;padding:0;margin:18px 0 0;display:grid}
+.first li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border-top:3px solid var(--ink);padding:10px 0}
+.first .big{font-size:30px;color:var(--red)}
+/* ladder */
+.stack{border:2px solid var(--ink)}
+.stack .bar{padding:8px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.rung{display:grid;grid-template-columns:3em 9em minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.rung:last-child{border-bottom:0}
+.rung .n{padding:12px 0 12px 14px;font-weight:800;font-stretch:112%;font-size:22px}
+.rung .lab{padding:12px 10px;font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2;border-right:1px solid var(--rule)}
+.rung .txt{padding:12px 14px;font-size:15px}
+.rung.hot{background:var(--tint)}
+.rung.hot .lab,.rung.hot .n{color:var(--red)}
+@media(max-width:480px){.rung{grid-template-columns:3em minmax(0,1fr)}.rung .lab{border-right:0;padding-bottom:0}.rung .txt{grid-column:2;padding-top:4px}}
+.cap{font-size:14px;color:var(--grey);margin-top:10px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+section{border-top:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-bottom:18px}
+.shead .big{font-size:clamp(44px,6vw,72px);color:var(--red)}
+.shead p{margin:0;color:var(--grey)}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,48px)}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{border-top:2px solid var(--ink);padding:14px 0 22px}
+.tip p{margin:6px 0}
+.tip ul,.tip ol{margin:6px 0;padding-left:1.2em}
+.why{color:var(--grey);font-size:15px}
+.do{font-weight:600}
+.tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);border:1px solid var(--rule);padding:0 5px;white-space:nowrap}
+blockquote{margin:6px 0 18px;padding:4px 0 4px 16px;border-left:4px solid var(--red);font-size:19px;font-weight:600;max-width:60ch}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink);font-size:14px}
+td:first-child{font-weight:800;font-stretch:112%;white-space:nowrap}
+.tbl{overflow-x:auto}
+tr.hot td{background:var(--tint)}
+tr.hot td:first-child{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);margin:8px 0 18px}
+.grid2 div{padding:14px;border:1px solid var(--rule)}
+.grid2 .hot{background:var(--tint)}
+.grid2 .hot b{color:var(--red)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+.prompt{border:2px solid var(--ink);margin:8px 0 18px}
+.prompt .head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.prompt pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--soft)}
+.copy{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+/* number sits in the padding, so mixed <b> and text stay on one line */
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:s;position:relative;border-top:2px solid var(--ink);padding:12px 0 12px 2.8em}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;font-weight:800;font-stretch:112%;font-size:24px;color:var(--red);line-height:1.1}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>Don't trust the model. Build an environment you can trust.</h1>
+<p class="lead">You can let an agent work alone when two things are true: the environment makes mistakes hard to make, and the agent hands back its own evidence when it's done. How clever the model is matters less than either.</p>
+<p class="meta">Summary of “讓 AI 值得放手” (Making AI Worth Letting Go), Cab (CabLate) organising Lauren Tan's (@poteto) posts, talks and pstack, 18 Nov 2026. Translated from Traditional Chinese. <a href="lauren-tan-let-ai-work.pdf">Original PDF</a> · <a href="2026-11-18-lauren-tan-let-ai-work.md">Full note (English)</a></p>
+<div class="stats" aria-label="The three claims">
+<div class="stat"><b class="big">Verify</b><span>is the bottleneck, not writing code</span></div>
+<div class="stat"><b class="big">Deep</b><span>before wide: no parallel runs for agents you don't trust</span></div>
+<div class="stat"><b class="big">Delete</b><span>text for agents as models get stronger</span></div>
+</div>
+<ol class="first" aria-label="Key takeaways">
+<li><span class="big">1</span><span><b>Ask two questions first.</b> If it's wrong, can it be undone? Can a program check whether it's right?</span></li>
+<li><span class="big">2</span><span><b>Name “done” and the evidence up front,</b> and build one fixed verification tool early. She calls it the most important skill she has.</span></li>
+<li><span class="big">3</span><span><b>Don't write a rule per mistake.</b> Start at the strongest layer and work down to where this mistake belongs.</span></li>
+</ol>
+</div>
+<div>
+<div class="stack" aria-label="Five ways to stop a mistake, strongest to weakest">
+<div class="bar">Five ways to stop one mistake, strongest first</div>
+<div class="rung"><span class="n">1</span><div class="lab">Change the structure</div><div class="txt">Make it impossible: data shapes, boundaries, one way to do each thing, ban easily misused APIs.</div></div>
+<div class="rung"><span class="n">2</span><div class="lab">Let machines block it</div><div class="txt">Types, lint and CI catch it, and the error message says how to fix it.</div></div>
+<div class="rung"><span class="n">3</span><div class="lab">Run it and verify</div><div class="txt">Tests, operating the real product, formal verification. Hand back before/after evidence.</div></div>
+<div class="rung hot"><span class="n">4</span><div class="lab">Write a little rule</div><div class="txt">Rules and skills only for things that need judgment. Nothing fails when a rule is skipped.</div></div>
+<div class="rung"><span class="n">5</span><div class="lab">Human review</div><div class="txt">The most expensive. Keep it for routine sampling and the final gate.</div></div>
+</div>
+<p class="cap">Most people's reflex is rung 4: a new line in the rules file after every mistake. The compiler merges her four correction levels and her “inverted trust pyramid” into this one list.</p>
+</div>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#trust">1 Climbing trust</a><a href="#verify">2 Verification</a><a href="#garden">3 Environment</a><a href="#correct">4 Corrections</a><a href="#brief">5 Briefing</a><a href="#letgo">6 Letting go</a><a href="#stages">7 Four stages</a><a href="#rules">8 The rules</a><a href="#pstack">9 pstack</a><a href="#noncode">10 Non-code work</a><a href="#limits">11 Don't copy</a>
+</nav>
+
+<section class="band" id="trust"><div class="wrap">
+<div class="shead"><span class="big">1</span><div><h2>Trust is climbed, and there's no shortcut</h2><p>Find where you're a “human relay”, then hand those jobs to the environment one at a time.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>The human relay</h3><p>She noticed she'd become the go-between for the agent and the debugging tools: she looked at every output herself and carried every signal by hand. So she kept asking: <em>where am I the bottleneck, and why does the agent need me to answer this?</em></p></div>
+<div class="tip"><h3>The long road</h3><p>One end: watching 1–5 sessions and reading every output. The other: agents merge on their own and she looks afterwards. The watching stage is the hardest to leave. It took her about six months to let agents merge while she slept, and she expects others to be faster. <span class="tag">self-reported</span></p></div>
+<div class="tip"><h3>A Michelin kitchen, not a factory</h3><p>The head chef no longer cooks every dish, but their name is still on what goes out. The job becomes running the kitchen.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="verify"><div class="wrap">
+<div class="shead"><span class="big">2</span><div><h2>Verification is the bottleneck</h2><p>Without it, more sessions just means more unchecked work.</p></div></div>
+<blockquote>“It compiles” only means it compiles. A confident reply with no evidence is a warning sign.</blockquote>
+<div class="tips">
+<div class="tip"><h3>Done is stated in the first message</h3><p>The report must say exactly which command ran and what it printed. Anything it couldn't run, it says plainly is unconfirmed.</p></div>
+<div class="tip"><h3>One fixed verification tool</h3><p>Her first skill at the company let the agent start the app like a person, click around, screenshot, record video and capture performance traces. Before that, every other skill still left her relaying.</p><p class="why">Without a fixed tool, each agent rebuilds its own different script. A skill is just a thin layer of instructions around the tool.</p></div>
+<div class="tip"><h3>The feature map</h3><p>A searchable list of what each feature does and how users reach it: “materialised memory”, updated daily, so a vague pointer like “that thing in the left sidebar” is enough.</p></div>
+<div class="tip"><h3>A check you haven't seen fail doesn't count</h3><p>Every new check must fail on a real past bug (or a deliberately broken version) before it's trusted.</p><p class="why">Verification proves it's <em>correct</em>, within what you checked. <em>Good</em> comes from structure, automated checks and sampled review. It's also expensive: she quotes “70% of tokens go to verification”.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="garden"><div class="wrap">
+<div class="shead"><span class="big">3</span><div><h2>The environment is the memory; the engineer is a gardener</h2><p>Agents copy whatever the codebase shows them, the good and the bad.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Workarounds become convention</h3><p>Leave a workaround and the next agent copies it. Add a comment explaining it and it looks like deliberate design. So she banned almost all comments and moved constraints into <b>lint error messages</b>, which the agent reads the moment it breaks the rule.</p><p class="why">Comments kept only for: licences, public API docs, links to outside explanations, and odd behaviour forced by a dependency.</p></div>
+<div class="tip"><h3>One way to do each thing</h3><p>Make the laziest path the right one. Her framework puts every feature in a fixed folder (an early version grew files tens of thousands of lines long) and bans one easily misused API outside the framework.</p></div>
+</div>
+<ol class="steps" aria-label="Cleaning order">
+<li><b>Block new cases</b> with a check.</li>
+<li><b>Clean out the old bad examples.</b></li>
+<li><b>Make sure verification is strong enough.</b> Many of the changes she ships are this cleanup, not features.</li>
+</ol>
+</div></section>
+
+<section class="band" id="correct"><div class="wrap">
+<div class="shead"><span class="big">4</span><div><h2>Fix the environment, not the agent</h2><p>Review is sampling. One odd session isn't a pattern; the second time is.</p></div></div>
+<div class="grid2">
+<div><b>Daily: sample and list.</b> An agent patrols for bad patterns but only logs them. A few days later a long list often turns out to be one cause, which one-by-one fixes would have hidden.</div>
+<div class="hot"><b>When it repeats: fix the environment</b> at the strongest layer: structure, then types/lint/CI, then tests, then a written rule only if it needs judgment.</div>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Keep rules from piling up</th><th>What she does</th></tr></thead>
+<tbody>
+<tr><td>Enforcement table</td><td>Record what enforces each rule.</td></tr>
+<tr class="hot"><td>Unenforced and broken</td><td>Promote it to a stronger layer in the same change.</td></tr>
+<tr><td>Can't happen any more</td><td>Delete the rule.</td></tr>
+<tr><td>Exceptions</td><td>Note it next to the exception with a reason, expiry date and approver. Never a blanket bypass.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="brief"><div class="wrap">
+<div class="shead"><span class="big">5</span><div><h2>Brief the goal, not the steps; plan with code</h2><p>Five things only. Don't hand over your guess at the cause: it locks the search onto one idea.</p></div></div>
+<div class="grid2">
+<div><b>Common mistake.</b> “Change line 40 of export.py to UTF-8, it's probably missing the BOM.”</div>
+<div class="hot"><b>Five things.</b> Goal, a pass/fail done check, the evidence you want, known facts, real constraints.</div>
+</div>
+<div class="prompt">
+<div class="head"><span>Five-part brief (the compiler's example)</span><button type="button" class="copy" data-copy="p1">Copy</button></div>
+<pre id="p1">Goal: fix the exported CSV report showing garbled text when opened in Excel.
+Done check: the exported file opens in Excel with Chinese text correct; column order and content unchanged.
+Evidence: the export test output after the fix, and a screenshot of the file opened in Excel.
+Known facts: it opens fine in a plain text editor; only Excel garbles it.
+Constraints: change only the export format; don't touch column content or the database.</pre>
+</div>
+<div class="tips">
+<div class="tip"><h3>Have it restate the job</h3><p>The most common failure is misread intent. For vague or messy requests, ask the agent to restate it in its own words before it starts: the cheapest moment to fix a misreading.</p></div>
+<div class="tip"><h3>“I don't believe in plans” means plan with code</h3><ul><li>Forks you can run: build throwaway prototypes side by side.</li><li>Shared things: write the usage docs first.</li><li>Cross-module changes: sketch types and interfaces first.</li></ul><p class="why">No adversarial review of plans with nothing real behind them: the reviewer invents risks. Small, obvious edits skip all this.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="letgo"><div class="wrap">
+<div class="shead"><span class="big">6</span><div><h2>Automation goes last, and text keeps shrinking</h2><p>Four gates before anything starts on its own.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>The four gates</h3><ol><li>You've done it by hand, or watched an agent do it.</li><li>The agent has your tools and signals.</li><li>Every stage hands in evidence and stops if it misses the bar.</li><li>You've read several full runs and turned repeat failures into checks.</li></ol></div>
+<div class="tip"><h3>Her stop list</h3><p>A dispatched agent follows the thresholds in its task, adds no gates, asks nothing, and stops only to: <b>deploy, delete data, force-push a shared branch, or message anyone outside the job.</b></p><p class="why">That's her environment, not a full permission table. Add your own red lines, such as spending money.</p></div>
+<div class="tip"><h3>The writer never approves</h3><p>Whoever decides it can ship isn't the agent that wrote it, and only the final version counts. Long runs keep a decision log, check it against what happened, get a review from another vendor's model, and end with “things that need your attention”.</p></div>
+<div class="tip"><h3>Keep deleting</h3><p>Sept 2026: 19 instructions deleted that the model no longer needed. Nov: an architecture skill cut from about 7,700 to about 900 characters <span class="tag">compiler measured</span>. Tuned to one model; retest when you switch.</p><p class="do">Have an agent read your past conversations, find what you keep correcting, and turn it into checks or skills.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="stages"><div class="wrap">
+<div class="shead"><span class="big">7</span><div><h2>Which stage are you at?</h2><p>The compiler's ladder, built from her four gates and trust curve. Stop at any gate you haven't passed.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Stage</th><th>What it looks like</th><th>Gate to get here</th><th>Do these rules</th></tr></thead>
+<tbody>
+<tr><td>0 Watching</td><td>1–5 sessions, you read every output. Use existing commands; no extra agents, no schedules.</td><td>Mistakes can be undone; a program can check correctness.</td><td>0, 1, 4, 7</td></tr>
+<tr class="hot"><td>1 Self-verifying</td><td>It runs the product and attaches evidence. You re-run a sample.</td><td>A fixed verification tool; it hands in evidence.</td><td>2, 3, 5, 6</td></tr>
+<tr><td>2 Let go</td><td>Same kind of task, many runs, no corrections. Parallel only in isolated workspaces.</td><td>Many runs without correction; isolated workspaces.</td><td>8–11</td></tr>
+<tr><td>3 Self-starting</td><td>Events trigger agents; you look afterwards and keep sampling.</td><td>Red lines, a budget cap and an escape hatch.</td><td>12</td></tr>
+</tbody></table></div>
+<p class="why">Don't skip stages, and never quietly loosen the done condition. Time spent running is never a done condition.</p>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+<div class="shead"><span class="big">8</span><div><h2>Thirteen rules for a small team on a budget</h2><p>The compiler's synthesis, not a list she published. Each has a test for “done”.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Rule</th><th>What to do</th><th>You're done when</th></tr></thead>
+<tbody>
+<tr><td>0 Two questions</td><td>Undoable? Checkable by a program?</td><td>If either is “no”, it never starts or approves itself.</td></tr>
+<tr><td>1 Log every correction</td><td>Read the tool-call log. Fix cheaply now if you can; write a rule only on the second occurrence. Irreversible harm (wrong email, deleted data, money): guard it at once.</td><td>Every rule traces back to a kind of failure.</td></tr>
+<tr class="hot"><td>2 Strongest layer first</td><td>Structure → machine check → test → one rule with a “what the mistake looks like” example. New checks must fail on the real bug.</td><td>Zero unenforced rules that keep breaking; zero rules for mistakes that can't happen.</td></tr>
+<tr><td>3 Fixed verification tool</td><td>Launch, check, operate, gather evidence, clean up, plus a feature map. On a budget, start with existing tests until the agent keeps writing throwaway scripts.</td><td>A vague pointer is enough for it to find, reproduce and screenshot the problem.</td></tr>
+<tr><td>4 Done = checkable output</td><td>What ran, the output, before/after. Untested claims labelled as guesses. No checks it could run handed back to you.</td><td>You can accept or reject from the report, and spot re-runs agree.</td></tr>
+<tr><td>5 Clean what you don't want copied</td><td>Block new, then clean old. Keep useful non-templates out of the default reading path.</td><td>You'd let it copy anything it reads by default.</td></tr>
+<tr><td>6 No notes for the next agent</td><td>Constraints go in check messages; drop incident stories from rule files. Keep concrete bad examples.</td><td>—</td></tr>
+<tr><td>7 Goal, not method</td><td>The five-part brief. Keep only sentences that change decisions; re-check when you switch models.</td><td>—</td></tr>
+<tr><td>8 Blind-test text changes</td><td>Real-looking task, agent doesn't know, read the logs, other-vendor judge. Cheap version: one or two tasks before and after.</td><td>—</td></tr>
+<tr><td>9 Prototype the answer</td><td>Two or three throwaway versions, interfaces first, docs first. Undoable doesn't mean authorised.</td><td>—</td></tr>
+<tr><td>10 Deep before wide</td><td>Without isolation or trusted checks, parallelise only on one problem (several solutions, reviewers, reproductions).</td><td>—</td></tr>
+<tr><td>11 Review evidence</td><td>Keep only findings a re-run proves; “nothing found” is valid. The writer doesn't review; review the final version.</td><td>—</td></tr>
+<tr><td>12 Automate last</td><td>By hand first, small units, escape hatch, budget cap that stops and reports.</td><td>—</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="pstack"><div class="wrap">
+<div class="shead"><span class="big">9</span><div><h2>pstack: her method as open-source skills</h2><p>Built around her way of working. Adapt it; don't swallow it whole.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Before installing</h3><ul><li>Start from nothing and log repeat failures, or install it and build a verification skill for your project first.</li><li>Add a skill only when the same failure happens twice.</li><li>It assumes GitHub PRs, cloud agents and several model vendors. Pick what fits.</li></ul></div>
+<div class="tip"><h3>Where</h3><p><code>github.com/cursor/plugins</code>, folder <code>pstack/</code>; the Claude Code build is <code>harness/pstack/claude-code/</code>. Five parts: a rigorous-mode entry, a dozen-plus playbooks, twenty-odd principles, dozens of skills, a ten-chapter guide.</p></div>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Her idea</th><th>pstack pieces</th></tr></thead>
+<tbody>
+<tr class="hot"><td>Verification is the bottleneck</td><td>create/maintain verification skill, measurement checklist, formal verification, state diagrams</td></tr>
+<tr><td>Fix the environment</td><td><code>/correct</code>, <code>/reflect</code>, “encode lessons into structure”</td></tr>
+<tr><td>Plan with code</td><td>prototype playbook, <code>/architect</code>, several solutions to one problem, <code>/interrogate</code></td></tr>
+<tr><td>Understand first</td><td><code>/how</code>, <code>/why</code>, <code>/recall</code>, restate in its own words</td></tr>
+<tr><td>Let go and audit</td><td><code>worker.md</code>, long-running playbook, <code>/show-me-your-work</code>, skill blind-test playbook</td></tr>
+<tr><td>Clean bad examples</td><td>clean bad code, clean comments, clean AI-sounding prose</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="noncode"><div class="wrap">
+<div class="shead"><span class="big">10</span><div><h2>Non-coding work: environment, examples, evidence</h2><p>What carries over. Automatic approval doesn't, because no program can tell whether content is good.</p></div></div>
+<div class="grid2">
+<div><b>Machines check true/false.</b> Links alive, sources exist, layout doesn't overflow, word count and format.</div>
+<div class="hot"><b>Humans judge good/bad.</b> Do the numbers support the conclusion? Does the argument hold? Is the tone right?</div>
+</div>
+<div class="tips">
+<div class="tip"><h3>What she said</h3><p>Domain expertise matters more; the bottleneck is stating intent clearly. Whether you can let go depends on whether the domain can be verified, and she has no answer for domains that can't.</p></div>
+<div class="tip"><h3>The compiler's mapping</h3><ul><li>Old drafts are templates: archive rejects with a reason, keep approved ones in a fixed place, good/bad pairs in a samples folder.</li><li>Render the deck or page as the fixed tool; report with screenshots and before/after.</li><li>Most corrections stay as written rules. Collect example pairs instead of forcing checks.</li><li>Reader test: a model that hasn't seen the draft answers questions about it. Wrong answers are leads, not verdicts.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="limits"><div class="wrap">
+<div class="shead"><span class="big">11</span><div><h2>What not to copy</h2><p>Her conditions aren't yours, and she says so herself.</p></div></div>
+<div class="stats" aria-label="Her numbers">
+<div class="stat"><b class="big">~3,000</b><span>merges a month, personally <span class="tag">self-reported</span></span></div>
+<div class="stat"><b class="big">~11,000</b><span>merges a month, whole team <span class="tag">self-reported</span></span></div>
+<div class="stat"><b class="big">~0.5%</b><span>revert rate; later fix-forwards not counted</span></div>
+</div>
+<div class="tips">
+<div class="tip"><h3>Her premises</h3><ul><li>Unlimited tokens. Upfront refactoring and checks cost a lot; weigh them against what they save.</li><li>Auto-merge rests on heavy refactoring and a locked-down internal framework that isn't open source.</li></ul></div>
+<div class="tip"><h3>Its limits</h3><ul><li>Formal verification is still experimental.</li><li>It's hard; installing pstack doesn't give it to you.</li><li>Tight environments annoy people; the agents absorb that friction.</li><li>It keeps changing: plan mode first in Jan 2026, prototypes instead of plans by Sept.</li></ul></div>
+</div>
+<p class="why">How the guide was made: 11 posts, 5 talks (about 3.5 hours), pstack source and 155 changelog entries; five models from different vendors raised 107 issues, each checked against the source. Compiler inferences and her self-reported numbers are labelled throughout. Start with “Loops You Can Trust” and the AI Engineer talk “All Code Is Slop (Except Mine)”, or pstack guide chapters 6 and 9 to act on it.</p>
+</div></section>
+
+<script>
+document.querySelectorAll('.copy[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}
+ catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1600);
+}));
+</script>
+</body>
+</html>

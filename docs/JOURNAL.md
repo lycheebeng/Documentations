@@ -531,3 +531,13 @@
 **Evidence:** `python course/check_course.py` prints "course OK" and its `--selftest` passes.
 
 **Next steps:** Add the `STAR_LISTS_PAT` and `CLAUDE_CODE_OAUTH_TOKEN` secrets to the new repo so the star-list sync workflow can run.
+
+## [2026-12-11] Translate and summarise the Lauren Tan PDF; add the note-summary-html skill
+
+**What was done:** Translated `notes/X/Lauren/lauren-tan-let-ai-work.pdf` (27 pages, Traditional Chinese) into a full English note (`2026-11-18-lauren-tan-let-ai-work.md`). Built a one-page HTML summary (`2026-11-18-lauren-tan-let-ai-work.html`) in the same style as the Addy Osmani summary. Captured the workflow as the `note-summary-html` skill (`.github/skills/`, linked from `.claude/skills/`). Also fixed `ol.steps` in all `course/*.html` files so numbered steps no longer split into one word per line.
+
+**Why:** The source is in Chinese, and a reusable skill keeps future summaries consistent with the Addy page.
+
+**Evidence:** `pypdfium2` extracted the text (`pdftotext` drops CJK). Headless screenshots at 1280 and 390 px show no horizontal overflow. `course/check_course.py` prints "course OK".
+
+**Next steps:** Check the translation against the PDF's diagrams, which were rebuilt from text only.
