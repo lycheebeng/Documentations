@@ -350,6 +350,7 @@ footer{color:var(--mute);font-size:14px}
 <section class="band alt" id="differ">
  <div class="wrap">
   <h2>Where sources differ</h2>
+  <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <div class="diff">
    <div><p><b>One agent vs many.</b> Lecture 8 says start with one agent and add more only for parallel or decoupled work. Google and Cursor add a separate reviewer agent. LangChain's GTM agent hands research to subagents in the background. <span class="src">[e] [n] [o]</span></p><p class="def">Default (Anthropic, lessons 6–7): one agent builds, and a separate fresh-context session reviews. Parallel agents only for independent tasks.</p></div>
    <div><p><b>Minimal vs layered harness.</b> Pi argues for four tools and no subagents, permissions, plan mode or todos. Google and LangChain add layers: guardrails, reviewers, runtime and governance. Lecture 6 notes that weaker models may need heavier harnesses. <span class="src">[c] [n] [o]</span></p><p class="def">Default: start minimal, and add a layer only for a failure you have actually seen. Remove pieces again to check they still help. No Anthropic or Addy note in your collection settles this.</p></div>
@@ -403,7 +404,7 @@ footer{color:var(--mute);font-size:14px}
  <div class="wrap">
   <h2>Sources</h2>
   <ul class="plain srcs" id="srcs"></ul>
-  <p><b>Gaps worth a note:</b> nothing in your notes compares MCP with plain CLI tools for coding agents. No Anthropic or Addy note covers memory systems or multi-agent topologies directly.</p>
+  <p><b>Gaps worth a note:</b> nothing in your notes compares MCP with plain CLI tools for coding agents (lesson 1 now has a short web-sourced note on it, pending intake). No Anthropic or Addy note covers memory systems or multi-agent topologies directly.</p>
   <p><a href="10-staying-the-engineer.html">← Lesson 10: Staying the engineer</a> · <a href="index.html">Course index →</a></p>
   <footer>Source links open your local notes when this file is opened from the repo.</footer>
  </div>

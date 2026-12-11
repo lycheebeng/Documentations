@@ -123,6 +123,7 @@ footer{color:var(--mute);font-size:14px}
  <div class="wrap">
   <p class="kicker"><a href="index.html" style="color:inherit">← Course index</a> · AI 101 · Lesson 8</p>
   <h1>Shipping and validation: did we build the right thing?</h1>
+  <div class="note recall"><b>Recall first, 2 minutes.</b> Answer these from memory before you open the answers. Testing yourself on earlier lessons sticks better than rereading them (see lesson 0). <ol><li>How many review rounds before you rethink the approach?<details><summary>Answer</summary>Three. (Lesson 7)</details></li><li>Who decides how many approvals a change needs?<details><summary>Answer</summary>The change's risk, not its author. A bot's approval never counts as a person's. (Lesson 7)</details></li><li>What counts as evidence that a change works?<details><summary>Answer</summary>Something ran it and you saw the result: a test run, a screenshot, the app driving the real flow. (Lesson 6)</details></li></ol></div>
   <ul class="tldr">
    <li><b>Done is not the PR</b>After you open a PR there's still red CI, review comments and merge conflicts. Hand those small tasks to an agent, and keep the design calls for yourself.</li>
    <li><b>Ship so you can undo</b>Put anything users will see behind a flag. Roll it out to staff, then a small slice, then everyone, and keep a one-step revert ready. Most mistakes then take minutes to undo.</li>
@@ -201,6 +202,13 @@ footer{color:var(--mute);font-size:14px}
   </ul>
   <h3>Make CI failures cheap to triage</h3>
   <p>Cloudflare's CI-triage agent runs a cheap deterministic step before the model sees anything. That step cuts 40 tools down to about 10 and pulls the PR number and error lines out of the logs. Then the model makes a single call. In the speaker's own figures, an offline run took 9.2s instead of 17.2s and cost 72% less. A live run used 1 call and 1,800 tokens instead of 6 calls and 40,000. <span class="src">[h]</span></p>
+  <h3>Disclosing agent work</h3>
+  <p class="note">⚠️ <b>Not from your notes.</b> This part comes from the course review's web research. Its [w…] sources have not been through intake yet.</p>
+  <ul class="plain">
+   <li><b>Label it.</b> Say in the PR which parts the agent wrote and how you checked them. Follow the project's AI-contribution policy if it has one.</li>
+   <li><b>The launcher isn't the approver.</b> GitHub's Copilot coding agent opens a draft PR, the person who asked for it can't approve it, and its CI runs need approval. <span class="src">[wms]</span> The same rule works for Claude.</li>
+   <li><b>Ownership is unsettled.</b> In the US, code that is mostly AI-generated is likely not copyrightable, which matters for licences. Check your employer's or project's policy. <span class="src">[wor]</span></li>
+  </ul>
  </div>
 </section>
 
@@ -371,6 +379,7 @@ footer{color:var(--mute);font-size:14px}
 <section class="band" id="differ">
  <div class="wrap">
   <h2>Where sources differ</h2>
+  <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <div class="diff">
    <div><p><b>Decide the metric first, or learn from the field?</b> Addy writes the success metric and kill date before building. The claude.ai team set targets up front too, but found some of their biggest wins (31% of loads shifting, the hidden reloads) only once they read field data after deploying. <span class="src">[v] [f]</span></p><p class="def">Default (Addy): write the metric and kill date first, then read field data after each deploy to find what you didn't predict.</p></div>
    <div><p><b>A human approves every PR, or a classifier decides?</b> The claude.ai project required at least one human approval on every PR. Katelyn Lesse describes a classifier that decides whether a PR needs a human at all or can merge by itself. <span class="src">[f] [l]</span></p><p class="def">Default (Anthropic, claude.ai post): one human approval. Let changes skip it only where an automatic check, like shadow traffic, covers the behaviour.</p></div>
@@ -434,6 +443,12 @@ disable-model-invocation: true
    <li>Turn the flag on, check that the badge appears and that the event fires. Turn it off and check that the badge is gone. That's your kill switch, tested.</li>
    <li><b>Stretch:</b> pick an item from Cadence's backlog, divide its estimate by 30, and sort what's in the way into the three piles.</li>
   </ol>
+  <p><b>Agent-off check, 5 min:</b> Without the agent, run the revert yourself. If you can't, that is what to study next. Note it in your reflection log (lesson 0).</p>
+  <h3>Capstone, stage 7 of 7 · weekly study streak</h3>
+  <p>Open the streak PR ready to ship. The exercise above is the warm-up; this stage adds to one feature that runs from lesson 2 to lesson 8. When this stage passes, build a second, smaller feature (for example a one-day streak freeze) using only the <a href="checklists.html" style="color:inherit">combined checklists</a>.</p>
+  <p><b>Rubric, all yes to pass.</b> Grade it yourself, or give the artifact and this rubric to a fresh Claude session and ask for yes or no with one line of evidence each.</p>
+  <ol><li>The streak sits behind a flag.</li><li>The PR names the metric and the kill date.</li><li>The revert plan is one step, and you have tried it.</li><li>The PR says what the agent wrote.</li></ol>
+  <p>⚠️ Course design from the course review, not from your notes.</p>
  </div>
 </section>
 
@@ -474,7 +489,8 @@ const done=[
  ["You can see it in production.","Logs or metrics show whether the feature is used and whether it works.","x, f"],
  ["Field data read after deploy.","If it improved, ratchet the gain in CI. If not, turn the flag off and iterate.","f"],
  ["Flags cleaned up.","Once a ramp is at 100% or a kill switch is no longer needed, remove the flag.","f"],
- ["Kill date honoured.","On the date, a feature that missed its threshold gets removed.","v"]
+ ["Kill date honoured.","On the date, a feature that missed its threshold gets removed.","v"],
+ ["Agent work disclosed.","The PR says what the agent wrote, and someone other than the person who launched the agent approves it.","wms"]
 ];
 const srcs=[
  ["p","The work after you open a PR","Addy Osmani on the Anthropic blog, Nov 2026","../notes/claude/blog/2026-11-24-the-work-after-you-open-a-pr.md","Nearly the same article in your Addy notes: ../notes/X/AddyOsmani/2026-11-25-a-practical-guide-to-shipping-with-claude-code.md"],
@@ -491,7 +507,9 @@ const srcs=[
  ["q","How to actually code with AI","Matt Pocock","../notes/youtube/How to Actually Code with AI (ft. Matt Pocock)_v2.md"],
  ["x","agent-skills (shipping-and-launch, observability-and-instrumentation)","GitHub repository note","../github_repositories/coding-like-engineer/agent-skills.md"],
  ["w","When to use skills","Crash-course notes","../notes/notes_for_crash_course/12-when-to-use-skills.md"],
- ["g","gsd-core (gsd-verify-work)","GitHub repository note","../github_repositories/save-tokens/gsd-core.md"]
+ ["g","gsd-core (gsd-verify-work)","GitHub repository note","../github_repositories/save-tokens/gsd-core.md"],
+ ["wms","GitHub Copilot coding agent (training module)","Microsoft Learn","https://learn.microsoft.com/en-us/training/modules/github-copilot-code-agent","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wor","Who owns the code Claude wrote?","O'Reilly Radar","https://oreilly.com/radar/who-owns-the-code-claude-wrote","⚠️ Web source, not from your notes: run it through intake before relying on it"]
 ];
 const KEY="ai101-l8-checks-v1";
 let saved={};

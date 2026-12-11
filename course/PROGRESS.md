@@ -78,3 +78,9 @@ Each agent replies with only the path, the line count and its top 5 findings.
 - All lessons are 42–61 KB (target was 30–40). Trim later if they read long.
 - Writers' unverified/left-out claims are listed in each lesson's "Where sources differ" or omitted; ⚠️ markers in L1 (hook config), L2 (ADR template), L3, L4 (skill-file details), L7 (receiving-review steps).
 - Next: read-through by user; course-intake skill.
+
+## 2026-12-11: changes from the research review
+- Applied the 12 recommendations in `reports/AI coding agents course review.md` to every lesson: "How to learn" section (L0), security section and MCP vs CLI (L1), brownfield planning (L3), headless/CI runs (L5), extra checks (L6), slopsquatting and DORA (L7), disclosing agent work (L8), measuring (L10); recall boxes L3–L10; agent-off checks; capstone stages L2–L8; "Second read" tags on "Where sources differ"; 7 new checklist rows.
+- New web sources use `w` keys and are marked ⚠️: they still need intake.
+- New `build_checklists.py` generates `checklists.html`; `check_course.py` now checks recall boxes and allows http sources.
+- The published artifact is now stale; republish when approved.

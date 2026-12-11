@@ -123,6 +123,7 @@ footer{color:var(--mute);font-size:14px}
  <div class="wrap">
   <p class="kicker"><a href="index.html" style="color:inherit">← Course index</a> · AI 101 · Lesson 6</p>
   <h1>Verification: evidence before claims</h1>
+  <div class="note recall"><b>Recall first, 2 minutes.</b> Answer these from memory before you open the answers. Testing yourself on earlier lessons sticks better than rereading them (see lesson 0). <ol><li>What are the four parts of a run contract?<details><summary>Answer</summary>Goal, stop condition, evidence, budget. (Lesson 5)</details></li><li>Why are you "the serial resource"?<details><summary>Answer</summary>Every agent's output queues for your judgement, so scale agents to your review rate. (Lesson 5)</details></li><li>What does "prove the bug" mean?<details><summary>Answer</summary>Get a test that fails because of the bug, fix it, and see the same test pass unchanged. (Lesson 4)</details></li></ol></div>
   <ul class="tldr">
    <li><b>Seen, not assumed</b>A change isn't done until something has run it and you've seen the evidence: screenshots, a test run, the app driving the real flow. "Looks right" is not evidence.</li>
    <li><b>Cheap and automatic</b>A <code>verify</code> skill that boots and exercises your app, plus tests, build and lint before anything leaves your machine.</li>
@@ -216,6 +217,13 @@ test("slugify is idempotent", () =&gt; {
   <h3>Independent suites beat self-written tests</h3>
   <p>Tests the agent didn't write can't share its blind spots. Jarred Sumner shipped a multi-million-line agent-written compiler mainly by running suites that already existed. He also checked that the tests <em>actually catch</em> real bugs, and posted hourly scorecards so regressions surface when many changes land at once. <span class="src">[j]</span></p>
   <p>The flip side: a weak verifier gets <em>worse</em> with more attempts. With false-positive unit tests, the more tries an agent gets, the likelier it passes with wrong code. <span class="src">[z]</span></p>
+  <h3>Checks your notes don't cover</h3>
+  <p class="note">⚠️ <b>Not from your notes.</b> This part comes from the course review's web research. Its [w…] sources have not been through intake yet.</p>
+  <ul class="plain">
+   <li><b>Secret scan as a gate.</b> Run a secret scanner on every diff before it leaves your machine, in a hook that fails closed (lesson 1, Security). <span class="src">[wsec]</span></li>
+   <li><b>Screenshot against the mockup.</b> For UI work, give the agent the design, have it compare its own screenshot side by side, and list every difference. <span class="src">[wbp]</span></li>
+   <li><b>Accessibility.</b> Add an automated accessibility check (axe-core or similar) to the verify skill, and tab through the new UI yourself once.</li>
+  </ul>
  </div>
 </section>
 
@@ -241,6 +249,7 @@ test("slugify is idempotent", () =&gt; {
 <section class="band" id="honest">
  <div class="wrap">
   <h2>Keeping your verifiers honest</h2>
+  <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <p>How the Claude Code team stops checks from rotting or being gamed. <span class="src">[a]</span></p>
   <div class="cards">
    <div><h3>Changes can't modify their own checks</h3><p>Code Review reads <code>REVIEW.md</code> from the base branch, never from the PR. A review of an out-of-date commit means nothing, so reviews run per commit.</p></div>
@@ -279,6 +288,7 @@ test("slugify is idempotent", () =&gt; {
 <section class="band" id="differ">
  <div class="wrap">
   <h2>Where sources differ</h2>
+  <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <div class="diff">
    <div><p><b>E2E first vs. unit tests first.</b> Anthropic: if you pick one kind, pick end-to-end. TDD skills (lesson 4) grow fast unit and integration tests one at a time.</p><p class="def">Default (Anthropic): use TDD to build the change and an end-to-end run to prove it. They aren't rivals.</p></div>
    <div><p><b>Rules in markdown vs. enforced checks.</b> Anthropic turns misses into lines in <code>CLAUDE.md</code>/<code>REVIEW.md</code>. Lauren Tan calls prose rules unenforceable because they go stale, and prefers lint rules and executable checks. <span class="src">[l]</span></p><p class="def">Default (Anthropic): write the rule where it's cheapest now; move a rule that keeps getting broken into a hook or lint rule.</p></div>
@@ -329,6 +339,12 @@ description: Run the web app and exercise a change end to end. Use before commit
    <li>Run it twice. If it ever fails, fix the skill until it is reliable.</li>
    <li><b>Stretch:</b> find one function in Cadence with a property (a formatter, a sort, a progress calculation) and ask Claude for a fast-check property test for it. Break the function on purpose and confirm the test goes red.</li>
   </ol>
+  <p><b>Agent-off check, 5 min:</b> Without the agent, plant a bug in the feature and find it using only your verify command. If you can't, that is what to study next. Note it in your reflection log (lesson 0).</p>
+  <h3>Capstone, stage 5 of 7 · weekly study streak</h3>
+  <p>Build a verify skill for the streak and get it passing twice in a row from a clean start. The exercise above is the warm-up; this stage adds to one feature that runs from lesson 2 to lesson 8.</p>
+  <p><b>Rubric, all yes to pass.</b> Grade it yourself, or give the artifact and this rubric to a fresh Claude session and ask for yes or no with one line of evidence each.</p>
+  <ol><li>It drives the real app and shows evidence (screenshot or output).</li><li>It passed twice in a row from a clean start.</li><li>The change could not edit the check.</li><li>A secret scan of the diff is clean.</li></ol>
+  <p>⚠️ Course design from the course review, not from your notes.</p>
  </div>
 </section>
 
@@ -346,7 +362,7 @@ description: Run the web app and exercise a change end to end. Use before commit
  <div class="wrap">
   <h2>Sources</h2>
   <ul class="plain srcs" id="srcs"></ul>
-  <p><b>Gaps worth a note:</b> security verification (scans, secrets); mutation testing in practice (only named in [q]); a worked property-testing tutorial.</p>
+  <p><b>Gaps worth a note:</b> security verification beyond the secret-scan gate above (which comes from web sources, pending intake); mutation testing in practice (only named in [q]); a worked property-testing tutorial.</p>
   <p><a href="05-implementation-loop.html">← Lesson 5: The implementation loop</a> · <a href="index.html">Course index</a> · <a href="07-code-review.html">Lesson 7: Code review →</a></p>
   <footer>Source links open your local notes when this file is opened from the repo.</footer>
  </div>
@@ -365,7 +381,8 @@ const done=[
  ["The test would have caught the bug.","For a fix, the new test fails without the fix and passes with it.","e"],
  ["No gaming.","The change didn't edit, skip or loosen the test or rule that judges it. No sleeps or retries added to make a flaky test pass.","a"],
  ["Three strikes.","If a check still fails after 3 fix attempts, stop and look yourself. The approach is probably wrong.","a, g"],
- ["Turn a miss into a rule.","If a bug got through, add a check, hook or line in CLAUDE.md/REVIEW.md so it can't happen twice. Prune old rules too.","a"]
+ ["Turn a miss into a rule.","If a bug got through, add a check, hook or line in CLAUDE.md/REVIEW.md so it can't happen twice. Prune old rules too.","a"],
+ ["Secrets scan clean.","A secret scanner ran on the diff and blocks on any hit.","wsec"]
 ];
 const srcs=[
  ["a","How the Claude Code team thinks about verification","Anthropic, Nov 2026","../notes/claude/blog/2026-11-16-how-the-claude-code-team-thinks-about-verification.md","Same article in your Addy notes: ../notes/X/AddyOsmani/2026-11-17-how-the-claude-code-team-thinks-about-verification.md"],
@@ -390,7 +407,9 @@ const srcs=[
  ["n","Your old prompts are making Claude worse","Lance Martin","../notes/youtube/Your Old Prompts Are Making Claude Worse - Lance Martin, Anthropic.md"],
  ["z","Building and evaluating AI agents","Sayash Kapoor","../notes/youtube/Building and evaluating AI Agents — Sayash Kapoor, AI Snake Oil.md"],
  ["d","Don't outsource the learning","Addy Osmani, May 2026","../notes/X/AddyOsmani/2026-05-17-dont-outsource-the-learning.md"],
- ["r","讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab","third-party summary, in Chinese","../notes/X/Lauren/lauren-tan-let-ai-work.pdf"]
+ ["r","讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab","third-party summary, in Chinese","../notes/X/Lauren/lauren-tan-let-ai-work.pdf"],
+ ["wsec","Claude Code security","Anthropic docs","https://code.claude.com/docs/en/security","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wbp","Claude Code best practices","Anthropic docs","https://code.claude.com/docs/en/best-practices","⚠️ Web source, not from your notes: run it through intake before relying on it"]
 ];
 const KEY="ai101-l6-checks-v2";
 let saved={};

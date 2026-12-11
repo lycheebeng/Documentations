@@ -148,7 +148,7 @@ footer{color:var(--mute);font-size:14px}
 </section>
 
 <nav class="nav" aria-label="Sections"><div class="wrap">
- <a href="#why">Why</a><a href="#loop">The loop</a><a href="#harness">Harness vs model</a><a href="#context">Context window</a><a href="#caching">Caching</a><a href="#boundaries">Phase boundaries</a><a href="#cost">Effort &amp; cost</a><a href="#seeing">Seeing like an agent</a><a href="#examples">Worked examples</a><a href="#pitfalls">Pitfalls</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
+ <a href="#why">Why</a><a href="#learn">How to learn</a><a href="#loop">The loop</a><a href="#harness">Harness vs model</a><a href="#context">Context window</a><a href="#caching">Caching</a><a href="#boundaries">Phase boundaries</a><a href="#cost">Effort &amp; cost</a><a href="#seeing">Seeing like an agent</a><a href="#examples">Worked examples</a><a href="#pitfalls">Pitfalls</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
 </div></nav>
 
 <main>
@@ -163,6 +163,25 @@ footer{color:var(--mute);font-size:14px}
    <div><h3>The scaffolding is shrinking</h3><p>Anthropic removed over 80% of Claude Code's system prompt for newer models with no measurable loss. Old rules and rituals now cost tokens and can confuse the model. <span class="src">[x] [l]</span></p></div>
    <div><h3>Tools shape what the model can do</h3><p>"Even the best designed tool doesn't work if Claude doesn't understand how to call it." You learn which tools work by reading what the model does with them. <span class="src">[s]</span></p></div>
   </div>
+ </div>
+</section>
+
+<section class="band" id="learn">
+ <div class="wrap">
+  <h2>How to learn with this course</h2>
+  <p class="note">⚠️ <b>Not from your notes.</b> This part comes from the course review's web research. Its [w…] sources have not been through intake yet.</p>
+  <p>How you use the agent decides whether you learn. In Anthropic's trial, 52 developers learned a new Python library. The AI group scored 50% on a quiz afterwards and the hand-coders 67%. The gap was widest on debugging, and the AI group was not significantly faster. People who handed the whole job over scored lowest. People who generated code and then asked questions until they understood it scored well. <span class="src">[wrct]</span> In a study of about 1,000 high-school students, unrestricted GPT-4 raised practice scores by 48%, but exam scores without AI came out 17% lower. A tutor version with guardrails removed most of the harm. <span class="src">[wbas]</span> Novices also tend to overrate how well they understand code the AI wrote. <span class="src">[wpra]</span></p>
+  <ul class="plain">
+   <li><b>Get a first win before lesson 1.</b> Open plain Claude Code in Cadence, with no rules file or skills, and ship one tiny change, such as a label fix or one test. Lesson 1 then fixes problems you have already seen.</li>
+   <li><b>Recall before you read.</b> From lesson 3 on, each lesson opens with three questions on earlier lessons. A review of ten study techniques rated only practice testing and spaced practice "high utility". <span class="src">[wdun]</span> Testing yourself beat rereading after two days and after a week. <span class="src">[wrk]</span></li>
+   <li><b>Predict, then run.</b> Before each command or prompt, write down what you expect. A wrong guess is the lesson.</li>
+   <li><b>Try before the worked example.</b> Struggling with a problem first and then studying the solution helps transfer more than instruction first. <span class="src">[wsk]</span> If you already know a topic, skim it and go to the exercise: detail that helps a beginner can slow down someone who knows it. <span class="src">[wkal]</span></li>
+   <li><b>Learning output style.</b> <code>/output-style learning</code> makes Claude leave <code>TODO(human)</code> markers for you to fill in and add "Insight" notes. It uses more tokens and drops some defaults, such as checking code with tests, so switch back for real work. <span class="src">[wos]</span></li>
+   <li><b>Agent-off check.</b> Every exercise ends with a five-minute task you do without the agent: explain the change, or find a planted bug.</li>
+   <li><b>Keep a reflection log.</b> One line per exercise: date, minutes, corrections you gave, whether verify passed first time, recall score. After three lessons, look for trends.</li>
+  </ul>
+  <h3>The capstone</h3>
+  <p>Lessons 2–8 carry one Cadence feature, a <b>weekly study streak</b>, from spec to ship. Each stage leaves an artifact (spec, tickets, red test, verify skill, triaged review, PR) and a yes/no rubric taken from that lesson's checklist. The short exercises stay as warm-ups. After stage 7, build a second, smaller feature using only the <a href="checklists.html">combined checklists</a>.</p>
  </div>
 </section>
 
@@ -231,6 +250,7 @@ footer{color:var(--mute);font-size:14px}
   </table></div>
   <h3>Context rot: the smart zone and the dumb zone</h3>
   <p>Models do worse as the window fills, even when the answer is in there. The phase-boundary notes call the early part of a session the <b>smart zone</b> and the late part the <b>dumb zone</b>; there is no exact cutoff. <span class="src">[p]</span> On OOLONG, accuracy fell from about 90–100% on short contexts to about 10% on long ones. <span class="src">[r]</span></p>
+  <p class="note">⚠️ <b>Not from your notes.</b> With 1M-token windows and auto-compaction, running out of room is now rare. Anthropic's 2026 best-practices page lists "manage the context window aggressively" among things you can stop doing. Keep the smart-zone idea, but clear between tasks for focus and cost, not because the window is full. <span class="src">[wbp]</span></p>
   <h3>Less, and later: progressive disclosure</h3>
   <p>Anthropic's newer approach is to load context when it's needed, not all up front. <span class="src">[x]</span></p>
   <ul class="plain">
@@ -378,6 +398,7 @@ footer{color:var(--mute);font-size:14px}
 <section class="band alt" id="differ">
  <div class="wrap">
   <h2>Where sources differ</h2>
+  <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <div class="diff">
    <div><p><b>Default effort.</b> Addy Osmani: start Opus 5.5 at medium, the shipped default. Lance Martin: without an eval, start with a stronger model at <em>low</em> effort and scale up only if needed. <span class="src">[m] [l]</span></p><p class="def">Default (Addy): medium. Try low on tasks you can check cheaply.</p></div>
    <div><p><b>Is compaction bad?</b> The phase-boundary notes call compact the lossy last resort. Addy's cost post treats it as a tool that pays back in ~10 turns when timed before a break. <span class="src">[p] [t]</span></p><p class="def">Default: avoid it mid-phase; when you do compact, do it before a pause and say what to keep.</p></div>
@@ -420,6 +441,7 @@ footer{color:var(--mute);font-size:14px}
    <li>Walk the decision tree for "now implement a change to progress". Would you continue, clear, hand off, use a subagent or compact? Write one sentence on why.</li>
    <li><b>Stretch:</b> ask the same question again in a new session at low effort, then at high. Compare turns, time and session cost.</li>
   </ol>
+  <p><b>Agent-off check, 5 min:</b> Without the agent, list what went into the context window on your last turn, in order. If you can't, that is what to study next. Note it in your reflection log (lesson 0).</p>
  </div>
 </section>
 
@@ -477,7 +499,16 @@ const srcs=[
  ["l","Your old prompts are making Claude worse","Lance Martin, Anthropic","../notes/youtube/Your Old Prompts Are Making Claude Worse - Lance Martin, Anthropic.md"],
  ["j","Is the agent harness dead?","Jediah Katz, SpaceXAI","../notes/youtube/Is the Agent Harness Dead — Jediah Katz, SpaceXAI.md"],
  ["r","LLMs for agent builders: context engineering","Michael Ryan, Stanford CS329Z","../notes/Stanford_AI/12 - LLMs for Agent Builders - Context Engineering - Stanford CS329Z Lecture 2 with Michael Ryan.md"],
- ["y","What are AI agents","Diyi Yang, Stanford CS329Z","../notes/Stanford_AI/13 - What Are AI Agents - Agentic Systems Explained - Stanford CS329Z Lecture 1 with Diyi Yang.md"]
+ ["y","What are AI agents","Diyi Yang, Stanford CS329Z","../notes/Stanford_AI/13 - What Are AI Agents - Agentic Systems Explained - Stanford CS329Z Lecture 1 with Diyi Yang.md"],
+ ["wbp","Claude Code best practices","Anthropic docs","https://code.claude.com/docs/en/best-practices","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wos","Output styles","Anthropic docs","https://code.claude.com/docs/en/output-styles","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wrct","How AI assistance impacts the formation of coding skills","Anthropic, Jan 2026","https://www.anthropic.com/research/AI-assistance-coding-skills","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wbas","Without guardrails, generative AI can harm education","Knowledge at Wharton (Bastani et al.)","https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wpra","The widening gap: benefits and harms of generative AI for novice programmers","Prather et al., 2024","https://arxiv.org/abs/2405.17739","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wdun","Improving students' learning with effective learning techniques","Dunlosky et al., 2013","https://scholars.duke.edu/publication/954654","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wrk","Test-enhanced learning","Roediger &amp; Karpicke, 2006","https://pubmed.ncbi.nlm.nih.gov/16507066/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wkal","Expertise reversal effect","Kalyuga, 2007","https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wsk","When problem solving followed by instruction works","Sinha &amp; Kapur","https://escholarship.org/content/qt89k7p1wr/qt89k7p1wr.pdf","⚠️ Web source, not from your notes: run it through intake before relying on it"]
 ];
 const KEY="ai101-l0-checks-v1";
 let saved={};

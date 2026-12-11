@@ -123,6 +123,7 @@ footer{color:var(--mute);font-size:14px}
  <div class="wrap">
   <p class="kicker"><a href="index.html" style="color:inherit">← Course index</a> · AI 101 · Lesson 10</p>
   <h1>Staying the engineer</h1>
+  <div class="note recall"><b>Recall first, 2 minutes.</b> Answer these from memory before you open the answers. Testing yourself on earlier lessons sticks better than rereading them (see lesson 0). <ol><li>pass@k vs pass^k?<details><summary>Answer</summary>pass@k: at least one of k tries works ("it can"). pass^k: all k work ("it does, every time"). (Lesson 9)</details></li><li>Where does a first eval set come from?<details><summary>Answer</summary>20–50 real failures from your bug tracker, support queue and manual checks. (Lesson 9)</details></li><li>A feature missed its metric by the kill date. What happens?<details><summary>Answer</summary>You kill it. (Lesson 8)</details></li></ol></div>
   <ul class="tldr">
    <li><b>Posture beats tool</b>In Anthropic's trial, people learning with AI scored 50% vs 67% without it. Inside the AI group, those who asked conceptual questions scored above 65%, and those who copy-pasted scored under 40%.</li>
    <li><b>Expect before you ask</b>Write down what you think the answer is before the agent gives you one. A mismatch is the moment you actually think.</li>
@@ -148,7 +149,7 @@ footer{color:var(--mute);font-size:14px}
 </section>
 
 <nav class="nav" aria-label="Sections"><div class="wrap">
- <a href="#why">Why</a><a href="#surrender">Cognitive surrender</a><a href="#learning">Learning &amp; judgment</a><a href="#thinking">Thinking habits</a><a href="#manager">Managing agents</a><a href="#craft">Writing &amp; tools</a><a href="#wellbeing">Wellbeing</a><a href="#future">What's left</a><a href="#examples">Worked examples</a><a href="#pitfalls">Pitfalls</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
+ <a href="#why">Why</a><a href="#surrender">Cognitive surrender</a><a href="#learning">Learning &amp; judgment</a><a href="#thinking">Thinking habits</a><a href="#manager">Managing agents</a><a href="#craft">Writing &amp; tools</a><a href="#wellbeing">Wellbeing</a><a href="#future">What's left</a><a href="#measuring">Measuring</a><a href="#examples">Worked examples</a><a href="#pitfalls">Pitfalls</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
 </div></nav>
 
 <main>
@@ -356,6 +357,19 @@ Check: run scripts/perf/team.sh and show before and after numbers.</code></pre>
  </div>
 </section>
 
+<section class="band" id="measuring">
+ <div class="wrap">
+  <h2>Measuring whether it helps</h2>
+  <p class="note">⚠️ <b>Not from your notes.</b> This part comes from the course review's web research. Its [w…] sources have not been through intake yet.</p>
+  <p>How fast it feels is a poor guide. In METR's 2025 trial, experienced open-source developers were 19% slower with AI tools while believing they were about 20% faster. <span class="src">[wmet]</span> METR's 2026 follow-up found a possible speed-up, but the confidence interval included zero, and METR calls it very weak evidence. <span class="src">[wmet2]</span> DORA's 2025 report found that AI use raised throughput but lowered delivery stability. <span class="src">[wdor]</span> Anthropic's skill-formation trial adds the learning cost: 50% vs 67% on a later quiz. <span class="src">[wrct]</span></p>
+  <ul class="plain">
+   <li><b>Keep the reflection log</b> from lesson 0: minutes, corrections, first-pass verify, recall score.</li>
+   <li><b>Compare like with like.</b> Take a few similar tasks, do some with the agent and some without, and time both.</li>
+   <li><b>Count what happens after merge:</b> reverts, bugs traced to the change, and how long it takes you to explain it a month later.</li>
+  </ul>
+ </div>
+</section>
+
 <section class="band alt" id="examples">
  <div class="wrap">
   <h2>Worked examples</h2>
@@ -386,6 +400,7 @@ Check: run scripts/perf/team.sh and show before and after numbers.</code></pre>
 <section class="band alt" id="differ">
  <div class="wrap">
   <h2>Where sources differ</h2>
+  <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <div class="diff">
    <div><p><b>Shaw and Nave: 73% or "nearly 80%"?</b> Both of Addy's notes give 1,372 participants. The May note says wrong answers were accepted "73% of the time" on trials where the AI was wrong. The July note says "nearly 80%" over ~10,000 trials, with accuracy ~15 points below the no-AI baseline and confidence up ~12%. These may be different measures, and your notes don't include the paper. <span class="src">[s] [j]</span></p><p class="def">Default: quote 73%, because that note says exactly what was measured. Say "roughly three in four" if you need a round figure.</p></div>
    <div><p><b>Anthropic's study: "17% lower" or 50% vs 67%?</b> The May note says the AI group scored "17% lower". The later note gives 50% vs 67%. That's 17 <em>points</em>, which is about 25% lower in relative terms (our arithmetic). <span class="src">[s] [l]</span></p><p class="def">Default: quote 50% vs 67%.</p></div>
@@ -419,6 +434,7 @@ Check: run scripts/perf/team.sh and show before and after numbers.</code></pre>
    <li><b>Small change.</b> Ask for one small progress-related change, such as showing "x of y lessons done" on a course page. Have it list the decisions and assumptions it made. Pick three lines at random and explain each one aloud. Then check the change in the browser yourself.</li>
    <li><b>Close the loop.</b> Write one thing the agent didn't check. Start a wrong-log file outside the repo and add its first line.</li>
   </ol>
+  <p><b>Agent-off check, 5 min:</b> Do your next small task with the agent off and time it. Add the time to your log. If you can't, that is what to study next. Note it in your reflection log (lesson 0).</p>
  </div>
 </section>
 
@@ -436,7 +452,7 @@ Check: run scripts/perf/team.sh and show before and after numbers.</code></pre>
  <div class="wrap">
   <h2>Sources</h2>
   <ul class="plain srcs" id="srcs"></ul>
-  <p><b>Gaps worth a note:</b> the primary Shaw and Nave paper and Anthropic's skill-formation paper (your notes only have Addy's summaries, which disagree on the figures); concrete ways to train junior engineers; any research on parallel agents and productivity (Tolinski mentions a disputed Stanford report but doesn't vouch for it).</p>
+  <p><b>Gaps worth a note:</b> the primary Shaw and Nave paper and Anthropic's skill-formation paper (your notes only have Addy's summaries, which disagree on the figures); concrete ways to train junior engineers; any research on parallel agents and productivity (Tolinski mentions a disputed Stanford report but doesn't vouch for it). Anthropic's skill-formation paper is now linked from the web as [wrct], pending intake.</p>
   <p><a href="09-evals.html">← Lesson 9: Evals</a> · <a href="index.html">Course index</a> · <a href="a-agent-theory.html">Appendix: Agent theory →</a></p>
   <footer>Source links open your local notes when this file is opened from the repo.</footer>
  </div>
@@ -457,7 +473,8 @@ const done=[
  ["Proved and not proved.","You can say what the green checks proved and what they would miss.","c"],
  ["Read it like you'll be paged.","You read the diff as if a junior wrote it, and it was small enough to understand.","s, m"],
  ["You'd sign it.","You would put your name on it and defend it to the person who maintains it.","c, t"],
- ["One line in the wrong-log.","If the agent got something wrong, write one sentence about it.","j"]
+ ["One line in the wrong-log.","If the agent got something wrong, write one sentence about it.","j"],
+ ["Measured, not felt.","You logged minutes, corrections and first-pass verify results instead of trusting how fast it felt.","wmet"]
 ];
 const srcs=[
  ["s","Cognitive surrender","Addy Osmani, May 2026","../notes/X/AddyOsmani/2026-05-06-cognitive-surrender.md"],
@@ -473,7 +490,11 @@ const srcs=[
  ["v","AI writes the code. So what's left for engineers?","Laurie Voss, Arize AI","../notes/youtube/AI Writes the Code. So What's Left for Engineers - Laurie Voss, Arize AI.md"],
  ["n","All code is slop (except mine)","Lauren Tan","../notes/youtube/All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI.md"],
  ["z","Building pi in a world of slop","Mario Zechner","../notes/youtube/Building pi in a World of Slop — Mario Zechner.md"],
- ["e","I made ChatGPT, now I'm building what's next","Jev CEO","../notes/youtube/Jev CEO I made ChatGPT, now I'm building what's next.md"]
+ ["e","I made ChatGPT, now I'm building what's next","Jev CEO","../notes/youtube/Jev CEO I made ChatGPT, now I'm building what's next.md"],
+ ["wmet","Measuring the impact of early-2025 AI on experienced open-source developer productivity","METR, Jul 2025","https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wmet2","Uplift update","METR, Feb 2026","https://metr.org/blog/2026-02-24-uplift-update/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wdor","State of AI-assisted software development (DORA 2025)","Google Cloud DORA","https://dora.dev/dora-report-2025/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wrct","How AI assistance impacts the formation of coding skills","Anthropic, Jan 2026","https://www.anthropic.com/research/AI-assistance-coding-skills","⚠️ Web source, not from your notes: run it through intake before relying on it"]
 ];
 const KEY="ai101-l10-checks-v1";
 let saved={};

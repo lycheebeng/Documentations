@@ -123,6 +123,7 @@ footer{color:var(--mute);font-size:14px}
  <div class="wrap">
   <p class="kicker"><a href="index.html" style="color:inherit">← Course index</a> · AI 101 · Lesson 3</p>
   <h1>Planning: slice the work before you hand it over</h1>
+  <div class="note recall"><b>Recall first, 2 minutes.</b> Answer these from memory before you open the answers. Testing yourself on earlier lessons sticks better than rereading them (see lesson 0). <ol><li>An agent keeps getting something wrong. What do you check before blaming the model?<details><summary>Answer</summary>The environment: did it have the right context, could it check its own work, was the task small and clear? (Lesson 0)</details></li><li>What is the ratchet?<details><summary>Answer</summary>Each real mistake becomes a fix in the strongest layer you can afford: structure → machine check → test → rule. (Lesson 1)</details></li><li>What is a validation contract, and when do you write it?<details><summary>Answer</summary>A short list of checkable "done" statements, invariants and limits, agreed before the agent writes code. (Lesson 2)</details></li></ol></div>
   <ul class="tldr">
    <li><b>Size the process to the work</b>A one-line fix goes straight to implementation. A feature gets a plan and tickets. Don't run every step on every task.</li>
    <li><b>Slice vertically</b>Each ticket cuts a thin path through every layer, can be checked on its own, says what blocks it, and fits one fresh session.</li>
@@ -148,7 +149,7 @@ footer{color:var(--mute);font-size:14px}
 </section>
 
 <nav class="nav" aria-label="Sections"><div class="wrap">
- <a href="#why">Why</a><a href="#sizing">Sizing</a><a href="#slicing">Slicing</a><a href="#plans">Plans</a><a href="#plan-mode">Plan mode</a><a href="#bounding">Bounding</a><a href="#workflows">Workflows</a><a href="#delegate">Delegate or keep</a><a href="#examples">Worked examples</a><a href="#pitfalls">Pitfalls</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
+ <a href="#why">Why</a><a href="#sizing">Sizing</a><a href="#slicing">Slicing</a><a href="#plans">Plans</a><a href="#plan-mode">Plan mode</a><a href="#bounding">Bounding</a><a href="#workflows">Workflows</a><a href="#delegate">Delegate or keep</a><a href="#brownfield">Brownfield</a><a href="#examples">Worked examples</a><a href="#pitfalls">Pitfalls</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
 </div></nav>
 
 <main>
@@ -321,6 +322,22 @@ footer{color:var(--mute);font-size:14px}
  </div>
 </section>
 
+<section class="band" id="brownfield">
+ <div class="wrap">
+  <h2>Planning in code you didn't write</h2>
+  <p class="note">⚠️ <b>Not from your notes.</b> This part comes from the course review's web research. Its [w…] sources have not been through intake yet.</p>
+  <p>Addy Osmani's brownfield playbook, Sep 2026: <span class="src">[wosm]</span></p>
+  <ul class="plain">
+   <li><b>Research pass first.</b> Before any plan, have the agent read the area and write a short memo that cites a file and line for each claim. Check the citations; the memo becomes the plan's context.</li>
+   <li><b>Mark zones.</b> Green: well tested, safe to change. Yellow: change with care. Red: untested, or money and auth. A human leads there.</li>
+   <li><b>Zero-risk first tasks.</b> Start with work that can't break anything (tests, docs, logging) to learn how the agent handles this codebase.</li>
+   <li><b>"Lock today's behavior before you let anything improve it."</b> Characterization tests pin what the code does now, right or wrong. Write them in a separate session from the one that makes changes, so it can't bend them.</li>
+   <li><b>A migration is done "when the old path is demonstrably gone"</b>, not when the new one works.</li>
+  </ul>
+  <p>DORA's 2025 report found that tightly coupled systems see little or no benefit from AI. <span class="src">[wdor]</span> In a tangled codebase, the first tickets may need to be decoupling work.</p>
+ </div>
+</section>
+
 <section class="band alt" id="examples">
  <div class="wrap">
   <h2>Worked examples</h2>
@@ -362,6 +379,7 @@ footer{color:var(--mute);font-size:14px}
 <section class="band alt" id="differ">
  <div class="wrap">
   <h2>Where sources differ</h2>
+  <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <div class="diff">
    <div><p><b>Plan mode vs. prototypes.</b> Addy and Anthropic: enter plan mode and iterate on the plan before coding. Lauren Tan (by Sep 2026): prototype the options in code instead, and write a plan only once the design is settled and needs splitting. <span class="src">[o] [q] [lt]</span></p><p class="def">Default (Addy): plan in plan mode; prototype when the open question is how something feels or fits.</p></div>
    <div><p><b>Detailed plans vs. goal and check.</b> Superpowers and gsd-core write detailed task-by-task plans. Addy says "Don't script the steps", Lauren gives five inputs and no steps, and Sumner avoided excessive planning. <span class="src">[s] [d] [v] [lt] [j]</span></p><p class="def">Default (Addy): goal, guardrails and definition of done; plan the decisions, not the keystrokes.</p></div>
@@ -403,6 +421,12 @@ footer{color:var(--mute);font-size:14px}
    <li>Open a fresh session and ask it to review the plan as a staff engineer. Fix the plan, not the tickets.</li>
    <li><b>Stretch:</b> in another fresh session, implement only the first unblocked ticket.</li>
   </ol>
+  <p><b>Agent-off check, 5 min:</b> Without the agent, draw the blocked-by order of your tickets. If you can't, that is what to study next. Note it in your reflection log (lesson 0).</p>
+  <h3>Capstone, stage 2 of 7 · weekly study streak</h3>
+  <p>Turn the streak spec into 3–5 tickets. The exercise above is the warm-up; this stage adds to one feature that runs from lesson 2 to lesson 8.</p>
+  <p><b>Rubric, all yes to pass.</b> Grade it yourself, or give the artifact and this rubric to a fresh Claude session and ask for yes or no with one line of evidence each.</p>
+  <ol><li>Each ticket is a vertical slice you can check on its own.</li><li>Each says what blocks it.</li><li>Each fits one fresh session.</li><li>The first ticket is the smallest and safest.</li></ol>
+  <p>⚠️ Course design from the course review, not from your notes.</p>
  </div>
 </section>
 
@@ -420,7 +444,7 @@ footer{color:var(--mute);font-size:14px}
  <div class="wrap">
   <h2>Sources</h2>
   <ul class="plain srcs" id="srcs"></ul>
-  <p><b>Gaps worth a note:</b> a worked example of estimating ticket size in tokens; how to slice data migrations; plan templates in the notes themselves (the ones quoted above come from installed skill files).</p>
+  <p><b>Gaps worth a note:</b> a worked example of estimating ticket size in tokens; how to slice data migrations (the brownfield section above comes from web sources, pending intake); plan templates in the notes themselves (the ones quoted above come from installed skill files).</p>
   <p><a href="02-idea-to-spec.html">← Lesson 2: From idea to spec</a> · <a href="index.html">Course index</a> · <a href="04-tdd.html">Lesson 4: TDD with an agent →</a></p>
   <footer>Source links open your local notes when this file is opened from the repo.</footer>
  </div>
@@ -433,7 +457,8 @@ const before=[
  ["Size the work first.","Is it a small obvious change, a bug, a feature or a product? Small changes skip the plan and go straight to implementation.","k, p, lt"],
  ["Have a spec.","Plans break down a spec or clear requirements. If you don't have one, go back to lesson 2.","s, g"],
  ["Question the estimate.","Divide the human estimate by 30, then sort what's in the way into real, inherited and verification constraints.","v"],
- ["Sort the two piles.","Isolated work can go to agents. Work where the judgement is the work (a weird bug, architecture) stays with you.","x"]
+ ["Sort the two piles.","Isolated work can go to agents. Work where the judgement is the work (a weird bug, architecture) stays with you.","x"],
+ ["Old behaviour locked.","In code you didn't write, characterization tests pin today's behaviour first, written in a separate session from the change.","wosm"]
 ];
 const done=[
  ["Every ticket is a vertical slice.","Each one cuts through every layer and can be demoed or checked on its own.","t, m"],
@@ -472,7 +497,9 @@ const srcs=[
  ["p","How to actually code with AI","Matt Pocock","../notes/youtube/How to Actually Code with AI (ft. Matt Pocock)_v2.md"],
  ["y","The multi-agent architecture that actually ships","Luke Alvoeiro, Factory","../notes/youtube/The Multi-Agent Architecture That Actually Ships — Luke Alvoeiro, Factory.md"],
  ["j","How to ship millions of lines of agent-written code","Jarred Sumner","../notes/youtube/How to Ship Millions of Lines of Agent-Written Code — Jarred Sumner, Anthropic.md"],
- ["ly","Rethinking Claude Code best practices","Lydia Hallie","../notes/youtube/Rethinking Claude Code Best Practices — Lydia Hallie, Anthropic.md"]
+ ["ly","Rethinking Claude Code best practices","Lydia Hallie","../notes/youtube/Rethinking Claude Code Best Practices — Lydia Hallie, Anthropic.md"],
+ ["wosm","Brownfield agentic engineering","Addy Osmani, Sep 2026","https://addyosmani.com/blog/brownfield-agentic-engineering/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wdor","State of AI-assisted software development (DORA 2025)","Google Cloud DORA","https://dora.dev/dora-report-2025/","⚠️ Web source, not from your notes: run it through intake before relying on it"]
 ];
 const KEY="ai101-l3-checks-v1";
 let saved={};

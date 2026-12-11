@@ -30,7 +30,11 @@ These rules apply to anyone editing the course, human or agent.
 - **Gaps.** Material not taken from the notes is marked `⚠️ Not from your notes`. Each lesson lists "Gaps worth a note".
 - **Claude only.** Principles are tool-agnostic, but the "In Claude Code" section names only Claude Code skills and commands.
 - **HTML is the source.** Each lesson is one self-contained HTML file. Lesson 6 also has a Markdown copy (`06-verification.md`); change both together.
-- **Check before you finish.** Run `python check_course.py` (add `--root <repo>` if `notes/` isn't next to this folder). It checks section order, that every `[x]` citation has a Sources entry, that every source file exists, and that every note is either cited or listed in [note-map.md](note-map.md). `--selftest` proves the checks work.
+- **Recall boxes.** Lessons 3–10 open with a `note recall` box: three questions on earlier lessons, answers in `<details>`. The checker enforces it.
+- **Web sources.** Sources not from `notes/` use keys starting with `w`, an `http` URL as the path, and the note "⚠️ Web source, not from your notes: run it through intake before relying on it".
+- **Exercises.** Every exercise ends with a five-minute agent-off check. Lessons 2–8 also carry one stage of the capstone (a weekly study streak) with a yes/no rubric.
+- **Checklists page.** `checklists.html` is generated: rerun `python build_checklists.py` after changing any lesson's `before` or `done` rows. Append new rows at the end, since ticks are stored by row index.
+- **Check before you finish.** Run `python check_course.py` (add `--root <repo>` if `notes/` isn't next to this folder). It checks section order, that every `[x]` citation has a Sources entry, that every source file exists, and that every note is either cited or listed in [note-map.md](note-map.md). It skips `index.html`, `checklists.html` and `http` sources. `--selftest` proves the checks work.
 
 ## What this version adds (course_general)
 

@@ -123,6 +123,7 @@ footer{color:var(--mute);font-size:14px}
  <div class="wrap">
   <p class="kicker"><a href="index.html" style="color:inherit">← Course index</a> · AI 101 · Lesson 9</p>
   <h1>Evals: measure it before you change it</h1>
+  <div class="note recall"><b>Recall first, 2 minutes.</b> Answer these from memory before you open the answers. Testing yourself on earlier lessons sticks better than rereading them (see lesson 0). <ol><li>What two things do you write down before you build a feature?<details><summary>Answer</summary>The metric it should move and a kill date. (Lesson 8)</details></li><li>How do you make a change easy to undo?<details><summary>Answer</summary>Put it behind a flag, roll out staff → small slice → everyone, keep a one-step revert ready. (Lesson 8)</details></li><li>How do you review the reviewer?<details><summary>Answer</summary>Turn past incidents into an eval for it, and turn comments you keep repeating into rules. (Lesson 7)</details></li></ol></div>
   <ul class="tldr">
    <li><b>Start from real failures</b>20–50 tasks from your bug tracker, support queue and the checks you already do by hand are "a great start". You don't need a big synthetic set to begin.</li>
    <li><b>Cheapest grader that fits</b>Code checks where you can, a rubric of yes/no claims for the fuzzy parts, and people to calibrate the judge. Grade what the agent produced, not every step it took.</li>
@@ -456,6 +457,7 @@ footer{color:var(--mute);font-size:14px}
 <section class="band" id="differ">
  <div class="wrap">
   <h2>Where sources differ</h2>
+  <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <div class="diff">
    <div><p><b>Grade the outcome vs grade the path.</b> Anthropic: "grade what the agent produced, not the path it took". Uber grades 80% of skill evals on trajectory. <span class="src">[a] [u]</span></p><p class="def">Default (Anthropic): grade outcomes; check the path only for steps that are real requirements (verify identity before a refund). For skills, where picking the right tool <em>is</em> the job, a trajectory score is reasonable.</p></div>
    <div><p><b>What pass rate to aim for.</b> Uber: 70–90% can be more useful than 100%. Anthropic: capability evals start low, regression evals sit near 100%. The blog warns at about 95%+. <span class="src">[u] [a] [h]</span></p><p class="def">Default (Anthropic): these are two different suites. Keep capability evals with headroom and regression evals near 100%.</p></div>
@@ -498,6 +500,7 @@ footer{color:var(--mute);font-size:14px}
    <li>Work out pass^2 for each side. Does the skill win by more than the difference between your two identical runs? Keep it, trim it, or delete it.</li>
    <li><b>Stretch:</b> move 2 tasks into a test set, change only the skill's description, and re-run. Keep the change only if the test tasks improve too.</li>
   </ol>
+  <p><b>Agent-off check, 5 min:</b> Without the agent, grade three outputs by hand and compare your grades with the grader's. If you can't, that is what to study next. Note it in your reflection log (lesson 0).</p>
  </div>
 </section>
 

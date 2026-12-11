@@ -376,6 +376,7 @@ Check: run scripts/perf/team.sh and show before and after numbers.</code></pre>
 <section class="band" id="differ">
  <div class="wrap">
   <h2>Where sources differ</h2>
+  <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <div class="diff">
    <div><p><b>Spec as the source vs. prototype as the spec.</b> Grove: the written spec is the primary artifact, version it like source code. <span class="src">[g]</span> Addy, on product discovery: "You're not a spec-writer anymore… The prototype is your spec. The learning log becomes your PRD." <span class="src">[v]</span></p><p class="def">Default (Addy): when you don't yet know <em>what</em> to build, prototype and test with users; once you've decided, write the spec down before building, because it is the thing you check against.</p></div>
    <div><p><b>Spec everything vs. skip it for small work.</b> Grove and Factory put a written spec and contract before every feature. Pocock and Warp skip the spec for small or unambiguous tasks. <span class="src">[g] [f] [p] [l]</span></p><p class="def">Default (Anthropic): always say what "done" means, even in one line; write a full spec when the work spans sessions or has decisions that are hard to undo. <span class="src">[d] [k]</span></p></div>
@@ -416,6 +417,12 @@ Check: run scripts/perf/team.sh and show before and after numbers.</code></pre>
    <li>Read the spec in <code>docs/specs/</code>. Check that every user story has at least one assertion in "Done when", and that each assertion could be checked by running Cadence (<code>npm run db:migrate; npm run db:seed; npm run dev</code>, then http://localhost:5173).</li>
    <li>Don't build it yet. <a href="03-planning.html" style="color:inherit">Lesson 3</a> turns this spec into tasks.</li>
   </ol>
+  <p><b>Agent-off check, 5 min:</b> Close Claude and rewrite two "Done when" lines from memory. Compare them with the file. If you can't, that is what to study next. Note it in your reflection log (lesson 0).</p>
+  <h3>Capstone, stage 1 of 7 · weekly study streak</h3>
+  <p>Grill yourself on Cadence's weekly study streak, then write its spec to <code>docs/capstone/streak-spec.md</code> with a "Done when" list. The exercise above is the warm-up; this stage adds to one feature that runs from lesson 2 to lesson 8.</p>
+  <p><b>Rubric, all yes to pass.</b> Grade it yourself, or give the artifact and this rubric to a fresh Claude session and ask for yes or no with one line of evidence each.</p>
+  <ol><li>You were grilled before you wrote anything, and the decisions are in the file.</li><li>Each new term (streak, week, study day) is defined once.</li><li>Every "Done when" line can be checked by a command or a click.</li><li>Out-of-scope items are written down.</li></ol>
+  <p>⚠️ Course design from the course review, not from your notes.</p>
  </div>
 </section>
 

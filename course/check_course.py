@@ -1,4 +1,4 @@
-"""Check the AI 101 HTML lessons: section order, citations, source files, unreviewed notes.
+"""Check the AI 101 HTML lessons: section order, recall boxes, citations, source files, unreviewed notes.
 
 Usage: python check_course.py [--root REPO]   # REPO holds notes/; default: this folder's parent
        python check_course.py --selftest     # prove the checks catch a broken course
@@ -32,9 +32,12 @@ def check(course, root):
     course, root = Path(course), Path(root)
     errors, cited = [], set()
     for page in sorted(course.glob("*.html")):
-        if page.name == "index.html":
+        if page.name in ("index.html", "checklists.html"):
             continue
         html = page.read_text(encoding="utf-8")
+        num = re.match(r"(\d+)-", page.name)
+        if num and 3 <= int(num.group(1)) <= 10 and 'class="note recall"' not in html:
+            errors.append(f"{page.name}: no recall box (lessons 3-10 open with one)")
         heads = [re.sub(r"<[^>]+>", "", h).strip() for h in H2.findall(html)]
         pos = [next((i for i, h in enumerate(heads) if h.startswith(want)), -1) for want in ORDER]
         if -1 in pos or pos != sorted(pos):
@@ -48,6 +51,8 @@ def check(course, root):
         for k in sorted(used - keys.keys()):
             errors.append(f"{page.name}: cites [{k}] but Sources has no [{k}]")
         for k, target in keys.items():
+            if target.startswith("http"):  # web source: no local file to check
+                continue
             path = (root / course.name / target).resolve()  # links assume the course sits in root
             if (root / "notes").exists() and not path.exists():
                 errors.append(f"{page.name}: source [{k}] missing file {target}")
@@ -72,7 +77,7 @@ def check(course, root):
 
 def selftest():
     good = ("".join(f"<h2>{h if isinstance(h, str) else h[0]}</h2>" for h in ORDER) + '<p>x <span class="src">[a]</span></p>\n'
-            'const done=[\n ["t","d","a"]\n];\nconst srcs=[\n ["a","T","by","../notes/a.md"]\n];\n')
+            'const done=[\n ["t","d","a"]\n];\nconst srcs=[\n ["a","T","by","../notes/a.md"],\n ["w","T","by","https://x.test/","n"]\n];\n')
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         (root / "notes").mkdir()
@@ -84,8 +89,9 @@ def selftest():
         (root / "notes" / "new.md").write_text("x", encoding="utf-8")
         bad = good.replace("[a]</span>", "[a] [q]</span>").replace("<h2>Pitfalls</h2>", "")
         (course / "02-y.html").write_text(bad.replace("../notes/a.md", "../notes/gone.md"), encoding="utf-8")
+        (course / "03-z.html").write_text(good, encoding="utf-8")
         errs = check(course, root)
-        for want in ("unreviewed note (cite it or add it to note-map.md): notes/new.md",
+        for want in ("03-z.html: no recall box", "unreviewed note (cite it or add it to note-map.md): notes/new.md",
                      "02-y.html: cites [q]", "02-y.html: sections", "02-y.html: source [a] missing file"):
             assert any(want in e for e in errs), (want, errs)
         (course / "note-map.md").write_text("| Source | Lessons | Status |\n|---|---|---|\n"

@@ -148,7 +148,7 @@ footer{color:var(--mute);font-size:14px}
 </section>
 
 <nav class="nav" aria-label="Sections"><div class="wrap">
- <a href="#why">Why</a><a href="#rules">Rules files</a><a href="#skills">Skills</a><a href="#hooks">Hooks &amp; permissions</a><a href="#subagents">Subagents &amp; memory</a><a href="#ratchet">The ratchet</a><a href="#workshop">Workshop first</a><a href="#packs">Skill packs</a><a href="#examples">Worked examples</a><a href="#pitfalls">Pitfalls</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
+ <a href="#why">Why</a><a href="#rules">Rules files</a><a href="#skills">Skills</a><a href="#hooks">Hooks &amp; permissions</a><a href="#security">Security</a><a href="#subagents">Subagents &amp; memory</a><a href="#ratchet">The ratchet</a><a href="#workshop">Workshop first</a><a href="#packs">Skill packs</a><a href="#examples">Worked examples</a><a href="#pitfalls">Pitfalls</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
 </div></nav>
 
 <main>
@@ -179,7 +179,7 @@ footer{color:var(--mute);font-size:14px}
    <tbody>
     <tr><td data-l="Put in"><b>The verify command</b></td><td data-l="Example">The command that runs your checks is "the single most useful line" in the file. <span class="src">[m]</span></td></tr>
     <tr><td data-l="Put in"><b>Gotchas the agent can't see</b></td><td data-l="Example">"keep types in one monolithic file and nowhere else"; an unreferenced legacy service. <span class="src">[c] [y]</span></td></tr>
-    <tr><td data-l="Put in"><b>Facts it needs all the time</b></td><td data-l="Example">Build commands, monorepo layout, team conventions. <span class="src">[s]</span></td></tr>
+    <tr><td data-l="Put in"><b>Facts it needs all the time</b></td><td data-l="Example">Build commands and team conventions. <span class="src">[s]</span> ⚠️ Leave out file layout: Anthropic's 2026 docs list "describe your architecture and file layout in CLAUDE.md" among things you can stop doing, because the agent can read the tree. <span class="src">[wbp]</span></td></tr>
     <tr><td data-l="Put in"><b>Pointers</b></td><td data-l="Example">"see docs/testing.md when writing tests": one line that says what the material is and when to load it. <span class="src">[w]</span></td></tr>
    </tbody>
   </table></div>
@@ -288,6 +288,28 @@ copilot plugin install agent-skills@addy-agent-skills</code></pre>
 
   <h3>Fewer, sharper tools</h3>
   <p>"Ten highly focused tools will always outperform fifty overlapping ones." Unverified tool servers can also inject bad instructions into your agent. Install what you can name a job for. <span class="src">[h]</span></p>
+
+  <h3>MCP or a CLI?</h3>
+  <p class="note">⚠️ <b>Not from your notes.</b> When a tool has a good CLI (<code>gh</code>, a database client), let the agent use it. Add an MCP server only when there is no CLI. Every connected server's tool definitions cost context: Anthropic reported 134K tokens of tool definitions in one setup before optimising. <span class="src">[wtu]</span> Turn off servers you aren't using, connect only to providers you trust, and approve a project's <code>.mcp.json</code> only after reading it. <span class="src">[wsec]</span></p>
+ </div>
+</section>
+
+<section class="band" id="security">
+ <div class="wrap">
+  <h2>Security: what the agent can reach</h2>
+  <p class="note">⚠️ <b>Not from your notes.</b> This part comes from the course review's web research. Its [w…] sources have not been through intake yet.</p>
+  <h3>The lethal trifecta</h3>
+  <p>Simon Willison's test: an agent can be turned against you when it has all three of <b>private data</b>, <b>untrusted content</b> and <b>a way to send data out</b>. Any text the model reads can carry instructions, so remove one leg. <span class="src">[wwil]</span> OWASP's Top 10 for agentic applications ranks agent goal hijack first. <span class="src">[wowa]</span></p>
+  <p><b>Untrusted content</b> is anything you didn't write: issues, PR comments, web pages, dependency READMEs, MCP tool output, and third-party skills and plugins.</p>
+  <h3>Rules match tool calls, not intent</h3>
+  <p>A deny rule on reading <code>.env</code> stops the Read tool. It doesn't stop a script the agent writes that opens <code>.env</code>. The sandbox does. Deny rules hold in every permission mode, so put the must-nevers there. <span class="src">[wbp]</span></p>
+  <ul class="plain">
+   <li><b>Secrets.</b> Deny reads of <code>.env</code> and keys, turn the sandbox on, and add a pre-commit secret-scan hook that fails closed: if the scanner errors, the commit is blocked.</li>
+   <li><b>Vet skills, plugins and MCP servers like dependencies.</b> Read them before you install, and prefer publishers you know. Anthropic does not audit MCP servers. <span class="src">[wsec]</span></li>
+   <li><b>Don't pipe untrusted content straight in.</b> When the agent has to work with outside web services, run it in a VM. <span class="src">[wsec]</span></li>
+  </ul>
+  <h3>What leaves your machine</h3>
+  <p>On consumer plans, your chats and code can be used for training if that setting is on, and opted-in data is kept for up to 5 years. Commercial plans don't train on it. Claude Code also keeps session transcripts on your machine in plain text for 30 days, so a secret the agent read stays on disk. <span class="src">[wdu]</span></p>
  </div>
 </section>
 
@@ -430,6 +452,7 @@ copilot plugin install agent-skills@addy-agent-skills</code></pre>
 <section class="band alt" id="differ">
  <div class="wrap">
   <h2>Where sources differ</h2>
+  <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <div class="diff">
    <div><p><b>Prose rules vs. enforcement.</b> Anthropic keeps facts and conventions in the rules file and turns misses into lines there. Lauren Tan rejects adding lines to AGENTS.md as inferior, because prose goes stale and can't be enforced; she converts every repeated correction into a lint rule, type or boundary. <span class="src">[s] [l]</span></p><p class="def">Default (Anthropic and Addy): facts in the rules file, must-nevers in hooks or permissions. A rule that keeps getting broken moves down to a check.</p></div>
    <div><p><b>Judgment vs. explicit rules.</b> Anthropic now gives the model judgment ("match the surrounding code") instead of rules. Lauren Tan bans patterns outright. Addy: "In most cases, you want the agent to make the call"; use enforcement only for hard requirements. <span class="src">[c] [l] [m]</span></p><p class="def">Default (Anthropic and Addy): judgment first, then a hard gate once you've seen the agent get it wrong.</p></div>
@@ -527,6 +550,7 @@ let s = ""; process.stdin.on("data", d =&gt; s += d).on("end", () =&gt; {
    <li><b>One ratchet turn (2 min).</b> Recall one mistake an agent made in Cadence. Write which layer its fix belongs in, and why not a lower one.</li>
    <li><b>Stretch:</b> write a small skill for "add a new course" with a trigger-style description and one Gotchas line. Start a fresh session, ask for a new course without naming the skill, and see whether it fires.</li>
   </ol>
+  <p><b>Agent-off check, 5 min:</b> Without the agent, write from memory the rule you added and say why it belongs in that layer. If you can't, that is what to study next. Note it in your reflection log (lesson 0).</p>
  </div>
 </section>
 
@@ -556,7 +580,8 @@ const before=[
  ["Write down the verify command.","Know the one command that tells you a change works (tests, types, lint). It is the most useful line in the rules file.","m"],
  ["Sort what you want into layers.","For each instruction ask: is it a fact (rules file), a procedure (skill), a side task (subagent) or a must-never (hook or permission)?","s"],
  ["Start small.","A rules file of a few lines and a skill of a few lines plus one gotcha. Grow them from real failures.","k, h"],
- ["Install packs selectively.","Pick the skills you can name a job for, not a whole pack.","u, e"]
+ ["Install packs selectively.","Pick the skills you can name a job for, not a whole pack.","u, e"],
+ ["Untrusted input fenced.","If the agent reads issues, web pages or MCP output, it can't also reach secrets and send data out. Remove one leg of the trifecta.","wwil, wsec"]
 ];
 const done=[
  ["Rules file is short and owned.","Under 200 lines, one owner, changes reviewed like code.","s"],
@@ -601,7 +626,13 @@ const srcs=[
  ["ua","Understand-Anything","Repo note","../github_repositories/research-and-understanding/Understand-Anything.md"],
  ["sa","security-audit-skill (Cloudflare)","Repo note","../github_repositories/coding-like-engineer/security-audit-skill.md"],
  ["gs","gsd-core","Repo note","../github_repositories/save-tokens/gsd-core.md"],
- ["ab","ai-agent-book","Repo note","../github_repositories/ai-learning/ai-agent-book.md"]
+ ["ab","ai-agent-book","Repo note","../github_repositories/ai-learning/ai-agent-book.md"],
+ ["wbp","Claude Code best practices","Anthropic docs","https://code.claude.com/docs/en/best-practices","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wsec","Claude Code security","Anthropic docs","https://code.claude.com/docs/en/security","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wwil","The lethal trifecta for AI agents","Simon Willison, Jun 2025","https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wowa","OWASP Top 10 for agentic applications (summary)","Palo Alto Networks","https://paloaltonetworks.com/blog/cloud-security/owasp-agentic-ai-security/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wdu","Data usage","Anthropic docs","https://code.claude.com/docs/en/data-usage","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wtu","Introducing advanced tool use","Anthropic engineering","https://anthropic.com/engineering/advanced-tool-use","⚠️ Web source, not from your notes: run it through intake before relying on it"]
 ];
 const KEY="ai101-l1-checks-v1";
 let saved={};

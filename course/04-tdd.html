@@ -123,6 +123,7 @@ footer{color:var(--mute);font-size:14px}
  <div class="wrap">
   <p class="kicker"><a href="index.html" style="color:inherit">← Course index</a> · AI 101 · Lesson 4</p>
   <h1>TDD with an agent: red first</h1>
+  <div class="note recall"><b>Recall first, 2 minutes.</b> Answer these from memory before you open the answers. Testing yourself on earlier lessons sticks better than rereading them (see lesson 0). <ol><li>"Never read .env": rules file or deny rule?<details><summary>Answer</summary>A deny rule or hook. Anything that must never happen goes in a deterministic layer, not prose. (Lesson 1)</details></li><li>Why get grilled before writing a spec?<details><summary>Answer</summary>It is the cheapest place to find a mistake: goal, scope and edge cases get settled before code exists. (Lesson 2)</details></li><li>Name three marks of a good ticket.<details><summary>Answer</summary>A vertical slice you can check on its own, it says what blocks it, and it fits one fresh session. (Lesson 3)</details></li></ol></div>
   <ul class="tldr">
    <li><b>Red first</b>A test written before the code can catch bugs. A test written after the code only confirms the decisions the agent already made.</li>
    <li><b>Prove the bug</b>For a fix, first get a test that fails because of the bug. Then fix it, and check that the same test now passes.</li>
@@ -266,6 +267,7 @@ footer{color:var(--mute);font-size:14px}
   </ul>
   <p class="note">⚠️ <b>Not from your notes.</b> The installed skills list the same exceptions. Superpowers names throwaway prototypes, generated code and config files. agent-skills says not to use TDD for "Pure configuration changes, documentation updates, or static content changes that have no behavioral impact."</p>
   <p>Lean on tests for solo or no-user projects only if "the tests are real". <span class="src">[r]</span> Before a migration, add tests first. <span class="src">[y]</span></p>
+  <p class="note">⚠️ <b>Not from your notes.</b> In code you didn't write, the first loop runs the other way: write <b>characterization tests</b> that pin what the code does today and see them <em>pass</em> on the old code. Then break the code on purpose and watch each one go red. Lesson 3 shows where they fit. <span class="src">[wosm]</span></p>
  </div>
 </section>
 
@@ -306,6 +308,7 @@ footer{color:var(--mute);font-size:14px}
 <section class="band alt" id="differ">
  <div class="wrap">
   <h2>Where sources differ</h2>
+  <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <div class="diff">
    <div><p><b>End-to-end first vs. many small tests.</b> Anthropic: if you pick one kind of test, pick end-to-end. <span class="src">[a]</span> Matt Pocock wants fast tests on deep modules. <span class="src">[p]</span> ⚠️ The installed agent-skills TDD skill suggests a pyramid of about 80% unit, 15% integration and 5% end-to-end.</p><p class="def">Default (Anthropic): use TDD to build the change at the narrowest seam that captures the behaviour, and an end-to-end run to prove the feature works.</p></div>
    <div><p><b>All tests up front vs. one at a time.</b> Factory writes a contract of hundreds of assertions before any code. <span class="src">[f]</span> ⚠️ Matt Pocock's installed skill calls writing all tests first "horizontal slicing" and an anti-pattern: one test, then its code, then the next.</p><p class="def">Default: write the acceptance criteria up front (Factory), but turn them into tests one at a time.</p></div>
@@ -344,6 +347,12 @@ footer{color:var(--mute);font-size:14px}
    <li>Ask for the smallest fix (if there was a bug), then check green. Finally, read the test diff: did anything other than your new test change?</li>
   </ol>
   <p>⚠️ Not from your notes: the course notes don't record Cadence's test runner, so step 2 lets Claude find it.</p>
+  <p><b>Agent-off check, 5 min:</b> Without the agent, break the code a different way. Predict whether your test catches it, then run it. If you can't, that is what to study next. Note it in your reflection log (lesson 0).</p>
+  <h3>Capstone, stage 3 of 7 · weekly study streak</h3>
+  <p>Write the first ticket's test and get it red. The exercise above is the warm-up; this stage adds to one feature that runs from lesson 2 to lesson 8.</p>
+  <p><b>Rubric, all yes to pass.</b> Grade it yourself, or give the artifact and this rubric to a fresh Claude session and ask for yes or no with one line of evidence each.</p>
+  <ol><li>You saw it fail before any app code changed.</li><li>It fails because the streak behaviour is missing, not because of an import or typo.</li><li>It enters through a public interface.</li><li>The diff touches no other test.</li></ol>
+  <p>⚠️ Course design from the course review, not from your notes.</p>
  </div>
 </section>
 
@@ -406,7 +415,8 @@ const srcs=[
  ["z","Building and evaluating AI agents","Sayash Kapoor","../notes/youtube/Building and evaluating AI Agents — Sayash Kapoor, AI Snake Oil.md"],
  ["h","mattpocock-skills (tdd, prototype)","Repo note","../github_repositories/coding-like-engineer/mattpocock-skills.md"],
  ["u","superpowers (test-driven-development)","Repo note","../github_repositories/coding-like-engineer/superpowers.md"],
- ["v","agent-skills (test-driven-development, constraint-driven-development)","Repo note","../github_repositories/coding-like-engineer/agent-skills.md"]
+ ["v","agent-skills (test-driven-development, constraint-driven-development)","Repo note","../github_repositories/coding-like-engineer/agent-skills.md"],
+ ["wosm","Brownfield agentic engineering","Addy Osmani, Sep 2026","https://addyosmani.com/blog/brownfield-agentic-engineering/","⚠️ Web source, not from your notes: run it through intake before relying on it"]
 ];
 const KEY="ai101-l4-checks-v1";
 let saved={};

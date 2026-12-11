@@ -123,6 +123,7 @@ footer{color:var(--mute);font-size:14px}
  <div class="wrap">
   <p class="kicker"><a href="index.html" style="color:inherit">← Course index</a> · AI 101 · Lesson 5</p>
   <h1>The implementation loop: let the agent run, keep the verdict</h1>
+  <div class="note recall"><b>Recall first, 2 minutes.</b> Answer these from memory before you open the answers. Testing yourself on earlier lessons sticks better than rereading them (see lesson 0). <ol><li>Which is the source of truth, the spec or the code?<details><summary>Answer</summary>The spec. Code is a lossy projection of it. (Lesson 2)</details></li><li>A one-line config fix: which process steps does it need?<details><summary>Answer</summary>Almost none: straight to implementation, a linter and a glance. Size the process to the work. (Lessons 3–4)</details></li><li>Your new test passed on its first run. What now?<details><summary>Answer</summary>It proves nothing yet. Break the code on purpose and watch it go red. (Lesson 4)</details></li></ol></div>
   <ul class="tldr">
    <li><b>Own the outer loop</b>The agent runs the inner loop: investigate, implement, verify, repeat. You own quality, the verdict on whether it ships, and answering for it.</li>
    <li><b>Autonomy follows verification</b>Write a run contract (goal, stop condition, evidence, budget). Hand a loop only as much autonomy as you can cheaply check.</li>
@@ -356,6 +357,9 @@ footer{color:var(--mute);font-size:14px}
     <p>One large doc went from about 3 GB of memory to about 180 MB, and the launch estimate dropped from over 500 pods to about 50. Inference was roughly <span class="result">$125,000</span> at list price; the author estimates a repeat at $3,000 to $10,000.</p></div>
    <div><h3><span class="n">3</span>1,000 agents, one database <span class="src">[k]</span></h3>
     <p>A lead agent and 999 helpers reproduced a formal proof of Fermat's Last Theorem in 28.7 hours. Early on, helpers judged 47 of 60 statements infeasible within budget; the team went on to prove most of them. Anthropic's takeaway: agents misjudge difficulty and give up, so human encouragement at those moments can help.</p></div>
+   <div><h3><span class="n">4</span>Headless runs and CI <span class="src">[wbp] [wgha]</span></h3>
+    <p>⚠️ Not from your notes. <code>claude -p "…"</code> runs one task without the interactive UI. Cap it with <code>--max-turns</code> and <code>--max-budget-usd</code>. <code>-p</code> shows neither the workspace-trust prompt nor the <code>.mcp.json</code> approval, so run it only in a checkout you trust.</p>
+    <p>The Claude GitHub Action answers <code>@claude</code> in issues and PRs, and only users with write access can trigger it. Give the workflow a timeout and a concurrency limit, protect <code>main</code> with a branch rule the job can't bypass, and watch its first runs.</p></div>
   </div>
  </div>
 </section>
@@ -379,6 +383,7 @@ footer{color:var(--mute);font-size:14px}
 <section class="band alt" id="differ">
  <div class="wrap">
   <h2>Where sources differ</h2>
+  <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <div class="diff">
    <div><p><b>How many agents?</b> Anthropic's chaos loop ran up to 30 sub-agents, and a research run used 1,000. Addy says most people can review a low single digit. Factory serialises writes, and Stanford's lecture says start with one agent. <span class="src">[x] [k] [t] [d] [i]</span></p><p class="def">Default (Addy): as many writers as you can review, usually a few, each isolated. Parallelise reads freely. The big Anthropic runs had strong automatic checks and invariants.</p></div>
    <div><p><b>Implement at low or medium effort?</b> Thariq implements at low and verifies at high. Addy's cost post says medium for well-scoped daily work and high when medium stalls. <span class="src">[e] [p]</span></p><p class="def">Default (Anthropic, both): medium for a scoped task. Use low when you plan to review and iterate quickly, and spend high effort on verification.</p></div>
@@ -397,6 +402,7 @@ footer{color:var(--mute);font-size:14px}
    <li><b>Steering:</b> Esc to stop; <code>/rewind</code> rolls back code and conversation. <span class="src">[m]</span></li>
    <li><b>Cloud:</b> <code>claude --cloud "..."</code> clones your remote at the current branch, so push first. Commits carry a <code>Claude-Session</code> trailer linking to the transcript. <span class="src">[c]</span></li>
    <li><b><code>/ship</code> watch:</b> pushes at most 3 times for an issue, then reports what it tried. It needs its own checkout, so use a separate worktree for your next task. On Windows, <code>/ship</code> opens the PR and reviews, but the watch doesn't start. <span class="src">[g]</span></li>
+   <li><b>⚠️ Parallel worktrees:</b> a <code>.worktreeinclude</code> file lists gitignored files (such as <code>.env.local</code>) to copy into each new worktree. Parallel agents all draw on the same usage limits, so five agents use up your plan five times as fast. <span class="src">[wcw]</span></li>
    <li><b>Skills you have installed:</b> <code>loop</code>, <code>schedule</code>, <code>superpowers:using-git-worktrees</code>, <code>superpowers:dispatching-parallel-agents</code>, <code>superpowers:subagent-driven-development</code>.</li>
   </ul>
   <h3>Prompts to copy</h3>
@@ -417,6 +423,12 @@ footer{color:var(--mute);font-size:14px}
    <li>Watch the first minute. Count your corrections. If two fail, start fresh with a better prompt. If you correct the same thing twice, add a line to Cadence's <code>CLAUDE.md</code>.</li>
    <li>When it stops, check <code>/usage</code> and answer: what changed, why is it safe, what happens if it's wrong? Checking it properly is lesson 6.</li>
   </ol>
+  <p><b>Agent-off check, 5 min:</b> Explain the diff to yourself line by line without asking Claude. If you can't, that is what to study next. Note it in your reflection log (lesson 0).</p>
+  <h3>Capstone, stage 4 of 7 · weekly study streak</h3>
+  <p>Implement the tickets under a written run contract. The exercise above is the warm-up; this stage adds to one feature that runs from lesson 2 to lesson 8.</p>
+  <p><b>Rubric, all yes to pass.</b> Grade it yourself, or give the artifact and this rubric to a fresh Claude session and ask for yes or no with one line of evidence each.</p>
+  <ol><li>The contract has goal, stop condition, evidence and budget.</li><li>You logged every correction you gave.</li><li>The run stopped at its stop condition or budget, or escalated.</li><li>Corrections you gave twice went into <code>CLAUDE.md</code>.</li></ol>
+  <p>⚠️ Course design from the course review, not from your notes.</p>
  </div>
 </section>
 
@@ -450,7 +462,8 @@ const before=[
  ["One writer per checkout.","Give each writing agent its own worktree or branch and split tasks along file boundaries. Parallelise read-only work freely.","c, d"],
  ["Set guardrails.","A turn or spend limit. For scheduled runs, cap at three to five times a normal run's cost.","m, a"],
  ["Pick the effort level.","Medium for well-scoped work, low for mechanical changes. Make sure the agent has a check it can run.","p, w"],
- ["Pilot first.","Run new or batch work on a few files, fix the prompt, and watch the first runs before leaving it alone.","m"]
+ ["Pilot first.","Run new or batch work on a few files, fix the prompt, and watch the first runs before leaving it alone.","m"],
+ ["Trifecta checked.","An unattended run that reads untrusted input has no secrets and no way to send data out (lesson 1, Security).","wwil, wsec"]
 ];
 const done=[
  ["Steered early.","You watched the first minute and corrected as soon as it went off course.","m"],
@@ -482,7 +495,12 @@ const srcs=[
  ["z","How to build a software factory that improves itself","Zach Lloyd, Warp","../notes/youtube/How to Build a Software Factory That Improves Itself - Zach Lloyd, Warp.md"],
  ["s","The true cost of AI coding","Scott Tolinski, Syntax","../notes/youtube/The True Cost of AI Coding — Scott Tolinski, Syntax.md"],
  ["i","Multi-agent systems: when more agents help or hurt","Stanford CS329Z, Michael Ryan","../notes/Stanford_AI/06 - Multi-Agent Systems - When More Agents Help or Hurt - Stanford CS329Z Lecture 8 with Michael Ryan.md"],
- ["r","讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab","third-party summary, in Chinese","../notes/X/Lauren/lauren-tan-let-ai-work.pdf"]
+ ["r","讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab","third-party summary, in Chinese","../notes/X/Lauren/lauren-tan-let-ai-work.pdf"],
+ ["wbp","Claude Code best practices","Anthropic docs","https://code.claude.com/docs/en/best-practices","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wgha","Claude Code GitHub Actions","Anthropic docs","https://code.claude.com/docs/en/github-actions","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wcw","Claude Code common workflows","Anthropic docs","https://code.claude.com/docs/en/common-workflows","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wsec","Claude Code security","Anthropic docs","https://code.claude.com/docs/en/security","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wwil","The lethal trifecta for AI agents","Simon Willison, Jun 2025","https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/","⚠️ Web source, not from your notes: run it through intake before relying on it"]
 ];
 const KEY="ai101-l5-checks-v1";
 let saved={};

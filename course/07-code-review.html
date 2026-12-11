@@ -123,6 +123,7 @@ footer{color:var(--mute);font-size:14px}
  <div class="wrap">
   <p class="kicker"><a href="index.html" style="color:inherit">← Course index</a> · AI 101 · Lesson 7</p>
   <h1>Code review: agents read first, people judge</h1>
+  <div class="note recall"><b>Recall first, 2 minutes.</b> Answer these from memory before you open the answers. Testing yourself on earlier lessons sticks better than rereading them (see lesson 0). <ol><li>What are the five steps of the debugging loop?<details><summary>Answer</summary>Reproduce → hypothesise → test the hypothesis → fix → keep the reproduction as a test. (Lesson 6)</details></li><li>What makes a check honest?<details><summary>Answer</summary>The change can't edit it, you've seen it fail, and every escaped bug becomes a new check. (Lesson 6)</details></li><li>What decides how much autonomy a loop gets?<details><summary>Answer</summary>How cheaply you can verify its output. (Lesson 5)</details></li></ol></div>
   <ul class="tldr">
    <li><b>Review is the bottleneck</b>Agents write code faster than people can read it. If you don't redesign review, code starts merging unread. Let agents do the first read, and spend human attention where the risk is.</li>
    <li><b>Tier by risk, not by author</b>The change sets how many people must approve: none for docs, one for normal changes, two for risky ones. A bot's approval never counts as a person's.</li>
@@ -157,7 +158,7 @@ footer{color:var(--mute);font-size:14px}
   <h2>Why it works</h2>
   <div class="why">
    <div><h3>Reading used to be faster than writing</h3><p>Review worked because reading a change took less time than writing it. Agents flipped that. "The hard part of engineering moved from writing code to deciding whether to trust it." <span class="src">[b]</span></p></div>
-   <div><h3>Volume broke the old process</h3><p>Faros AI tracked 22,000 developers on 4,000 teams (March 2026). As AI use grew, code churn rose 861%, incidents per PR rose 242.7%, the per-developer defect rate went from 9% to 54%, median review time rose 441.5%, and PRs merged with zero review rose 31.3%. Faros sells into this market, so read with some caution. GitClear data in the same piece: daily AI users produce about four times the raw code of non-users, but only about 12% more than they did themselves a year earlier, and GitClear says some of that 12% is selection bias. "The gap between those numbers is review work." <span class="src">[b]</span></p></div>
+   <div><h3>Volume broke the old process</h3><p>Faros AI tracked 22,000 developers on 4,000 teams (March 2026). As AI use grew, code churn rose 861%, incidents per PR rose 242.7%, the per-developer defect rate went from 9% to 54%, median review time rose 441.5%, and PRs merged with zero review rose 31.3%. Faros sells into this market, so read with some caution. GitClear data in the same piece: daily AI users produce about four times the raw code of non-users, but only about 12% more than they did themselves a year earlier, and GitClear says some of that 12% is selection bias. "The gap between those numbers is review work." <span class="src">[b]</span> ⚠️ Not from your notes: DORA's 2025 report saw the same pattern at scale, with higher throughput but lower delivery stability as AI use rose. <span class="src">[wdor]</span></p></div>
    <div><h3>People can only read so fast</h3><p>Laurie Voss cites a Cisco study: review accuracy drops past about 450 lines an hour, so reviewing a 10,000-line diff properly would take about a week. Agent users write 741% more code but ship only 30% faster (a speaker claim). That is the Theory of Constraints: speeding up anything other than the bottleneck doesn't help. <span class="src">[f]</span></p></div>
    <div><h3>"Did a human read it?" is the wrong question</h3><p>Anthropic's better question: "what could go wrong with this change, and which check—automated or human—is the right one to catch it?" Review becomes continuous, "more like spellcheck while you write". <span class="src">[a]</span></p></div>
   </div>
@@ -355,6 +356,7 @@ Style and naming are Nit at most.
  <div class="wrap">
   <h2>Pitfalls</h2>
   <ul class="plain">
+   <li><b>⚠️ Trusting new packages.</b> In one study about 1 in 5 packages that AI tools recommended didn't exist, and 43% of the made-up names came back on every run, so attackers register them ("slopsquatting"). In January 2026 a malicious package spread through agent skills. Check that each new dependency exists, is the one you meant, and is pinned. <span class="src">[wslo]</span></li>
    <li><b>Code ratification.</b> Approving a large diff because the tests are green and the names look reasonable. "This is not code review, this is code ratification." <span class="src">[k]</span></li>
    <li><b>Borrowed confidence.</b> Several AI reviewers agreeing can feel like proof, but they share blind spots. None of them knows the requirement nobody wrote down. <span class="src">[b]</span></li>
    <li><b>Endless, noisy loops.</b> No round cap, whole-file re-reviews, style nits that make an agent author churn. <span class="src">[a]</span></li>
@@ -368,6 +370,7 @@ Style and naming are Nit at most.
 <section class="band" id="differ">
  <div class="wrap">
   <h2>Where sources differ</h2>
+  <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <div class="diff">
    <div><p><b>One tuned reviewer vs. two different ones.</b> Anthropic: "Adding a second, more expensive, reviewer on top of the primary one is often a worse approach than tuning the primary"; rounds that build on each other are "cheaper and find more". Addy's four-tool data and Voss argue for reviewers built differently. <span class="src">[e] [b] [f]</span></p><p class="def">Default (Anthropic and Addy agree on this split): one tuned reviewer plus real tests for most work; add a second, differently built reviewer for high-stakes code.</p></div>
    <div><p><b>Prose rules vs. enforced checks.</b> Anthropic moves repeated comments into <code>REVIEW.md</code>. Lauren Tan says prose goes stale and every correction should become a deterministic check. <span class="src">[a] [h]</span></p><p class="def">Default (Anthropic): write the rule in <code>REVIEW.md</code> first; turn a rule that keeps being broken into a lint rule or structural fix.</p></div>
@@ -405,6 +408,12 @@ Style and naming are Nit at most.
    <li>Write a <code>REVIEW.md</code> of three lines or fewer for Cadence: what "Important" means here (e.g. progress shown wrong or lost), one thing to always check, one thing to keep quiet about.</li>
    <li>Run the quiz prompt from <a href="#comprehension" style="color:inherit">Comprehension</a>. Merge only if you pass.</li>
   </ol>
+  <p><b>Agent-off check, 5 min:</b> Without the agent, find one issue the reviewer missed, or say why each finding is right or wrong. If you can't, that is what to study next. Note it in your reflection log (lesson 0).</p>
+  <h3>Capstone, stage 6 of 7 · weekly study streak</h3>
+  <p>Review the streak branch and triage every finding. The exercise above is the warm-up; this stage adds to one feature that runs from lesson 2 to lesson 8.</p>
+  <p><b>Rubric, all yes to pass.</b> Grade it yourself, or give the artifact and this rubric to a fresh Claude session and ask for yes or no with one line of evidence each.</p>
+  <ol><li>A fresh-context reviewer did the first read.</li><li>Each finding is marked fix, won't fix or wrong, with a reason.</li><li>It finished within three rounds.</li><li>Every new package exists, is the intended one, and is pinned.</li></ol>
+  <p>⚠️ Course design from the course review, not from your notes.</p>
  </div>
 </section>
 
@@ -446,7 +455,8 @@ const done=[
  ["You can say what the checks would miss.","If you can't, ask for a real review rather than a quick approval.","a"],
  ["You passed the quiz.","An explainer and a quiz on the change, before you merge.","j"],
  ["The right number of people approved this commit.","A bot's approval doesn't count, and a new commit needs a new approval.","a"],
- ["A repeated comment became a rule.","Only if it showed up on at least two PRs.","d e"]
+ ["A repeated comment became a rule.","Only if it showed up on at least two PRs.","d e"],
+ ["Dependencies real.","Each new package exists, is the one you meant, and is pinned in the lockfile.","wslo"]
 ];
 const srcs=[
  ["a","How the Claude Code team does code review","Addy Osmani, Morgan Westlee Lunt, Qing Wang (Anthropic), Oct 2026","../notes/claude/blog/2026-10-15-solving-code-review-at-anthropic.md","../notes/X/AddyOsmani/2026-10-26-how-the-claude-code-team-does-code-review.md"],
@@ -469,7 +479,9 @@ const srcs=[
  ["r","agent-skills","Addy Osmani (GitHub)","../github_repositories/coding-like-engineer/agent-skills.md"],
  ["s","skills","Matt Pocock (GitHub)","../github_repositories/coding-like-engineer/mattpocock-skills.md"],
  ["t","ponytail","DietrichGebert (GitHub)","../github_repositories/coding-like-engineer/ponytail.md"],
- ["u","Lessons from building Claude Code: how we use skills","Anthropic, Jun 2026","../notes/claude/blog/2026-06-03-lessons-from-building-claude-code-how-we-use-skills.md"]
+ ["u","Lessons from building Claude Code: how we use skills","Anthropic, Jun 2026","../notes/claude/blog/2026-06-03-lessons-from-building-claude-code-how-we-use-skills.md"],
+ ["wdor","State of AI-assisted software development (DORA 2025)","Google Cloud DORA","https://dora.dev/dora-report-2025/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wslo","Slopsquatting: when AI agents hallucinate malicious packages","Trend Micro","https://www.trendmicro.com/vinfo/tr/security/news/cybercrime-and-digital-threats/slopsquatting-when-ai-agents-hallucinate-malicious-packages","⚠️ Web source, not from your notes: run it through intake before relying on it"]
 ];
 const KEY="ai101-l7-checks-v1";
 let saved={};
