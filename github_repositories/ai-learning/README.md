@@ -14,3 +14,4 @@
 | [ai-hero-dev/ai-coding-crash-course](ai-coding-crash-course.md) | Exercise repo for Matt Pocock's AI Coding Crash Course with Claude Code: a full-stack app with lesson checkpoints. | 0 | 0 |
 | [donnemartin/system-design-primer](system-design-primer.md) | Organized resources for learning large-scale system design and preparing for system design interviews, with Anki flashcards. | 0 | 0 |
 | [janestreet/agent_skills](agent_skills.md) | Jane Street's exported agent skills; one skill, a Socratic tutor that drills you to mastery on a topic. | 1 | 0 |
+| [bohr109/cs329z-learning-notes](cs329z-learning-notes.md) | Unofficial community study wiki for Stanford's CS 329Z on AI agents: 17 lecture guides, 60+ field notes and study paths for building, testing and debugging agents. | 0 | 0 |

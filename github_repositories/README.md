@@ -9,11 +9,11 @@ Skill counts exclude translated copies, tests and per-tool duplicates. Where a r
 | List | Repos | Skills | Agents |
 |---|---|---|---|
 | [Writing & video editing](writing-videoediting/README.md) | 8 | 192 | 3 |
-| [Coding like an engineer](coding-like-engineer/README.md) | 13 | 527 | 88 |
+| [Coding like an engineer](coding-like-engineer/README.md) | 14 | 539 | 88 |
 | [UI/UX, diagrams & design](uiux-diagram-design/README.md) | 12 | 33 | 9 |
 | [Saving tokens & agent workflows](save-tokens/README.md) | 7 | 230 | 46 |
 | [Research & understanding](research-and-understanding/README.md) | 13 | 61 | 18 |
-| [AI learning](ai-learning/README.md) | 8 | 43 | 0 |
+| [AI learning](ai-learning/README.md) | 9 | 43 | 0 |
 
 ## When to use what
 
@@ -32,6 +32,7 @@ Skill counts exclude translated copies, tests and per-tool duplicates. Where a r
 | Stack-specific review or build error (Go, Rust, Kotlin...) | ECC `<lang>-reviewer` / `<lang>-build-resolver` agents |
 | Big multi-phase project, long sessions | GSD core (fresh-context phases), BMAD (role agents), gstack (team) |
 | Running a team of agents with an org chart, budgets and approvals | paperclip |
+| Running many agents in parallel worktrees from one app (desktop / mobile) | orca (`orchestration`, `orca-cli`) |
 | Cutting token spend in chat | caveman (`/caveman`, `ultracave`), i-have-adhd for terse answers |
 | Cutting tokens in your own LLM app | headroom `compress()` |
 | Remembering context across sessions | claude-mem |
@@ -62,6 +63,7 @@ Skill counts exclude translated copies, tests and per-tool duplicates. Where a r
 | Learning AI engineering with an agent as tutor | ai-engineering-from-scratch (`start-learning`, `learn`, `check-understanding`), janestreet `socratic-tutor` |
 | A beginner AI curriculum or agent tutorials | AI-For-Beginners, GenAI_Agents, awesome-agentic-ai-zh |
 | Design checklists for agent context, tools, memory, RAG, eval | ai-agent-book skills |
+| Learning agent design from a Stanford course (lectures, field notes) | cs329z-learning-notes |
 | Learning Claude Code with exercises | ai-coding-crash-course |
 | System design interview prep | system-design-primer |
 | Writing a new skill | anthropic `skill-creator`, superpowers `writing-skills`, mattpocock `writing-for-agents` |
@@ -94,6 +96,7 @@ flowchart LR
     coding_like_engineer_napkin["blader/napkin"]
     coding_like_engineer_first_principles_skill["danyuchn/first-principles-skill"]
     coding_like_engineer_paperclip["paperclipai/paperclip"]
+    coding_like_engineer_orca["stablyai/orca"]
   end
   subgraph uiux_diagram_design["UI/UX, diagrams & design"]
     uiux_diagram_design_diagram_design["cathrynlavery/diagram-design"]
@@ -142,5 +145,6 @@ flowchart LR
     ai_learning_ai_coding_crash_course["ai-hero-dev/ai-coding-crash-course"]
     ai_learning_system_design_primer["donnemartin/system-design-primer"]
     ai_learning_agent_skills["janestreet/agent_skills"]
+    ai_learning_cs329z_learning_notes["bohr109/cs329z-learning-notes"]
   end
 ```
