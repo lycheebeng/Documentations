@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started with Claude Code Mods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study summary of an article, edited to be scanned and reused
+   IDEA same Swiss timetable card as the other blog summaries: one picture, then numbered sections
+   PICTURE the three things a mod hook can do with an event, with Answer in red because it replaces Claude Code's default behaviour
+   COLOUR white ground, black ink, signal red for the one thing that matters, one grey
+   TYPE Archivo wide 800 for titles + Archivo for text, monospace for file names
+   LAYOUT title, stats and takeaways left, picture right; phone stacks them */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818);--tint:light-dark(#fde8ec,#2a1015)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.big{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p,li{max-width:70ch}
+.lead{font-size:19px;margin:0 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.meta a{color:inherit}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin:20px 0 0}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+.stat{border-top:3px solid var(--ink);padding:10px 0}
+.stat .big{font-size:clamp(26px,3.4vw,34px);color:var(--red);display:block}
+.stat span{font-size:14px;color:var(--grey)}
+.first{list-style:none;padding:0;margin:18px 0 0;display:grid}
+.first li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border-top:3px solid var(--ink);padding:10px 0}
+.first .big{font-size:30px;color:var(--red)}
+/* ladder */
+.stack{border:2px solid var(--ink)}
+.stack .bar{padding:8px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.rung{display:grid;grid-template-columns:4.2em 9em minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.rung:last-child{border-bottom:0}
+.rung .n{padding:12px 0 12px 14px;font-weight:800;font-stretch:112%;font-size:22px}
+.rung .lab{padding:12px 10px;font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2;border-right:1px solid var(--rule)}
+.rung .txt{padding:12px 14px;font-size:15px}
+.rung.hot{background:var(--tint)}
+.rung.hot .lab,.rung.hot .n{color:var(--red)}
+@media(max-width:480px){.rung{grid-template-columns:4.2em minmax(0,1fr)}.rung .lab{border-right:0;padding-bottom:0}.rung .txt{grid-column:2;padding-top:4px}}
+.cap{font-size:14px;color:var(--grey);margin-top:10px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+section{border-top:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-bottom:18px}
+.shead .big{font-size:clamp(44px,6vw,72px);color:var(--red)}
+.shead p{margin:0;color:var(--grey)}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,48px)}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{border-top:2px solid var(--ink);padding:14px 0 22px}
+.tip p{margin:6px 0}
+.tip ul,.tip ol{margin:6px 0;padding-left:1.2em}
+.why{color:var(--grey);font-size:15px}
+.do{font-weight:600}
+blockquote{margin:6px 0 18px;padding:4px 0 4px 16px;border-left:4px solid var(--red);font-size:19px;font-weight:600;max-width:60ch}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink);font-size:14px}
+td:first-child{font-weight:800;font-stretch:112%;white-space:nowrap}
+.tbl{overflow-x:auto}
+tr.hot td{background:var(--tint)}
+tr.hot td:first-child{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);margin:8px 0 18px}
+.grid2 div{padding:14px;border:1px solid var(--rule)}
+.grid2 .hot{background:var(--tint)}
+.grid2 .hot b{color:var(--red)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+figure{margin:8px 0 18px}
+figure img{max-width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:14px;color:var(--grey);margin-top:6px}
+.prompt{border:2px solid var(--ink);margin:8px 0 18px}
+.prompt .head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.prompt pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--soft)}
+.copy{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);border:1px solid var(--rule);padding:0 5px;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:s;position:relative;border-top:2px solid var(--ink);padding:12px 0 12px 2.8em}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;font-weight:800;font-stretch:112%;font-size:24px;color:var(--red);line-height:1.1}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>Describe the mod you want. Claude writes it.</h1>
+<p class="lead">Mods are small JS or TS files that run inside a Claude Code session. They react to events, change Claude Code's behaviour and draw their own UI. You don't need to learn the API: say what you want to see and Claude builds it with hot reload.</p>
+<p class="meta">Summary of “Getting started with Claude Code Mods”, Addy Osmani, 28 October 2026. <a href="https://x.com/addyosmani/article/2115326629488824753">Original article</a> · <a href="2026-10-28-getting-started-with-claude-code-mods.md">Full note</a></p>
+<div class="stats" aria-label="Key facts">
+<div class="stat"><b class="big">3</b><span>hook moves: observe, rewrite, answer</span></div>
+<div class="stat"><b class="big">3</b><span>commands to install a mod from a marketplace</span></div>
+<div class="stat"><b class="big">0</b><span>sandbox: mods run with your permissions</span></div>
+</div>
+<ol class="first" aria-label="Key takeaways">
+<li><span class="big">1</span><span><b>Paste a “what it should show” prompt</b> and approve hot reload.</span></li>
+<li><span class="big">2</span><span><b>Copy the folder out of ~/.claude/dev-mods/</b> or it's gone after the session.</span></li>
+<li><span class="big">3</span><span><b>Read a mod's source</b> and run <code>claude plugin validate</code> before installing.</span></li>
+</ol>
+</div>
+<div>
+<div class="stack" aria-label="Hook moves">
+<div class="bar">What a hook does with an event</div>
+<div class="rung"><span class="n">1</span><div class="lab">Observe</div><div class="txt">Let it pass and watch. Log edits, snapshot each turn.</div></div>
+<div class="rung"><span class="n">2</span><div class="lab">Rewrite</div><div class="txt">Change it for later hooks. Add to a prompt, edit tool input.</div></div>
+<div class="rung hot"><span class="n">3</span><div class="lab">Answer</div><div class="txt">Handle it yourself so the default never runs. Deny a tool call.</div></div>
+</div>
+<p class="cap">Answer is red: it's the most powerful move, and the one that can block or replace Claude Code's own behaviour.</p>
+</div>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#how">1 How mods work</a><a href="#first">2 First mod</a><a href="#ship">3 Publish and install</a><a href="#more">4 More examples</a>
+</nav>
+
+<section class="band" id="how"><div class="wrap">
+<div class="shead"><span class="big">1</span><div><h2>Mods are hooks bundled with plugins, chained like middleware</h2><p>Every session event passes through them.</p></div></div>
+<p>An event goes through your hook, then other plugins, then Claude Code. Events include tool calls, prompts, turn and session start and end, slash commands and every UI render.</p>
+<div class="grid2">
+<div><h3>Settings hook</h3><p>A shell command that runs each time an event fires. No memory between runs.</p></div>
+<div class="hot"><h3>Mod</h3><p>Loaded once, keeps its own state and UI, and can call back into Claude Code: open a pane, spawn a process, register a slash command or model tool.</p></div>
+</div>
+<p>Claude Code uses mods for its own features, like AGENTS.md support and the /diff pane.</p>
+</div></section>
+
+<section class="band" id="first"><div class="wrap">
+<div class="shead"><span class="big">2</span><div><h2>Token Weather: say what you want to see</h2><p>The prompt never mentions events, state or the API.</p></div></div>
+<div class="prompt"><div class="head"><span>Token Weather prompt</span><button type="button" class="copy" data-copy="p1">Copy</button></div><pre id="p1">Make me a Claude Code mod called token-weather: a live forecast of my context window, shown in the band above the prompt.
+What it should show, on one line:
+A weather icon and word for how full the context window is:
+under 25% ☀ Clear (yellow),
+25–49% ☁ Cloudy (cyan),
+50–74% ☂ Showers (blue),
+75–89% ☇ Storm (magenta),
+90% and up ↯ Compact soon (red).
+The percentage used, then the tokens used out of the window, like "134.4k / 200k".
+A small chart of the last 12 turns, drawn with ▁▂▃▄▅▆▇█.
+How much the last turn added, like "▲ +98.3k last turn".
+It should update after every turn.</pre></div>
+<div class="tips">
+<div class="tip"><h3>Iterate by asking</h3><p>“Make Storm start at 70%” updates the band live, no restart.</p></div>
+<div class="tip"><h3>Visuals missing?</h3><p>Run <code>claude --debug</code> and look for a tree that doesn't validate.</p></div>
+<div class="tip"><h3>API changes</h3><p>Use the types written into <code>.claude-plugin/types/</code> as the reference for your version.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="ship"><div class="wrap">
+<div class="shead"><span class="big">3</span><div><h2>Mods are plugins: publish and install the same way</h2><p>A GitHub repo with a marketplace file is enough.</p></div></div>
+<ol class="steps">
+<li><b>/plugin marketplace add</b> the repo, e.g. your-org/my-mods.</li>
+<li><b>/plugin install</b> the mod, e.g. token-weather@my-mods, and pick a scope.</li>
+<li><b>/reload-plugins</b> if it doesn't start on its own.</li>
+</ol>
+<p class="do">Mods aren't sandboxed: they can read files and secrets, start processes and approve tool calls. Install only from people you trust.</p>
+</div></section>
+
+<section class="band" id="more"><div class="wrap">
+<div class="shead"><span class="big">4</span><div><h2>Each mod starts from one question</h2><p>What command is about to run? What did Claude just change?</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Mod</th><th>What it does</th></tr></thead>
+<tbody>
+<tr class="hot"><td>Blast Radius</td><td>Intercepts risky Bash (rm -rf, reset --hard, force push), dry-runs it and asks Proceed or Cancel. A safety net, not a firewall: use permission rules for hard blocks.</td></tr>
+<tr><td>Replay Theater</td><td>Watches Edit and Write calls; /replay steps through each turn's diffs.</td></tr>
+<tr><td>/stack (Daniel Avila)</td><td>Lists installed skills, subagents, hooks, MCP servers and plugins.</td></tr>
+<tr><td>cc-stretch, Mindful Claude, RemCTL</td><td>Stretchtext replies, a breathing animation, today's Apple Reminders.</td></tr>
+</tbody>
+</table></div>
+</div></section>
+
+<script>
+document.querySelectorAll('.copy[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}
+ catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1600);
+}));
+</script>
+</body>
+</html>

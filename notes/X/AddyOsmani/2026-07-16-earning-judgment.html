@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earning Judgment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study summary of an article, edited to be scanned and reused
+   IDEA same Swiss timetable card as the other blog summaries: one picture, then numbered sections
+   PICTURE the seven deliberate practices for building judgment, with Keep a wrong log in red as the cheapest way to start seeing patterns
+   COLOUR white ground, black ink, signal red for the one thing that matters, one grey
+   TYPE Archivo wide 800 for titles + Archivo for text, monospace for file names
+   LAYOUT title, stats and takeaways left, picture right; phone stacks them */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818);--tint:light-dark(#fde8ec,#2a1015)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.big{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p,li{max-width:70ch}
+.lead{font-size:19px;margin:0 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.meta a{color:inherit}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin:20px 0 0}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+.stat{border-top:3px solid var(--ink);padding:10px 0}
+.stat .big{font-size:clamp(26px,3.4vw,34px);color:var(--red);display:block}
+.stat span{font-size:14px;color:var(--grey)}
+.first{list-style:none;padding:0;margin:18px 0 0;display:grid}
+.first li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border-top:3px solid var(--ink);padding:10px 0}
+.first .big{font-size:30px;color:var(--red)}
+/* ladder */
+.stack{border:2px solid var(--ink)}
+.stack .bar{padding:8px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.rung{display:grid;grid-template-columns:4.2em 9em minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.rung:last-child{border-bottom:0}
+.rung .n{padding:12px 0 12px 14px;font-weight:800;font-stretch:112%;font-size:22px}
+.rung .lab{padding:12px 10px;font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2;border-right:1px solid var(--rule)}
+.rung .txt{padding:12px 14px;font-size:15px}
+.rung.hot{background:var(--tint)}
+.rung.hot .lab,.rung.hot .n{color:var(--red)}
+@media(max-width:480px){.rung{grid-template-columns:4.2em minmax(0,1fr)}.rung .lab{border-right:0;padding-bottom:0}.rung .txt{grid-column:2;padding-top:4px}}
+.cap{font-size:14px;color:var(--grey);margin-top:10px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+section{border-top:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-bottom:18px}
+.shead .big{font-size:clamp(44px,6vw,72px);color:var(--red)}
+.shead p{margin:0;color:var(--grey)}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,48px)}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{border-top:2px solid var(--ink);padding:14px 0 22px}
+.tip p{margin:6px 0}
+.tip ul,.tip ol{margin:6px 0;padding-left:1.2em}
+.why{color:var(--grey);font-size:15px}
+.do{font-weight:600}
+blockquote{margin:6px 0 18px;padding:4px 0 4px 16px;border-left:4px solid var(--red);font-size:19px;font-weight:600;max-width:60ch}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink);font-size:14px}
+td:first-child{font-weight:800;font-stretch:112%;white-space:nowrap}
+.tbl{overflow-x:auto}
+tr.hot td{background:var(--tint)}
+tr.hot td:first-child{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);margin:8px 0 18px}
+.grid2 div{padding:14px;border:1px solid var(--rule)}
+.grid2 .hot{background:var(--tint)}
+.grid2 .hot b{color:var(--red)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+figure{margin:8px 0 18px}
+figure img{max-width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:14px;color:var(--grey);margin-top:6px}
+.prompt{border:2px solid var(--ink);margin:8px 0 18px}
+.prompt .head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.prompt pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--soft)}
+.copy{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);border:1px solid var(--rule);padding:0 5px;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:s;position:relative;border-top:2px solid var(--ink);padding:12px 0 12px 2.8em}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;font-weight:800;font-stretch:112%;font-size:24px;color:var(--red);line-height:1.1}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>Agents took the reps. Now you have to earn taste on purpose.</h1>
+<p class="lead">Most senior judgment came from thousands of reps of boilerplate and bug fixes, and agents now do those. Anything with an answer key is getting automated. What stays durable is choosing what to build and judging whether it's any good.</p>
+<p class="meta">Summary of “Earning Judgment”, Addy Osmani, 16 July 2026. <a href="https://x.com/addyosmani/article/2077600055159357548">Original article</a> · <a href="2026-07-16-earning-judgment.md">Full note</a></p>
+<div class="stats" aria-label="Job market numbers">
+<div class="stat"><b class="big">−34%</b><span>junior tech job titles since 2020, vs −19% for senior (Indeed)</span></div>
+<div class="stat"><b class="big">−16%</b><span>relative employment, most AI-exposed 22 to 25 year olds (Stanford)</span></div>
+<div class="stat"><b class="big">~80%</b><span>of incorrect AI answers accepted (Shaw and Nave, Wharton)</span></div>
+</div>
+<ol class="first" aria-label="Key takeaways">
+<li><span class="big">1</span><span><b>Read far more code than you generate,</b> hunting for what's wrong.</span></li>
+<li><span class="big">2</span><span><b>Log every agent mistake</b> in one sentence. Review after 30 days.</span></li>
+<li><span class="big">3</span><span><b>Build one thing the hard way</b> and take one system all the way to failure.</span></li>
+</ol>
+</div>
+<div>
+<div class="stack" aria-label="Seven practices">
+<div class="bar">Seven ways to build judgment</div>
+<div class="rung"><span class="n">1</span><div class="lab">Read more</div><div class="txt">Look for logic errors, security holes, edge cases.</div></div>
+<div class="rung hot"><span class="n">2</span><div class="lab">Wrong log</div><div class="txt">One sentence per agent mistake.</div></div>
+<div class="rung"><span class="n">3</span><div class="lab">Hard way</div><div class="txt">A parser or a CRM from scratch.</div></div>
+<div class="rung"><span class="n">4</span><div class="lab">Go deep</div><div class="txt">One system, end to end, to failure.</div></div>
+<div class="rung"><span class="n">5</span><div class="lab">Spec vs verify</div><div class="txt">Spec is clear thinking; verification is evidence.</div></div>
+<div class="rung"><span class="n">6</span><div class="lab">Build an eval</div><div class="txt">A rubric, run on 50 real agent PRs.</div></div>
+<div class="rung"><span class="n">7</span><div class="lab">Calibrate</div><div class="txt">Autonomy up on cheap, reversible tasks; down on costly ones.</div></div>
+</div>
+<p class="cap">The wrong log is red: it costs a sentence a day and makes patterns visible within a month.</p>
+</div>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#rung">1 First rung</a><a href="#both">2 Both true</a><a href="#debts">3 Two debts</a><a href="#advice">4 Builders' advice</a><a href="#scarce">5 Scarce things</a>
+</nav>
+
+<section class="band" id="rung"><div class="wrap">
+<div class="shead"><span class="big">1</span><div><h2>Entry-level jobs were a training system</h2><p>Agents help seniors and take the juniors' learning work.</p></div></div>
+<p>Recent graduates are now more likely to be unemployed than the workforce overall (NY Fed, March 2026). Postings asking for 5+ years rose from 37% to 42%. Some of this corrects the 2022 to 2025 hiring binge, not just AI.</p>
+<blockquote>The senior spots the sleep() hiding a race condition. The junior ships it, and the site crashes. (Scott Hanselman's example)</blockquote>
+</div></section>
+
+<section class="band" id="both"><div class="wrap">
+<div class="shead"><span class="big">2</span><div><h2>Net growth and a vanishing first rung are both true</h2><p>They answer different questions.</p></div></div>
+<div class="grid2">
+<div><h3>The net</h3><p>WEF projects 170M new roles vs 92M displaced by 2030. Apollo's Torsten Sløk saw “zero evidence” of AI job losses.</p></div>
+<div class="hot"><h3>The entry level</h3><p>Goldman Sachs estimates about 16,000 US jobs lost a month in 2026, hitting Gen Z and entry level hardest. Senior judgment roles grow while junior ones shrink.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="debts"><div class="wrap">
+<div class="shead"><span class="big">3</span><div><h2>Two debts: surrender and comprehension</h2><p>Confidence goes up as accuracy goes down.</p></div></div>
+<p>Shaw and Nave (1,372 people, ~10,000 trials): accuracy fell about 15 points below no-AI, confidence rose about 12%. Agents run the inner loop. You own the outer one: whether the result deserves attention, whether the evidence (diffs, tests, logs, a short why) supports approval, and the consequence.</p>
+</div></section>
+
+<section class="band" id="advice"><div class="wrap">
+<div class="shead"><span class="big">4</span><div><h2>What the people building agents tell juniors</h2><p>Keep the fundamentals.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Learn the craft</h3><p>Languages, compilers, runtimes, system design still matter. (Boris Cherny)</p></div>
+<div class="tip"><h3>The supervision paradox</h3><p>Supervising an agent needs the skills that atrophy when you over-rely on one. (Anthropic)</p></div>
+<div class="tip"><h3>Choose what atrophies</h3><p>Gergely Orosz uses AI for code, none for writing. Decide what you keep sharp.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="scarce"><div class="wrap">
+<div class="shead"><span class="big">5</span><div><h2>Optimise for what's scarce</h2><p>You can raise money in weeks; you can't raise a reputation.</p></div></div>
+<ol class="steps">
+<li><b>Finish the last mile.</b> Edge cases, architecture, taste. When first drafts are free, the finish is the product.</li>
+<li><b>Solve the hard version.</b> The easy one is already solved.</li>
+<li><b>Build in public near hard problems.</b> Public work decides how many chances you get; judgment decides whether you convert them.</li>
+<li><b>Be T-shaped.</b> Deep in one or two areas, literate across the rest.</li>
+</ol>
+<blockquote>The world isn't short on opportunity; it's short on people who can find the right problem, tell whether the machine solved it, and finish past where the machine stopped.</blockquote>
+</div></section>
+
+<script>
+document.querySelectorAll('.copy[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}
+ catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1600);
+}));
+</script>
+</body>
+</html>

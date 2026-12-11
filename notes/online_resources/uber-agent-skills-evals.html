@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Uber Evals 1 Million Agent Skill Invocations a Month</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study summary of an article, edited to be scanned and reused
+   IDEA same Swiss timetable card as the other blog summaries: one picture, then numbered sections
+   PICTURE a skill's life from write to retire; Evaluate in red, where Uber's effort has moved
+   COLOUR white ground, black ink, signal red for the one thing that matters, one grey
+   TYPE Archivo wide 800 for titles + Archivo for text, monospace for file names
+   LAYOUT title, stats and takeaways left, picture right; phone stacks them */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818);--tint:light-dark(#fde8ec,#2a1015)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.big{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p,li{max-width:70ch}
+.lead{font-size:19px;margin:0 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.meta a{color:inherit}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin:20px 0 0}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+.stat{border-top:3px solid var(--ink);padding:10px 0}
+.stat .big{font-size:clamp(26px,3.4vw,34px);color:var(--red);display:block}
+.stat span{font-size:14px;color:var(--grey)}
+.first{list-style:none;padding:0;margin:18px 0 0;display:grid}
+.first li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border-top:3px solid var(--ink);padding:10px 0}
+.first .big{font-size:30px;color:var(--red)}
+/* ladder */
+.stack{border:2px solid var(--ink)}
+.stack .bar{padding:8px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.rung{display:grid;grid-template-columns:4.2em 9em minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.rung:last-child{border-bottom:0}
+.rung .n{padding:12px 0 12px 14px;font-weight:800;font-stretch:112%;font-size:22px}
+.rung .lab{padding:12px 10px;font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2;border-right:1px solid var(--rule)}
+.rung .txt{padding:12px 14px;font-size:15px}
+.rung.hot{background:var(--tint)}
+.rung.hot .lab,.rung.hot .n{color:var(--red)}
+@media(max-width:480px){.rung{grid-template-columns:4.2em minmax(0,1fr)}.rung .lab{border-right:0;padding-bottom:0}.rung .txt{grid-column:2;padding-top:4px}}
+.cap{font-size:14px;color:var(--grey);margin-top:10px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+section{border-top:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-bottom:18px}
+.shead .big{font-size:clamp(44px,6vw,72px);color:var(--red)}
+.shead p{margin:0;color:var(--grey)}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,48px)}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{border-top:2px solid var(--ink);padding:14px 0 22px}
+.tip p{margin:6px 0}
+.tip ul,.tip ol{margin:6px 0;padding-left:1.2em}
+.why{color:var(--grey);font-size:15px}
+.do{font-weight:600}
+blockquote{margin:6px 0 18px;padding:4px 0 4px 16px;border-left:4px solid var(--red);font-size:19px;font-weight:600;max-width:60ch}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink);font-size:14px}
+td:first-child{font-weight:800;font-stretch:112%;white-space:nowrap}
+.tbl{overflow-x:auto}
+tr.hot td{background:var(--tint)}
+tr.hot td:first-child{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);margin:8px 0 18px}
+.grid2 div{padding:14px;border:1px solid var(--rule)}
+.grid2 .hot{background:var(--tint)}
+.grid2 .hot b{color:var(--red)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+figure{margin:8px 0 18px}
+figure img{max-width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:14px;color:var(--grey);margin-top:6px}
+.prompt{border:2px solid var(--ink);margin:8px 0 18px}
+.prompt .head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.prompt pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--soft)}
+.copy{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);border:1px solid var(--rule);padding:0 5px;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:s;position:relative;border-top:2px solid var(--ink);padding:12px 0 12px 2.8em}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;font-weight:800;font-stretch:112%;font-size:24px;color:var(--red);line-height:1.1}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>Writing skills is the easy part. Keeping them good is the job.</h1>
+<p class="lead">Uber's shared skills marketplace went from 1 skill to over 5,000 in a year, invoked more than a million times a month. Once everyone can write one, the work moves to distribution, measurement, evals, cost and fixing what breaks, and agents now file their own bug reports.</p>
+<p class="meta">Summary of “How Uber Evals 1 Million Agent Skill Invocations a Month”, Andrew Mager, Jason Varbedian and Uday Kiran Medisetty (Uber Engineering), 23 Nov 2026. <a href="https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/">Original article</a> · <a href="uber-agent-skills-evals.md">Full note</a></p>
+<div class="stats" aria-label="Scale">
+<div class="stat"><b class="big">5,000+</b><span>skills in one year, from 1</span></div>
+<div class="stat"><b class="big">1M+</b><span>skill invocations in one month</span></div>
+<div class="stat"><b class="big">87%</b><span>blind wins for the warehouse-query skill</span></div>
+</div>
+<ol class="first" aria-label="Key takeaways">
+<li><span class="big">1</span><span><b>Write a spec first</b> and compile the SKILL.md and test prompts from it, so the skill survives model changes.</span></li>
+<li><span class="big">2</span><span><b>Replay real prompts with and without the skill,</b> and let a blind judge decide. More words can hurt.</span></li>
+<li><span class="big">3</span><span><b>Give agents a skill to file bugs.</b> They know when they're fighting a broken tool.</span></li>
+</ol>
+</div>
+<div>
+<div class="stack" aria-label="Skill lifecycle">
+<div class="bar">A skill's life at Uber</div>
+<div class="rung"><span class="n">1</span><div class="lab">Spec</div><div class="txt">Goal, outputs, required and forbidden tool actions, target agents and models.</div></div>
+<div class="rung"><span class="n">2</span><div class="lab">Ship</div><div class="txt">One Git repo, three tiers, one CLI (aifx) installs it into every agent.</div></div>
+<div class="rung"><span class="n">3</span><div class="lab">Measure</div><div class="txt">OpenTelemetry hooks: 12 measures per skill, no prompt text or file contents.</div></div>
+<div class="rung hot"><span class="n">4</span><div class="lab">Evaluate</div><div class="txt">Linter, eval suites, clean-room runs, ablation with a blind judge.</div></div>
+<div class="rung"><span class="n">5</span><div class="lab">Improve or retire</div><div class="txt">From papercuts, traces and human signals, until a better model makes it unnecessary.</div></div>
+</div>
+<p class="cap">Evaluate is red because that's where Uber says the focus has moved: from writing skills to skill quality. The open problem is workflows that run rarely, matter a lot and are hard to judge.</p>
+</div>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#what">1 What a skill is</a><a href="#dist">2 Distribution</a><a href="#measure">3 Measuring</a><a href="#quality">4 Quality</a><a href="#evals">5 Evals</a><a href="#cost">6 Cost</a><a href="#papercuts">7 Papercuts</a><a href="#next">8 Next</a>
+</nav>
+
+<section class="band" id="what"><div class="wrap">
+<div class="shead"><span class="big">1</span><div><h2>A skill is one workflow, loaded in three stages</h2><p>“The atomic unit of the enterprise is the workflow.” A skill packages one: a runbook, a team process, an expert's manual task.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Stage</th><th>What loads</th><th>Size</th></tr></thead>
+<tbody>
+<tr class="hot"><td>Always</td><td>Name and description. The agent uses the description to decide if the skill applies.</td><td>About 100 tokens</td></tr>
+<tr><td>When it runs</td><td>The body of instructions in SKILL.md.</td><td>Under 500 lines</td></tr>
+<tr><td>On demand</td><td>Scripts and reference files, read only by the step that needs them.</td><td>Any</td></tr>
+</tbody></table></div>
+<p class="why">That's why thousands of skills cost only a short description each. The open format is the Agent Skills specification (agentskills.io).</p>
+</div></section>
+
+<section class="band" id="dist"><div class="wrap">
+<div class="shead"><span class="big">2</span><div><h2>One repo, three tiers, one install for every agent</h2><p>Git already gives each skill an owner, a review and a history.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Three tiers</h3><ul><li><b>Domain:</b> any team starts its own area, names its reviewers, publishes after one peer approval and CI.</li><li><b>Core:</b> widely used skills, tested and maintained by a team; the platform team reviews every change.</li><li><b>Always-on:</b> about 100 skills on for everyone, so a new hire has skills on day one.</li></ul><p class="why">To move up a tier, a skill passes the eval system and quality and usefulness checks.</p></div>
+<div class="tip"><h3>aifx, one CLI</h3><p><code>aifx plugin add data-analyst</code> installs a group of skills; <code>aifx skill add analyze</code> installs one. It writes the right config for Claude Code, Codex or OpenCode, so switching agents keeps your skills.</p><p class="why">Config merges six layers: company, team, repo, directory, user, local. Later layers only add plugins, never remove them. Personas set defaults per role.</p></div>
+<div class="tip"><h3>Discovery</h3><p>A <code>find-skills</code> skill finds, downloads and runs a good skill for a prompt, ranked by evals and run counts into a quality score. Anyone can ask: “Give me the skills my peers are using that I'm not.”</p></div>
+</div>
+</div></section>
+
+<section class="band" id="measure"><div class="wrap">
+<div class="shead"><span class="big">3</span><div><h2>Measure every invocation, without reading prompts</h2><p>OpenTelemetry in agent hooks sends events like session start and tool call.</p></div></div>
+<p>When the tool is a skill, the event records which skill, its version, and whether the agent picked it or the user typed its command. Events carry no prompt text and no file contents. From them Uber computes 12 measures per skill, including users, retention, cost, latency and errors, shown on the skill's page in Skill Workshop, the authoring tool.</p>
+</div></section>
+
+<section class="band" id="quality"><div class="wrap">
+<div class="shead"><span class="big">4</span><div><h2>Spec first, then lint it</h2><p>Skills must work across contexts, agents and domains where “right” needs human judgment.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>The spec keeps the intent</h3><p>Goal, outputs, tool actions that are required or forbidden, target agents and models. Skill Workshop compiles the SKILL.md and its test prompts from the spec, and recompiles when a model or agent changes.</p></div>
+<div class="tip"><h3>Linter checks that mattered most</h3><ul><li>Steps are numbered, one objective each, with some way to at least soft-verify it.</li><li>Each step gives a concrete command and checks its result before moving on.</li><li>There's an error-recovery table of failures and fixes. “Try again” doesn't count.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="evals"><div class="wrap">
+<div class="shead"><span class="big">5</span><div><h2>Evals: mostly real prompts, graded on trajectory</h2><p>Trajectory means whether the agent used the right skills and tools in the right order, not just the outcome.</p></div></div>
+<div class="stats" aria-label="Eval suite mix">
+<div class="stat"><b class="big">5%</b><span>golden cases: fixed input, expected output, tool mocks</span></div>
+<div class="stat"><b class="big">80%</b><span>real prompts graded on trajectory</span></div>
+<div class="stat"><b class="big">15%</b><span>judged by the skill's author</span></div>
+</div>
+<div class="tips">
+<div class="tip"><h3>Run in a clean room</h3><p>Evals run on Minion (background agents), AES (managed sandbox) and devpods. Remote runs caught skills that depended on the author's laptop: file paths, cached documents, OS tools.</p></div>
+<div class="tip"><h3>70–90% beats 100%</h3><p>With non-deterministic models, a suite that always passes may be missing meaningful changes. LLM-as-judge works best with a human-annotated set that authors build and grade repeatedly.</p></div>
+<div class="tip"><h3>Ablation: less is sometimes more</h3><p>Replay real prompts with the skill, without it, and with parts of it; a blind judge picks the better answer. As models improve, extra words can lower performance.</p><p class="why">Most skills made sessions more successful and cheaper. Biggest wins: skills that give access to something the agent couldn't find alone, like internal docs or warehouse queries.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="cost"><div class="wrap">
+<div class="shead"><span class="big">6</span><div><h2>Every skill has a cost, and it compounds</h2><p>Its instructions and tool results sit in context, and every later turn pays for them again.</p></div></div>
+<p>Cost per call = the session's running total just after the call minus the total just before, averaged per skill per day. Without the warehouse-query skill, sessions made 13% more tool calls, had six times the tool errors and took 31% longer.</p>
+<div class="tbl"><table>
+<thead><tr><th>Lever</th><th>How</th><th>Result</th></tr></thead>
+<tbody>
+<tr class="hot"><td>Code over LLMs</td><td>Fixed steps run in scripts through a tool gateway (“Code Mode”, after Cloudflare). Block <code>.mcp.json</code> in skills.</td><td>100+ MCP tool definitions cost 50,000–70,000 tokens before the user typed anything. Estimate for a 50-row query: 1.4M tokens vs about 900.</td></tr>
+<tr><td>Cheaper worker</td><td>Dispatch one subagent; small model for lookups, big one for correlation. Only a bounded summary returns.</td><td>Tracing skill: −46% per call. A deploy skill showed no drop, so measure each one.</td></tr>
+<tr><td>Run script at load</td><td>Small, always-needed output goes straight into the prompt.</td><td>One search skill: 4 turns to 3, −32% mean cost.</td></tr>
+<tr><td>Move polling out</td><td>PR-monitoring polls run in a background agent on a cheaper model.</td><td>Notification turns were about a third of spend in the top 20 sessions.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="papercuts"><div class="wrap">
+<div class="shead"><span class="big">7</span><div><h2>Agents file their own bugs</h2><p>An agent knows when it has spent 100 turns fighting a flag the tool rejects or a command that exits 0 on failure.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>log-papercut</h3><p>An always-on skill lets any agent file a report without being asked: what it tried, what it expected, what happened, what would fix it. Reports land on one dashboard, grouped by skill. Each is triaged, root-caused, fixed, evaluated, approved, then measured for regressions.</p><p class="why">Thousands filed in three months, hundreds fixed. A person acts at two steps.</p></div>
+<div class="tip"><h3>Bugs it found</h3><ul><li>A PR skill wrote commit messages to a shared temp file, so two sessions changed each other's PRs.</li><li>A deploy skill passed epoch seconds where the API wanted milliseconds.</li><li>A config lookup returned a different property, silently, for a missing key.</li><li>A PR skill waited for CI on a repo with none, repeating a 404 until timeout.</li></ul></div>
+</div>
+<p><b>Human signals too:</b> in Fawkes, Uber's automated maintenance factory, PRs that draw comments or get rejected feed back into the skills that made them, and blocked PRs join the eval set.</p>
+</div></section>
+
+<section class="band" id="next"><div class="wrap">
+<div class="shead"><span class="big">8</span><div><h2>What Uber is building next</h2><p>Words turned into actions; now the focus is quality and evaluation.</p></div></div>
+<ol class="steps">
+<li><b>A/B testing skills,</b> to canary changes to important ones.</li>
+<li><b>Compiling skills per model family,</b> since phrasing and length work differently across models.</li>
+<li><b>Indexing traces of skill runs</b> by what the user wanted, what happened and whether it succeeded.</li>
+<li><b>Skill recommendations</b> for each user.</li>
+<li><b>A task router:</b> one place to ask, routed to the right agent, skills and context.</li>
+</ol>
+</div></section>
+
+<script>
+document.querySelectorAll('.copy[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}
+ catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1600);
+}));
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop Engineering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study summary of an article, edited to be scanned and reused
+   IDEA same Swiss timetable card as the other blog summaries: one picture, then numbered sections
+   PICTURE the five pieces of a loop plus memory, with Sub-agents in red because a separate checker is what lets you walk away
+   COLOUR white ground, black ink, signal red for the one thing that matters, one grey
+   TYPE Archivo wide 800 for titles + Archivo for text, monospace for file names
+   LAYOUT title, stats and takeaways left, picture right; phone stacks them */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818);--tint:light-dark(#fde8ec,#2a1015)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.big{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p,li{max-width:70ch}
+.lead{font-size:19px;margin:0 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.meta a{color:inherit}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin:20px 0 0}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+.stat{border-top:3px solid var(--ink);padding:10px 0}
+.stat .big{font-size:clamp(26px,3.4vw,34px);color:var(--red);display:block}
+.stat span{font-size:14px;color:var(--grey)}
+.first{list-style:none;padding:0;margin:18px 0 0;display:grid}
+.first li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border-top:3px solid var(--ink);padding:10px 0}
+.first .big{font-size:30px;color:var(--red)}
+/* ladder */
+.stack{border:2px solid var(--ink)}
+.stack .bar{padding:8px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.rung{display:grid;grid-template-columns:4.2em 9em minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.rung:last-child{border-bottom:0}
+.rung .n{padding:12px 0 12px 14px;font-weight:800;font-stretch:112%;font-size:22px}
+.rung .lab{padding:12px 10px;font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2;border-right:1px solid var(--rule)}
+.rung .txt{padding:12px 14px;font-size:15px}
+.rung.hot{background:var(--tint)}
+.rung.hot .lab,.rung.hot .n{color:var(--red)}
+@media(max-width:480px){.rung{grid-template-columns:4.2em minmax(0,1fr)}.rung .lab{border-right:0;padding-bottom:0}.rung .txt{grid-column:2;padding-top:4px}}
+.cap{font-size:14px;color:var(--grey);margin-top:10px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+section{border-top:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-bottom:18px}
+.shead .big{font-size:clamp(44px,6vw,72px);color:var(--red)}
+.shead p{margin:0;color:var(--grey)}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,48px)}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{border-top:2px solid var(--ink);padding:14px 0 22px}
+.tip p{margin:6px 0}
+.tip ul,.tip ol{margin:6px 0;padding-left:1.2em}
+.why{color:var(--grey);font-size:15px}
+.do{font-weight:600}
+blockquote{margin:6px 0 18px;padding:4px 0 4px 16px;border-left:4px solid var(--red);font-size:19px;font-weight:600;max-width:60ch}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink);font-size:14px}
+td:first-child{font-weight:800;font-stretch:112%;white-space:nowrap}
+.tbl{overflow-x:auto}
+tr.hot td{background:var(--tint)}
+tr.hot td:first-child{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);margin:8px 0 18px}
+.grid2 div{padding:14px;border:1px solid var(--rule)}
+.grid2 .hot{background:var(--tint)}
+.grid2 .hot b{color:var(--red)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+figure{margin:8px 0 18px}
+figure img{max-width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:14px;color:var(--grey);margin-top:6px}
+.prompt{border:2px solid var(--ink);margin:8px 0 18px}
+.prompt .head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.prompt pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--soft)}
+.copy{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);border:1px solid var(--rule);padding:0 5px;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:s;position:relative;border-top:2px solid var(--ink);padding:12px 0 12px 2.8em}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;font-weight:800;font-stretch:112%;font-size:24px;color:var(--red);line-height:1.1}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>Stop prompting the agent. Design the loop that prompts it.</h1>
+<p class="lead">A loop is a small system that finds work, hands it out, checks it, records what's done and picks the next thing, so you don't drive every turn. Codex and Claude Code now ship the same five building blocks. The leverage point moved; the work didn't get easier.</p>
+<p class="meta">Summary of “Loop Engineering”, Addy Osmani, 8 June 2026. <a href="https://x.com/addyosmani/article/2064127981161959567">Original article</a> · <a href="2026-06-08-loop-engineering.md">Full note</a></p>
+<div class="stats" aria-label="Key numbers">
+<div class="stat"><b class="big">5 + 1</b><span>building blocks, plus memory on disk</span></div>
+<div class="stat"><b class="big">2</b><span>tools with all five: Codex and Claude Code</span></div>
+<div class="stat"><b class="big">3</b><span>problems that get sharper as the loop improves</span></div>
+</div>
+<ol class="first" aria-label="Key takeaways">
+<li><span class="big">1</span><span><b>Keep state in a file or board,</b> not in the conversation. The agent forgets; the repo doesn't.</span></li>
+<li><span class="big">2</span><span><b>Split maker from checker</b> so “done” means something when you're not watching.</span></li>
+<li><span class="big">3</span><span><b>Watch token costs and quality.</b> Still read what the loop made.</span></li>
+</ol>
+</div>
+<div>
+<div class="stack" aria-label="The pieces of a loop">
+<div class="bar">The pieces of a loop</div>
+<div class="rung"><span class="n">1</span><div class="lab">Automations</div><div class="txt">The heartbeat: scheduled discovery and triage.</div></div>
+<div class="rung"><span class="n">2</span><div class="lab">Worktrees</div><div class="txt">Parallel agents can't touch each other's files.</div></div>
+<div class="rung"><span class="n">3</span><div class="lab">Skills</div><div class="txt">Project knowledge written down once.</div></div>
+<div class="rung"><span class="n">4</span><div class="lab">Connectors</div><div class="txt">The loop acts in your real tools (MCP).</div></div>
+<div class="rung hot"><span class="n">5</span><div class="lab">Sub-agents</div><div class="txt">One makes, a different one checks.</div></div>
+<div class="rung"><span class="n">+</span><div class="lab">Memory</div><div class="txt">Markdown file or Linear board: what's done, what's next.</div></div>
+</div>
+<p class="cap">Sub-agents are red: the loop runs while you're not watching, so a verifier you trust is the only reason you can walk away.</p>
+</div>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#shift">1 The shift</a><a href="#pieces">2 The pieces</a><a href="#goal">3 /loop vs /goal</a><a href="#example">4 One loop</a><a href="#still">5 Still on you</a>
+</nav>
+
+<section class="band" id="shift"><div class="wrap">
+<div class="shead"><span class="big">1</span><div><h2>From holding the tool to designing the system</h2><p>One floor above the harness: the harness on a timer that spawns helpers and feeds itself.</p></div></div>
+<blockquote>You shouldn't be prompting coding agents anymore. You should be designing loops that prompt your agents. (Peter Steinberger)</blockquote>
+<p>Boris Cherny, head of Claude Code: “My job is to write loops.” A year ago a loop was your own pile of bash. Now the pieces ship inside the products, so you can design a loop that works in whichever tool you're in.</p>
+</div></section>
+
+<section class="band" id="pieces"><div class="wrap">
+<div class="shead"><span class="big">2</span><div><h2>Same capability, two products</h2><p>The details are where a loop holds together or quietly leaks.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Piece</th><th>Codex</th><th>Claude Code</th></tr></thead>
+<tbody>
+<tr><td>Automations</td><td>Automations tab, Triage inbox; empty runs archive themselves</td><td>/loop, cron tasks, hooks, GitHub Actions</td></tr>
+<tr><td>Worktrees</td><td>Built in per thread</td><td>--worktree flag, <code>isolation: worktree</code> on subagents</td></tr>
+<tr><td>Skills</td><td>SKILL.md, called with $ or by description match</td><td>SKILL.md, same format; ship them as plugins</td></tr>
+<tr><td>Connectors</td><td>MCP</td><td>MCP; a connector for one usually works in the other</td></tr>
+<tr class="hot"><td>Sub-agents</td><td>TOML in .codex/agents/, model and effort per agent</td><td>.claude/agents/ and agent teams</td></tr>
+</tbody></table></div>
+<p class="do">Write skill descriptions tight and boring: that's what triggers them automatically.</p>
+</div></section>
+
+<section class="band" id="goal"><div class="wrap">
+<div class="shead"><span class="big">3</span><div><h2>/loop repeats; /goal runs until a condition is true</h2><p>Both tools have /goal.</p></div></div>
+<div class="grid2">
+<div><h3>/loop</h3><p>Re-runs a prompt on a cadence.</p></div>
+<div class="hot"><h3>/goal</h3><p>Keeps working until a condition you wrote holds, e.g. “all tests in test/auth pass and lint is clean”. A separate small model checks after each turn, so the one who wrote the code isn't grading it.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="example"><div class="wrap">
+<div class="shead"><span class="big">4</span><div><h2>What one loop looks like</h2><p>Designed once. You prompt none of the steps.</p></div></div>
+<ol class="steps">
+<li><b>Every morning</b> an automation runs a triage skill over yesterday's CI failures, open issues and recent commits.</li>
+<li><b>Findings go to the state file</b> or a Linear board.</li>
+<li><b>Each worthwhile finding</b> gets its own worktree and a sub-agent drafting the fix.</li>
+<li><b>A second sub-agent reviews</b> the draft against project skills and existing tests.</li>
+<li><b>Connectors open the PR</b> and update the ticket. Anything it can't handle lands in your inbox.</li>
+<li><b>Tomorrow's run picks up</b> where today stopped, from the state file.</li>
+</ol>
+</div></section>
+
+<section class="band" id="still"><div class="wrap">
+<div class="shead"><span class="big">5</span><div><h2>The loop changes the work; it doesn't remove you</h2><p>Three problems get sharper as the loop gets better.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Verification</h3><p>An unattended loop makes mistakes unattended. “Done” is a claim, not a proof.</p></div>
+<div class="tip"><h3>Comprehension debt</h3><p>The faster it ships code you didn't write, the bigger the gap with what you understand.</p></div>
+<div class="tip"><h3>Cognitive surrender</h3><p>Design the loop with judgment and it's the cure; to avoid thinking and it's the accelerant.</p></div>
+</div>
+<blockquote>Build the loop. But build it like someone who intends to stay the engineer, not just the person who presses go.</blockquote>
+</div></section>
+
+<script>
+document.querySelectorAll('.copy[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}
+ catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1600);
+}));
+</script>
+</body>
+</html>

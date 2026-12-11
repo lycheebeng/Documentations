@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Own the Outer Loop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study summary of an article, edited to be scanned and reused
+   IDEA same Swiss timetable card as the other blog summaries: one picture, then numbered sections
+   PICTURE the system boundary, with the human Verdict in red because nothing enters production without a person's decision
+   COLOUR white ground, black ink, signal red for the one thing that matters, one grey
+   TYPE Archivo wide 800 for titles + Archivo for text, monospace for file names
+   LAYOUT title, stats and takeaways left, picture right; phone stacks them */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818);--tint:light-dark(#fde8ec,#2a1015)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.big{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p,li{max-width:70ch}
+.lead{font-size:19px;margin:0 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.meta a{color:inherit}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin:20px 0 0}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+.stat{border-top:3px solid var(--ink);padding:10px 0}
+.stat .big{font-size:clamp(26px,3.4vw,34px);color:var(--red);display:block}
+.stat span{font-size:14px;color:var(--grey)}
+.first{list-style:none;padding:0;margin:18px 0 0;display:grid}
+.first li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border-top:3px solid var(--ink);padding:10px 0}
+.first .big{font-size:30px;color:var(--red)}
+/* ladder */
+.stack{border:2px solid var(--ink)}
+.stack .bar{padding:8px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.rung{display:grid;grid-template-columns:4.2em 9em minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.rung:last-child{border-bottom:0}
+.rung .n{padding:12px 0 12px 14px;font-weight:800;font-stretch:112%;font-size:22px}
+.rung .lab{padding:12px 10px;font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2;border-right:1px solid var(--rule)}
+.rung .txt{padding:12px 14px;font-size:15px}
+.rung.hot{background:var(--tint)}
+.rung.hot .lab,.rung.hot .n{color:var(--red)}
+@media(max-width:480px){.rung{grid-template-columns:4.2em minmax(0,1fr)}.rung .lab{border-right:0;padding-bottom:0}.rung .txt{grid-column:2;padding-top:4px}}
+.cap{font-size:14px;color:var(--grey);margin-top:10px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+section{border-top:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-bottom:18px}
+.shead .big{font-size:clamp(44px,6vw,72px);color:var(--red)}
+.shead p{margin:0;color:var(--grey)}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,48px)}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{border-top:2px solid var(--ink);padding:14px 0 22px}
+.tip p{margin:6px 0}
+.tip ul,.tip ol{margin:6px 0;padding-left:1.2em}
+.why{color:var(--grey);font-size:15px}
+.do{font-weight:600}
+blockquote{margin:6px 0 18px;padding:4px 0 4px 16px;border-left:4px solid var(--red);font-size:19px;font-weight:600;max-width:60ch}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink);font-size:14px}
+td:first-child{font-weight:800;font-stretch:112%;white-space:nowrap}
+.tbl{overflow-x:auto}
+tr.hot td{background:var(--tint)}
+tr.hot td:first-child{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);margin:8px 0 18px}
+.grid2 div{padding:14px;border:1px solid var(--rule)}
+.grid2 .hot{background:var(--tint)}
+.grid2 .hot b{color:var(--red)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+figure{margin:8px 0 18px}
+figure img{max-width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:14px;color:var(--grey);margin-top:6px}
+.prompt{border:2px solid var(--ink);margin:8px 0 18px}
+.prompt .head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.prompt pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--soft)}
+.copy{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);border:1px solid var(--rule);padding:0 5px;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:s;position:relative;border-top:2px solid var(--ink);padding:12px 0 12px 2.8em}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;font-weight:800;font-stretch:112%;font-size:24px;color:var(--red);line-height:1.1}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>The model may write the line. The verdict is yours.</h1>
+<p class="lead">Agents now run the inner loop: investigate, implement, verify, repeat. Engineers own the outer loop: deciding, approving, and answering for what ships. Someone must be able to explain what changed, why it was safe, and what happens if they're wrong.</p>
+<p class="meta">Summary of “Own the Outer Loop”, Addy Osmani, 8 July 2026. <a href="https://x.com/addyosmani/article/2074927530482835916">Original article</a> · <a href="2026-07-08-own-the-outer-loop.md">Full note</a></p>
+<div class="stats" aria-label="Key numbers">
+<div class="stat"><b class="big">42%</b><span>of committed code AI-generated or heavily assisted (Sonar 2026)</span></div>
+<div class="stat"><b class="big">~3 in 4</b><span>accepted wrong AI answers, and felt more confident (Wharton)</span></div>
+<div class="stat"><b class="big">50 vs 67%</b><span>comprehension, AI vs manual (Anthropic trial)</span></div>
+</div>
+<ol class="first" aria-label="Key takeaways">
+<li><span class="big">1</span><span><b>Grant just enough autonomy</b> that your checks can still stop and regulate it.</span></li>
+<li><span class="big">2</span><span><b>Leave out the inner loop.</b> Sit in the constraints, sampling, audit and ownership loops.</span></li>
+<li><span class="big">3</span><span><b>Record each accepted change:</b> the evidence, who owned it, why it shipped.</span></li>
+</ol>
+</div>
+<div>
+<div class="stack" aria-label="Three terms">
+<div class="bar">Three terms</div>
+<div class="rung"><span class="n">1</span><div class="lab">Quality</div><div class="txt">The checks installed before the system runs. They produce evidence.</div></div>
+<div class="rung hot"><span class="n">2</span><div class="lab">Verdict</div><div class="txt">Ship, block, redirect, narrow, add a guardrail, or reject. A human decides.</div></div>
+<div class="rung"><span class="n">3</span><div class="lab">Answerability</div><div class="txt">If someone asks, you can explain why.</div></div>
+</div>
+<p class="cap">The verdict is red: it's the decision at the boundary. Agents have capability inside the system; only people have agency outside it.</p>
+</div>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#stack">1 Model to factory</a><a href="#gap">2 The trust gap</a><a href="#loops">3 Where humans sit</a><a href="#costs">4 Hidden costs</a><a href="#taste">5 Taste and agency</a><a href="#brown">6 Brownfield</a>
+</nav>
+
+<section class="band" id="stack"><div class="wrap">
+<div class="shead"><span class="big">1</span><div><h2>Engine, car, loop, factory</h2><p>Leverage creates obligations.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Layer</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td>Model</td><td>The engine.</td></tr>
+<tr><td>Harness</td><td>The car: files, tools, memory, skills, sandboxes, permissions, observability, recovery.</td></tr>
+<tr><td>Loop</td><td>Investigate, implement, verify, repeat. An independent check, not the model's say-so, decides when it's done.</td></tr>
+<tr class="hot"><td>Factory</td><td>Many loops at once. Agents ship inside; humans own decisions at the boundary, where evidence crosses.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="gap"><div class="wrap">
+<div class="shead"><span class="big">2</span><div><h2>Generation outran control</h2><p>Creation got cheap. Review, validation, understanding and maintenance didn't.</p></div></div>
+<p>Many people distrust AI code, but few build that distrust into their verification. GitLab's June 2026 research found governance usually happens after code is created, once the risk is already taken.</p>
+<p>Addy calls quality back pressure: ordinary signals (types, tests, hooks, sandbox limits, audit logs, monitors) that keep the system honest. If agents emit the same signals, ordinary engineering can check them.</p>
+</div></section>
+
+<section class="band" id="loops"><div class="wrap">
+<div class="shead"><span class="big">3</span><div><h2>A human in the system, not the inner loop</h2><p>The agent can ship more than you can review. Your judgment is the scarce part.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Constraints loop</h3><p>Which inputs, architectures, instructions and invariants to set.</p></div>
+<div class="tip"><h3>Sampling loop</h3><p>How much output to sample and review.</p></div>
+<div class="tip"><h3>Audit loop</h3><p>What evidence to keep, and whether the log works.</p></div>
+<div class="tip"><h3>Ownership loop</h3><p>Which part of the production boundary you own.</p></div>
+</div>
+<p class="do">On hour-long agent runs, not every decision is recorded. Design answerability in from the start.</p>
+</div></section>
+
+<section class="band" id="costs"><div class="wrap">
+<div class="shead"><span class="big">4</span><div><h2>Three hidden costs</h2><p>Delegated work is still your work, your reputation and your responsibility.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Cost</th><th>What happens</th></tr></thead>
+<tbody>
+<tr class="hot"><td>Cognitive surrender</td><td>You accept AI output blindly. When it's wrong, most people go along, more confidently.</td></tr>
+<tr><td>Cognitive debt</td><td>Your understanding erodes. The longer the agent's horizon, the wider the gap.</td></tr>
+<tr><td>Orchestration tax</td><td>Agents parallelise; your attention doesn't. Steering and sorting can't be automated.</td></tr>
+</tbody></table></div>
+<p>Brownfield is the most dangerous case: the behavior you must audit isn't in the code, it's in the scars. Make attention a design priority, cut coupling with worktrees, scopes and evidence, time-box dead ends, and make changes opt-in.</p>
+</div></section>
+
+<section class="band" id="taste"><div class="wrap">
+<div class="shead"><span class="big">5</span><div><h2>Taste, high agency and accountability</h2><p>Skills get you leverage; accountability turns leverage into trust.</p></div></div>
+<p>Taste is making good judgments where no metric exists yet (Mitchell Hashimoto). Operationalise it: name it, practise it in critique, make the reasoning explicit. High agency is knowing when to delegate, inspect, stop and own. The highest rung is discernment: “found it, not worth fixing, moving on.”</p>
+<blockquote>The half-life of an edge is one release, but the half-life of a signature is a career.</blockquote>
+</div></section>
+
+<section class="band" id="brown"><div class="wrap">
+<div class="shead"><span class="big">6</span><div><h2>Brownfield is the frontier</h2><p>The bottleneck moves from “can we build this?” to “should this exist, and can we answer for it?”</p></div></div>
+<p>Legacy systems hold production behavior, migrations, unspoken assumptions and data quirks. Stewardship means turning implicit knowledge into explicit constraints, tests and specs tied to evidence, and turning each failure into learning.</p>
+<p class="do">Build the factory; keep the lights on; make work legible, verifiable and owned.</p>
+</div></section>
+
+<script>
+document.querySelectorAll('.copy[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}
+ catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1600);
+}));
+</script>
+</body>
+</html>

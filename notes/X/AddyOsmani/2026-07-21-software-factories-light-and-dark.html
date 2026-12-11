@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Factories, Light and Dark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study summary of an article, edited to be scanned and reused
+   IDEA same Swiss timetable card as the other blog summaries: one picture, then numbered sections
+   PICTURE the factory pipeline, with the review gate in red as the one expensive box that doesn't scale
+   COLOUR white ground, black ink, signal red for the one thing that matters, one grey
+   TYPE Archivo wide 800 for titles + Archivo for text, monospace for file names
+   LAYOUT title, stats and takeaways left, picture right; phone stacks them */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818);--tint:light-dark(#fde8ec,#2a1015)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.big{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p,li{max-width:70ch}
+.lead{font-size:19px;margin:0 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.meta a{color:inherit}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin:20px 0 0}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+.stat{border-top:3px solid var(--ink);padding:10px 0}
+.stat .big{font-size:clamp(26px,3.4vw,34px);color:var(--red);display:block}
+.stat span{font-size:14px;color:var(--grey)}
+.first{list-style:none;padding:0;margin:18px 0 0;display:grid}
+.first li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border-top:3px solid var(--ink);padding:10px 0}
+.first .big{font-size:30px;color:var(--red)}
+/* ladder */
+.stack{border:2px solid var(--ink)}
+.stack .bar{padding:8px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.rung{display:grid;grid-template-columns:4.2em 9em minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.rung:last-child{border-bottom:0}
+.rung .n{padding:12px 0 12px 14px;font-weight:800;font-stretch:112%;font-size:22px}
+.rung .lab{padding:12px 10px;font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2;border-right:1px solid var(--rule)}
+.rung .txt{padding:12px 14px;font-size:15px}
+.rung.hot{background:var(--tint)}
+.rung.hot .lab,.rung.hot .n{color:var(--red)}
+@media(max-width:480px){.rung{grid-template-columns:4.2em minmax(0,1fr)}.rung .lab{border-right:0;padding-bottom:0}.rung .txt{grid-column:2;padding-top:4px}}
+.cap{font-size:14px;color:var(--grey);margin-top:10px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+section{border-top:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-bottom:18px}
+.shead .big{font-size:clamp(44px,6vw,72px);color:var(--red)}
+.shead p{margin:0;color:var(--grey)}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,48px)}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{border-top:2px solid var(--ink);padding:14px 0 22px}
+.tip p{margin:6px 0}
+.tip ul,.tip ol{margin:6px 0;padding-left:1.2em}
+.why{color:var(--grey);font-size:15px}
+.do{font-weight:600}
+blockquote{margin:6px 0 18px;padding:4px 0 4px 16px;border-left:4px solid var(--red);font-size:19px;font-weight:600;max-width:60ch}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink);font-size:14px}
+td:first-child{font-weight:800;font-stretch:112%;white-space:nowrap}
+.tbl{overflow-x:auto}
+tr.hot td{background:var(--tint)}
+tr.hot td:first-child{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);margin:8px 0 18px}
+.grid2 div{padding:14px;border:1px solid var(--rule)}
+.grid2 .hot{background:var(--tint)}
+.grid2 .hot b{color:var(--red)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+figure{margin:8px 0 18px}
+figure img{max-width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:14px;color:var(--grey);margin-top:6px}
+.prompt{border:2px solid var(--ink);margin:8px 0 18px}
+.prompt .head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.prompt pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--soft)}
+.copy{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);border:1px solid var(--rule);padding:0 5px;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:s;position:relative;border-top:2px solid var(--ink);padding:12px 0 12px 2.8em}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;font-weight:800;font-stretch:112%;font-size:24px;color:var(--red);line-height:1.1}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>A dark factory ships code nobody read. The bill comes quietly, and late.</h1>
+<p class="lead">A software factory is many harnessed loops running at once. Run it lit and humans read what matters; run it dark and only machines check the code. The skilled job is deciding which loops have earned the dark.</p>
+<p class="meta">Summary of “Software Factories, Light and Dark”, Addy Osmani, 21 July 2026. <a href="https://x.com/addyosmani/article/2079442194449232227">Original article</a> · <a href="2026-07-21-software-factories-light-and-dark.md">Full note</a></p>
+<div class="stats" aria-label="Key numbers">
+<div class="stat"><b class="big">1968</b><span>Bob Bemer's first “software factory” paper</span></div>
+<div class="stat"><b class="big">~4 months</b><span>Dex Horthy ran a fully dark factory before it failed</span></div>
+<div class="stat"><b class="big">3 to 10</b><span>steps an agent holds up for; lost past 20</span></div>
+</div>
+<ol class="first" aria-label="Key takeaways">
+<li><span class="big">1</span><span><b>Give a loop only as much autonomy</b> as you can cheaply and reliably verify.</span></li>
+<li><span class="big">2</span><span><b>Move judgment upstream:</b> review a 200-line plan, not 2,000 lines of code.</span></li>
+<li><span class="big">3</span><span><b>Set each switch separately.</b> All dark or all lit both fail.</span></li>
+</ol>
+</div>
+<div>
+<div class="stack" aria-label="The factory pipeline">
+<div class="bar">The factory, wired</div>
+<div class="rung"><span class="n">1</span><div class="lab">Queue</div><div class="txt">Intent from leaders and engineers, plus signals from incidents and users.</div></div>
+<div class="rung"><span class="n">2</span><div class="lab">Harness</div><div class="txt">Picks an item and builds a change. Nearly free.</div></div>
+<div class="rung"><span class="n">3</span><div class="lab">Automated checks</div><div class="txt">CI, tests, static analysis, scanners. Nearly free.</div></div>
+<div class="rung hot"><span class="n">4</span><div class="lab">Review gate</div><div class="txt">Judgment. The one box that won't scale.</div></div>
+<div class="rung"><span class="n">5</span><div class="lab">Deploy, monitor</div><div class="txt">Production feeds signals back to the queue.</div></div>
+</div>
+<p class="cap">The review gate is red: everything else runs at scale for little cost. Speeding up generation just deepens the pile here.</p>
+</div>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#atom">1 Loop, harness, factory</a><a href="#dark">2 Why dark</a><a href="#notenough">3 Harness isn't enough</a><a href="#lit">4 Lights on</a><a href="#earn">5 Earning the dark</a><a href="#graph">6 Graphs</a><a href="#human">7 The human</a>
+</nav>
+
+<section class="band" id="atom"><div class="wrap">
+<div class="shead"><span class="big">1</span><div><h2>The loop is the atom; the factory is loops at scale</h2><p>A factory isn't a bigger agent. It's an org chart made of loops.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Unit</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td>Loop</td><td>One agent, one job on repeat: gather context, act, check, go again.</td></tr>
+<tr><td>Harness</td><td>The walls: sandbox, tools, memory between runs, gates that define done.</td></tr>
+<tr class="hot"><td>Factory</td><td>Many harnessed loops fed by a queue, drained through a review gate, owned by humans from above.</td></tr>
+</tbody></table></div>
+<p>Framing credited to Dex Horthy's talk “Harness Engineering is not Enough: Why Software Factories Fail”.</p>
+</div></section>
+
+<section class="band" id="dark"><div class="wrap">
+<div class="shead"><span class="big">2</span><div><h2>“Dark” is a physical claim, not an insult</h2><p>FANUC has run lights-out factories since 2001. Machines don't need light.</p></div></div>
+<p>In software the floor is the diff. A dark factory ships diffs no human read, checked only by the machines that built them. Removing review feels like breaking the sound barrier at first, because review was in the way of everything.</p>
+</div></section>
+
+<section class="band" id="notenough"><div class="wrap">
+<div class="shead"><span class="big">3</span><div><h2>Harness engineering isn't enough</h2><p>A dark factory takes on comprehension debt as fast as it can, with the tests green the whole way.</p></div></div>
+<div class="grid2">
+<div><h3>Greenfield and toys</h3><p>A few months of cycles usually gets them working. Dark is survivable.</p></div>
+<div class="hot"><h3>Decade-old enterprise systems</h3><p>Three to six months in, you're drowning in unread code. Maximising token use quietly minimises how much anyone understands.</p></div>
+</div>
+<p>Better models won't close the gap by themselves: good architecture pays off over months and years, too slowly to train on.</p>
+</div></section>
+
+<section class="band" id="lit"><div class="wrap">
+<div class="shead"><span class="big">4</span><div><h2>Turning the lights back on</h2><p>Same pipeline, with judgment moved upstream to product, design and architecture.</p></div></div>
+<p>An hour up front turns a long code review into a quick read of a plan. The safety net is ordinary architecture, now doing a second job against agent mistakes:</p>
+<ul>
+<li>Good types and signatures, so the compiler catches errors</li>
+<li>Test seams that pin behavior</li>
+<li>Code laid out so the next reader, human or model, finds things</li>
+<li>Short call stacks; clear component boundaries; dependency injection</li>
+</ul>
+<p class="do">Run tight, low-risk loops unattended, like a nightly cron that fixes one lint violation and opens one small PR. Keep the lights on for auth, billing and public APIs.</p>
+</div></section>
+
+<section class="band" id="earn"><div class="wrap">
+<div class="shead"><span class="big">5</span><div><h2>What earns a loop the dark</h2><p>Back pressure, verification, the light switch: same rule.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Dark is fine when</th><th>Keep the lights on when</th></tr></thead>
+<tbody>
+<tr class="hot"><td>The check is cheap, frequent, hard to fake and immediate (green/red oracles, type gates, property tests, a review agent with a real rubric)</td><td>A wrong answer is expensive and only a person can catch it</td></tr>
+<tr><td>The loop is short</td><td>Subtle bugs tests miss, large blast radius</td></tr>
+<tr><td>A machine can prove “done”</td><td>Decisions that shape a year or more of work</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="graph"><div class="wrap">
+<div class="shead"><span class="big">6</span><div><h2>Loops, graphs or state machines?</h2><p>We needed the flowchart all along.</p></div></div>
+<p>A pure loop lets the model choose every path until it declares itself done. A graph fixes the paths: reproduce, find the cause, fix, test; failures route back to fix, passes go to review, and only approval reaches done. The agent stays clever inside each box. It's back pressure drawn as a diagram, and a failed run points to the node that killed it.</p>
+<blockquote>Most agents are “mostly deterministic code, with LLM steps sprinkled in at just the right points.” (Dex Horthy)</blockquote>
+</div></section>
+
+<section class="band" id="human"><div class="wrap">
+<div class="shead"><span class="big">7</span><div><h2>The human never left. They moved.</h2><p>Up from the line to designing it and guarding the gate.</p></div></div>
+<p>Agents run the inner loop. You own the outer one: is this the right fix, is the diagnosis sound, approve, and carry the consequence. Evidence is the boundary.</p>
+<blockquote>Robots are fine operating in the dark, but humans need to see what they're doing.</blockquote>
+</div></section>
+
+<script>
+document.querySelectorAll('.copy[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}
+ catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1600);
+}));
+</script>
+</body>
+</html>

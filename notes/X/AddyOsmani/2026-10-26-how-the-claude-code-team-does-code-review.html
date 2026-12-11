@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Claude Code team does code review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study summary of an article, edited to be scanned and reused
+   IDEA same Swiss timetable card as the other blog summaries: one picture, then numbered sections
+   PICTURE the layers a change passes through, with human approval scaled by risk in red because that is where people still spend their attention
+   COLOUR white ground, black ink, signal red for the one thing that matters, one grey
+   TYPE Archivo wide 800 for titles + Archivo for text, monospace for file names
+   LAYOUT title, stats and takeaways left, picture right; phone stacks them */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818);--tint:light-dark(#fde8ec,#2a1015)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.big{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p,li{max-width:70ch}
+.lead{font-size:19px;margin:0 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.meta a{color:inherit}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin:20px 0 0}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+.stat{border-top:3px solid var(--ink);padding:10px 0}
+.stat .big{font-size:clamp(26px,3.4vw,34px);color:var(--red);display:block}
+.stat span{font-size:14px;color:var(--grey)}
+.first{list-style:none;padding:0;margin:18px 0 0;display:grid}
+.first li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border-top:3px solid var(--ink);padding:10px 0}
+.first .big{font-size:30px;color:var(--red)}
+/* ladder */
+.stack{border:2px solid var(--ink)}
+.stack .bar{padding:8px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.rung{display:grid;grid-template-columns:4.2em 9em minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.rung:last-child{border-bottom:0}
+.rung .n{padding:12px 0 12px 14px;font-weight:800;font-stretch:112%;font-size:22px}
+.rung .lab{padding:12px 10px;font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2;border-right:1px solid var(--rule)}
+.rung .txt{padding:12px 14px;font-size:15px}
+.rung.hot{background:var(--tint)}
+.rung.hot .lab,.rung.hot .n{color:var(--red)}
+@media(max-width:480px){.rung{grid-template-columns:4.2em minmax(0,1fr)}.rung .lab{border-right:0;padding-bottom:0}.rung .txt{grid-column:2;padding-top:4px}}
+.cap{font-size:14px;color:var(--grey);margin-top:10px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+section{border-top:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-bottom:18px}
+.shead .big{font-size:clamp(44px,6vw,72px);color:var(--red)}
+.shead p{margin:0;color:var(--grey)}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,48px)}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{border-top:2px solid var(--ink);padding:14px 0 22px}
+.tip p{margin:6px 0}
+.tip ul,.tip ol{margin:6px 0;padding-left:1.2em}
+.why{color:var(--grey);font-size:15px}
+.do{font-weight:600}
+blockquote{margin:6px 0 18px;padding:4px 0 4px 16px;border-left:4px solid var(--red);font-size:19px;font-weight:600;max-width:60ch}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink);font-size:14px}
+td:first-child{font-weight:800;font-stretch:112%;white-space:nowrap}
+.tbl{overflow-x:auto}
+tr.hot td{background:var(--tint)}
+tr.hot td:first-child{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);margin:8px 0 18px}
+.grid2 div{padding:14px;border:1px solid var(--rule)}
+.grid2 .hot{background:var(--tint)}
+.grid2 .hot b{color:var(--red)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+figure{margin:8px 0 18px}
+figure img{max-width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:14px;color:var(--grey);margin-top:6px}
+.prompt{border:2px solid var(--ink);margin:8px 0 18px}
+.prompt .head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.prompt pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--soft)}
+.copy{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);border:1px solid var(--rule);padding:0 5px;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:s;position:relative;border-top:2px solid var(--ink);padding:12px 0 12px 2.8em}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;font-weight:800;font-stretch:112%;font-size:24px;color:var(--red);line-height:1.1}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>Nobody stopped reviewing. Machines do most of the reading now.</h1>
+<p class="lead">Claude writes about 90% of Claude Code. The team kept code review but moved most of the reading to agents, scaled human approval to risk, and made reverting cheap. Merged PRs more than doubled while the revert rate fell by over 40%.</p>
+<p class="meta">Summary of “How the Claude Code team does code review”, Addy Osmani, 26 October 2026. <a href="https://x.com/addyosmani/article/2114604912520921136">Original article</a> · <a href="2026-10-26-how-the-claude-code-team-does-code-review.md">Full note</a></p>
+<div class="stats" aria-label="Key numbers">
+<div class="stat"><b class="big">2×+</b><span>merged PRs, June to September</span></div>
+<div class="stat"><b class="big">−40%</b><span>share of PRs reverted, same period</span></div>
+<div class="stat"><b class="big">16→54%</b><span>internal PRs getting substantive review comments</span></div>
+</div>
+<ol class="first" aria-label="Key takeaways">
+<li><span class="big">1</span><span><b>Make the agent show proof</b> (tests, build, screenshot), then have a fresh-context subagent review the diff.</span></li>
+<li><span class="big">2</span><span><b>Set review rigor by the change, not the author.</b> Bot approvals never count as human ones.</span></li>
+<li><span class="big">3</span><span><b>Cap review rounds.</b> After three, rethink the approach and re-review only the new diff.</span></li>
+</ol>
+</div>
+<div>
+<div class="stack" aria-label="Layers a change passes through">
+<div class="bar">Layers, not one gate</div>
+<div class="rung"><span class="n">1</span><div class="lab">Pre-PR checks</div><div class="txt">Runnable proof, a fresh subagent review, internal skills.</div></div>
+<div class="rung"><span class="n">2</span><div class="lab">AI review</div><div class="txt">Every PR, against the whole codebase and the stated intent.</div></div>
+<div class="rung"><span class="n">3</span><div class="lab">Security review</div><div class="txt">Open findings block the merge.</div></div>
+<div class="rung"><span class="n">4</span><div class="lab">CI checks</div><div class="txt">Lint, types, tests on all platforms, build.</div></div>
+<div class="rung hot"><span class="n">5</span><div class="lab">Human approval</div><div class="txt">Scaled by risk. A classifier sets the tier from the change.</div></div>
+<div class="rung"><span class="n">6</span><div class="lab">Merge queue</div><div class="txt">Feature flags, internal users first, staged rollout.</div></div>
+<div class="rung"><span class="n">7</span><div class="lab">Rollback</div><div class="txt">Flags off without a deploy; fast reverts.</div></div>
+</div>
+<p class="cap">Human approval is red: it is the one layer that spends people's time, so it goes where the risk is.</p>
+</div>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#goal">1 The goal</a><a href="#layers">2 The layers</a><a href="#risk">3 Risk tiers</a><a href="#better">4 Better reviewer</a><a href="#humans">5 What humans do</a><a href="#own">6 You land it</a><a href="#how">7 How to start</a>
+</nav>
+
+<section class="band" id="goal"><div class="wrap">
+<div class="shead"><span class="big">1</span><div><h2>Ask what could go wrong, not who read it</h2><p>Human time counts twice: reviewing, and fixing the bugs review missed.</p></div></div>
+<div class="grid2">
+<div><h3>Old question</h3><p>“Did someone read the code?” Review happens after the PR is filed, while the author waits.</p></div>
+<div class="hot"><h3>New question</h3><p>“What could go wrong with this change, and which check, automated or human, should catch it?” Review runs continuously, like spellcheck.</p></div>
+</div>
+<p>The target: most PRs in the Claude Code repos merge with at most one person in the loop (who may be the author), with no rise in reverts or incidents. The team tracks median and p95 human approvals per PR, human comments, and how long a PR waits on a person. Revert and incident rates are the guardrail: if they rise, human time wasn't saved, just moved.</p>
+<p>Context: the Anthropic monorepo went from about 2,500 merged changes a day in May to over 30,000 in September.</p>
+</div></section>
+
+<section class="band" id="layers"><div class="wrap">
+<div class="shead"><span class="big">2</span><div><h2>Each layer misses some bugs. Few get through all of them.</h2><p>Most of the review happens before a PR exists.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Before the PR</h3><p>Claude must produce something runnable: tests, a build, a screenshot compared with the design. Then a subagent with fresh context reviews the diff.</p><p class="why">Boris Cherny estimates a verification process improves Claude's output 2–3×.</p><p class="do">Fix recurring findings at the source: the skill, a lint rule, CLAUDE.md or REVIEW.md.</p></div>
+<div class="tip"><h3>AI review on every PR</h3><p>Parallel agents hunt for bugs, a vote filters false positives, and style-only findings are dropped. The rest are posted inline as Important, Nit or Pre-existing.</p><p class="why">Pre-existing is a separate label so authors aren't blamed for old bugs.</p><p class="do">Every finding gets fixed, or its thread is resolved with a reason.</p></div>
+<div class="tip"><h3>Security and CI block</h3><p>No merge with an open finding. The PR template asks how the change was tested and how to revert it.</p><p class="do">Claude may draft those answers, but the author is responsible for them.</p></div>
+<div class="tip"><h3>After merge</h3><p>The merge queue tests main with the change applied. Features ship behind flags to employees first, then to the latest channel, then stable.</p><p class="do">Every incident review asks which layer should have caught it.</p></div>
+</div>
+<p><span class="tag">REVIEW.md</span> Code owners say what matters: what counts as failure, less nitpicking, paths to ignore, a file and line for every finding, and a top-level summary that says “no issues” plainly.</p>
+</div></section>
+
+<section class="band" id="risk"><div class="wrap">
+<div class="shead"><span class="big">3</span><div><h2>The change sets the tier, not the author</h2><p>A docs fix and an auto-updater change don't get the same review.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Rule</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>A classifier sets the risk tier from the change</td><td>Risk lives in the code touched, not in who wrote it.</td></tr>
+<tr><td>Sensitive paths and CI workflow files always need another approval</td><td>Owners mark what is dangerous.</td></tr>
+<tr class="hot"><td>Agent approvals never count as human approvals</td><td>Automation can clear low-risk work, but can't stand in for a required human.</td></tr>
+<tr><td>The agent's operator counts as a required reviewer</td><td>The author owns the change, whoever typed it.</td></tr>
+<tr><td>An approval covers one commit</td><td>An untrusted new commit (agent push, hand-resolved merge) needs re-approval.</td></tr>
+<tr><td>Relaxed rules only for the repo's trusted list</td><td>Everyone else needs a second approver.</td></tr>
+</tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="better"><div class="wrap">
+<div class="shead"><span class="big">4</span><div><h2>Review has to converge</h2><p>One PR cycled more than fifty times overnight between an agent author and an agent reviewer.</p></div></div>
+<div class="grid2">
+<div><h3>Incidents are the eval</h3><p>The team collected incident-causing PRs with their fixes and reverts, and had engineers confirm each bug's location. Every reviewer change is scored daily against the whole set.</p><p>Noise is measured by how people handled each comment (fixed, rejected, intentional, didn't matter), and by running the reviewer on PRs known to be clean.</p></div>
+<div class="hot"><h3>Why cycles exploded</h3><p>git blame showed about 59% of repeat flags were code from the first pass. Each round found a few more old bugs, not new ones. A nit costs a human a second; an agent pays a commit and another review round.</p></div>
+</div>
+<ol class="steps">
+<li><b>Cap cycles.</b> After three, the reviewer asks the author to rethink the approach.</li>
+<li><b>Re-review only the diff</b> after the first rounds.</li>
+<li><b>Name the bug class,</b> so the author fixes every instance, not one line.</li>
+<li><b>Don't re-report</b> issues already raised.</li>
+<li><b>Run reviewers overnight on the existing codebase</b> to catch old bugs before they spread.</li>
+</ol>
+</div></section>
+
+<section class="band" id="humans"><div class="wrap">
+<div class="shead"><span class="big">5</span><div><h2>People keep the calls only people can make</h2><p>A senior engineer stopping to catch a common error is expensive.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Should we build it?</h3><p>Vision, taste and goals. Outside contributions still get human review to check they're the right thing.</p></div>
+<div class="tip"><h3>Dangerous code</h3><p>Billing, the auto-updater, CI workflows.</p></div>
+<div class="tip"><h3>Architecture</h3><p>Those choices set the conventions others follow.</p></div>
+<div class="tip"><h3>Checking the proof</h3><p>Test output, commands run, screenshots, reviewer comments.</p><p class="do">If you can't say what the checks would miss, ask for a real review, not a 👍.</p></div>
+<div class="tip"><h3>Responsibility</h3><p>A person answers for every change that ships.</p></div>
+<div class="tip"><h3>Learning the code</h3><p>Nobody holds the whole codebase in their head. To learn a slice, ask Claude for an up-to-date explainer, sometimes a small visual artifact.</p><p class="why">An explainer for the module you'll change teaches more than reading one-line diffs.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="own"><div class="wrap">
+<div class="shead"><span class="big">6</span><div><h2>You land it, you own it</h2><p>It works because mistakes are small, visible and reversible.</p></div></div>
+<blockquote>It's not a blame game. The person who fixes the issue owns it because they have the most context.</blockquote>
+<ul>
+<li>Small changes are easy to review, debug and revert.</li>
+<li>Feature flags, reverts and staged rollouts undo most mistakes in minutes.</li>
+<li>Blast radius sets the bar: riskier code gets more eyes.</li>
+<li>Telemetry and internal use surface regressions fast.</li>
+<li>Open channels let anyone see work in progress and push back early.</li>
+</ul>
+<p class="do">Agents make starting work cheap, so closing a PR costs little. Push back early in the thread, not with a blocking comment on a finished PR.</p>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+<div class="shead"><span class="big">7</span><div><h2>Most of this is available to your team today</h2><p>Start on one repo and widen as evidence comes in.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Stage</th><th>Do this</th></tr></thead>
+<tbody>
+<tr><td>Before the PR</td><td>A short CLAUDE.md listing runnable checks; formatters and linters via hooks; <code>/code-review</code> and <code>/security-review</code> locally; a REVIEW.md for recurring issues.</td></tr>
+<tr class="hot"><td>Every PR</td><td>Enforce CI; add Testing, Risk and How to revert to the PR template; trial an AI reviewer on one repo for a few weeks; add security review; require resolved threads; scale rigor to risk; cap review rounds.</td></tr>
+<tr><td>Approval</td><td>Risk tiers set by the change, strict at first; lenient paths only for trusted authors; bot approvals don't count; dismiss approvals on new commits; humans own auth, billing, CI, release and installers via CODEOWNERS and branch protection.</td></tr>
+<tr><td>Merge and after</td><td>Merge queue, feature flags, internal users first, staged rollout, one-step revert; build evals from incidents and reverts; rescore the reviewer on every prompt, tool or model change; track human effort with reverts and incidents as guardrails.</td></tr>
+</tbody>
+</table></div>
+<p>Where it's going: owners are starting to let low-risk changes merge automatically once checks pass. When a reviewer misses something, the team asks what was missing from its context and turns the answer into a CLAUDE.md line, a skill or a new check.</p>
+</div></section>
+
+<script>
+document.querySelectorAll('.copy[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}
+ catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1600);
+}));
+</script>
+</body>
+</html>
