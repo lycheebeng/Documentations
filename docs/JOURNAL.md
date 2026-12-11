@@ -522,7 +522,7 @@
 **Next steps:** Regenerate the lost baseline from git history if needed; spot-check claims; update `docs/HANDOFF.md`.
 
 
-## 2026-12-11 - Move to the lycheebeng/Documentations repo
+## [2026-12-11] Move to the lycheebeng/Documentations repo
 
 **What was done:** Copied the project into a new repo, `https://github.com/lycheebeng/Documentations`. Rebuilt `.venv` at the new path, re-linked `.claude/skills` to `.github/skills`, removed the outdated `scripts/check_course.py` (the spec now points at `course/check_course.py`), and added the missing `GLOSSARY.md` from the Matt Pocock course.
 
