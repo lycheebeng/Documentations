@@ -86,7 +86,7 @@ Status is one of `cited` (linked from a module), `unused` (on-topic but not used
 ## Commands
 
 ```
-Check: python scripts/check_course.py
+Check: python course/check_course.py
 ```
 
 A small check script, standard library only. It verifies:
@@ -109,7 +109,7 @@ There is no code to test beyond the check script. The script gets a self-check: 
 
 - `course/README.md` and all 10 modules exist and follow the template.
 - Each module has a lesson within its word range, at least 3 prompts, at least 2 tools, and at least 3 sources. Module 0 needs only 1 tool, or none if no repo fits.
-- `python scripts/check_course.py` passes.
+- `python course/check_course.py` passes.
 - Every source file has a row in `note-map.md`.
 - On GitHub, the course reads in order from the README, and every link works.
 - The maintainer has read every module and approved it.

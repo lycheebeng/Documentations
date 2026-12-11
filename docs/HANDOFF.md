@@ -65,7 +65,7 @@ labels before treating the output quality as verified.
 ## Update: GitHub destination (2026-11-29)
 
 - The user subsequently requested publication to
-  `https://github.com/BengChee/Ideas_and_documentations`.
+  `https://github.com/lycheebeng/Documentations`.
 - `origin` points to that public repository; the pre-push branch listing was empty.
 - Push scope remains committed skills, docs, and ignore rules; `notes` stays untracked.
 - Verify publication by comparing local HEAD with the remote `main` commit.

@@ -521,3 +521,13 @@
 
 **Next steps:** Regenerate the lost baseline from git history if needed; spot-check claims; update `docs/HANDOFF.md`.
 
+
+## 2026-12-11 - Move to the lycheebeng/Documentations repo
+
+**What was done:** Copied the project into a new repo, `https://github.com/lycheebeng/Documentations`. Rebuilt `.venv` at the new path, re-linked `.claude/skills` to `.github/skills`, removed the outdated `scripts/check_course.py` (the spec now points at `course/check_course.py`), and added the missing `GLOSSARY.md` from the Matt Pocock course.
+
+**Why:** A plain folder copy turns links into empty folders and leaves a venv pointing at the old path. The old checker tested a course layout that no longer exists, so it failed on every run.
+
+**Evidence:** `python course/check_course.py` prints "course OK" and its `--selftest` passes.
+
+**Next steps:** Add the `STAR_LISTS_PAT` and `CLAUDE_CODE_OAUTH_TOKEN` secrets to the new repo so the star-list sync workflow can run.
