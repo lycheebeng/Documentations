@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting the Most From Opus 5.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study summary of a how-to guide, edited to be scanned and reused
+   IDEA a Swiss timetable card: one prompt dissected into labelled parts, then numbered sections like a printed guide
+   PICTURE the model prompt drawn large, split into task / finish line / when to stop, each part labelled
+   COLOUR white ground, black ink, signal red for the finish line and key actions, one grey
+   TYPE Archivo wide 800 for titles + Archivo for text, monospace for prompts
+   LAYOUT title and three first moves left, dissected prompt right; phone stacks title, prompt, moves */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818);--tint:light-dark(#fde8ec,#2a1015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.big{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p,li{max-width:70ch}
+.lead{font-size:19px;margin:0 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.meta a{color:inherit}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.first{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:0}
+.first li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border-top:3px solid var(--ink);padding:10px 0}
+.first .big{font-size:30px;color:var(--red)}
+/* dissected prompt */
+.dissect{border:2px solid var(--ink);background:var(--bg)}
+.dissect .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.part{display:grid;grid-template-columns:8.5em minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.part:last-child{border-bottom:0}
+.part .lab{padding:14px;font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2;border-right:1px solid var(--rule)}
+.part .lab small{display:block;font-weight:400;font-stretch:100%;color:var(--grey);font-size:13px;margin-top:4px}
+.part .txt{padding:14px 16px;font:15px/1.5 ui-monospace,Consolas,monospace}
+.part.done{background:var(--tint)}
+.part.done .lab{color:var(--red)}
+@media(max-width:480px){.part{grid-template-columns:1fr}.part .lab{border-right:0;padding-bottom:0}}
+.cap{font-size:14px;color:var(--grey);margin-top:10px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+section{border-top:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-bottom:18px}
+.shead .big{font-size:clamp(44px,6vw,72px);color:var(--red)}
+.shead p{margin:0;color:var(--grey)}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,48px)}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{border-top:2px solid var(--ink);padding:14px 0 22px}
+.tip p{margin:6px 0}
+.why{color:var(--grey);font-size:15px}
+.do{font-weight:600}
+pre{background:var(--soft);padding:14px 16px;font:14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.code{margin-top:10px}
+.code .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--grey);padding-bottom:4px}
+.copy{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+.flag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+@media(max-width:760px){.flag{grid-template-columns:1fr}}
+.flag ul{padding-left:1.2em}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px clamp(20px,4vw,48px)}
+@media(max-width:760px){.checks{grid-template-columns:1fr}}
+.grp h3{border-bottom:2px solid var(--ink);padding-bottom:6px;margin-top:14px}
+.grp label{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.grp input{width:22px;height:22px;margin-top:1px;flex:none;accent-color:var(--red)}
+.tally{font-weight:700}
+.tally b{color:var(--red);font-stretch:112%;font-size:22px}
+.reset{margin-left:12px}
+.note{color:var(--grey);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>Hand over the whole task, name the finish line, then let it run</h1>
+<p class="lead">Opus 5.5 works longer on its own, always thinks before replying, and reports plainly what it did. So the main changes are in how you ask, how you steer long runs, and what you read first when a run ends.</p>
+<p class="meta">Summary of “Getting the most out of Opus 5.5 in Claude and Claude Code”, Addy Osmani, 22 Sep 2026. <a href="https://claude.dev/blog/getting-the-most-out-of-opus-5-5/">Original post</a> · notes: <code>2026-09-22-getting-the-most-out-of-opus-5-5.md</code></p>
+<ol class="first" aria-label="Try these first">
+<li><span class="big">1</span><span><b>Hand over the whole task.</b> Say what “done” looks like and when to stop and ask. Then let it work.</span></li>
+<li><span class="big">2</span><span><b>Delete “think carefully” lines.</b> It already thinks before every reply.</span></li>
+<li><span class="big">3</span><span><b>When a long run ends,</b> read what it needs from you first.</span></li>
+</ol>
+</div>
+<div>
+<div class="dissect" aria-label="Example prompt split into three parts">
+<div class="bar"><span>One message, three parts</span><button class="copy" data-copy="p-main">Copy prompt</button></div>
+<div class="part"><div class="lab">The whole task<small>All of it, in one message</small></div><div class="txt">Migrate the payment endpoints from the old client to the new one.</div></div>
+<div class="part done"><div class="lab">The finish line<small>How it knows it's done</small></div><div class="txt">Done means: every endpoint uses the new client, the old client is deleted, and the test suite passes.</div></div>
+<div class="part"><div class="lab">When to stop<small>The only reason to interrupt you</small></div><div class="txt">Stop and ask me only if a test fails for a reason you can't explain.</div></div>
+</div>
+<pre id="p-main" hidden>Migrate the payment endpoints from the old client to the new one.
+Done means: every endpoint uses the new client, the old client is deleted, and the test suite passes.
+Stop and ask me only if a test fails for a reason you can't explain.</pre>
+<p class="cap">Opus 5.5's biggest gains over earlier Opus models are on multi-step work like this. Early testers ran long coding tasks for hours with little oversight.</p>
+</div>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#ask">1 Asking</a><a href="#steer">2 Long runs</a><a href="#check">3 Checking</a><a href="#apps">4 Claude apps</a><a href="#flags">5 Flags</a><a href="#speed">6 Speed</a><a href="#list">Checklist</a>
+</nav>
+
+<section class="band" id="ask"><div class="wrap">
+<div class="shead"><span class="big">1</span><div><h2>How to ask</h2><p>Give it the full job and the limits, and leave out instructions it no longer needs.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Say what “done” looks like, then let it run</h3><p class="do">Give the whole task in one message, with a finish line like “the tests pass” or “every endpoint is migrated”.</p><p class="why">It keeps going on long, multi-part work better than Opus 5. With a clear finish line, it knows when to stop.</p></div>
+<div class="tip"><h3>Stop telling it to “think hard”</h3><p class="do">Remove “think carefully” and “think step by step” from prompts and saved instructions.</p><p class="why">It always thinks and decides how much. In testing, removing the line made replies start sooner with no clear quality drop. For a quick answer say “Answer directly”; to change how much it thinks in Claude Code, change effort.</p></div>
+<div class="tip"><h3>Add to a running task</h3><p class="do">Type a follow-up and press Enter while Claude Code works, e.g. “Also keep the old endpoint names as aliases.”</p><p class="why">Runs are longer now, so restarting costs more.</p></div>
+<div class="tip"><h3>For design work, name the styles you don't want</h3><p class="do">List the specific patterns to leave out. “Avoid a generic look” just swaps one default for another.</p>
+<div class="code"><div class="ch"><span>Prompt</span><button class="copy" data-copy="p-design">Copy</button></div><pre id="p-design">Build a personal website with placeholder content.
+Don't use a cream or off-white background, italic accent words in headings, numbered "01 / 02 / 03" section labels, monospace labels, or pill-shaped buttons.</pre></div>
+<p class="why">Then look at what it chose instead. If you don't like that either, add it to the list.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="steer"><div class="wrap">
+<div class="shead"><span class="big">2</span><div><h2>Steering a long run in Claude Code</h2><p>Decide in advance where it should stop, how to split the work, and where progress is recorded.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Tell it which stops you want</h3><p class="do">Put a stop-and-continue rule in CLAUDE.md.</p><p class="why">On long tasks it sometimes stops to report: a summary naming the next step without taking it, an offer to continue, or non-blocking choices. It follows rules that name these stops.</p>
+<div class="code"><div class="ch"><span>CLAUDE.md</span><button class="copy" data-copy="p-stops">Copy</button></div><pre id="p-stops">When a step doesn't need my input, keep going. Put status notes in the same message as your next action.
+Stop and ask only when you can't continue without me, or before anything destructive: deleting data, force-pushing, or changing anything outside this repository.</pre></div>
+<p class="why">Fewer stops means fewer chances to catch mistakes, so keep the destructive-action line and keep permission prompts on. For pair programming, ask for the opposite instead: a one-line plan first and a short recap at the end. If a run asks “Want me to continue?”, reply “continue”.</p></div>
+<div class="tip"><h3>Ask it to split big work across subagents</h3><p class="do">For audits, migrations or reviews across a large codebase, have it fan out and check each result.</p>
+<div class="code"><div class="ch"><span>Prompt</span><button class="copy" data-copy="p-sub">Copy</button></div><pre id="p-sub">Audit every service in services/ for the retry bug in the linked issue.
+Give each service to its own subagent. When a subagent reports back, check its evidence before you accept it.
+Finish with one table: service, affected yes or no, and the evidence.</pre></div>
+<p class="why">Early testers had it coordinate parallel subagents on long audits and migrations with little oversight.</p></div>
+<div class="tip"><h3>Keep the task list in a file</h3><p class="do">“Keep a checklist in TASKS.md. Tick each item when it's done, and add anything new you find.”</p><p class="why">Long runs fill the context and older turns get summarized. A file survives that, and you can read it instead of the scrollback to see where the run is.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="check"><div class="wrap">
+<div class="shead"><span class="big">3</span><div><h2>Checking the result</h2><p>Read the blockers first, have it review the code, and make it mark what it couldn't confirm.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Read what it needs from you first</h3><p class="do">When a run ends, look first for open decisions or changes waiting on your approval, then read the rest.</p><p class="why">Its updates and final summary say what it did, found and needs, in plain language. To fix the format, add to CLAUDE.md: “End every run with three headings: Blocked on me, Changed, Found.”</p></div>
+<div class="tip"><h3>Ask it to review the code</h3><p class="do">Run a review on the diff or PR before a person does.</p>
+<div class="code"><div class="ch"><span>Prompt</span><button class="copy" data-copy="p-rev">Copy</button></div><pre id="p-rev">Review the diff on this branch against main.
+List only problems you'd block the merge for. For each one, give the file and line, why it's wrong, and how to show it fails.</pre></div>
+<p class="why">One early tester found it caught more bugs at its lowest effort than Opus 5 at high effort, with fewer false alarms.</p></div>
+<div class="tip"><h3>Ask it to mark what it couldn't confirm</h3><p class="do">Add: “Mark anything you couldn't confirm, and say where you looked.”</p><p class="why">“I couldn't find this” is worth reading, and asking for it makes it easy to spot. Works in Claude research reports and in Claude Code.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="apps"><div class="wrap">
+<div class="shead"><span class="big">4</span><div><h2>In Claude apps</h2><p>First check that the model picker says Opus 5.5.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Share the chart or screenshot itself</h3><p class="do">Attach the image and ask a specific question, e.g. “Which of these services call the billing API directly?”</p><p class="why">It reads charts, diagrams and screenshots more accurately than Opus 5, including meaning that depends on position: what an arrow connects, what changed between two diagrams, when a meeting starts and ends.</p></div>
+<div class="tip"><h3>Ask it to check a long document</h3><p class="do">“Check this deck for anything that contradicts itself: numbers, dates and names. Quote each problem and say where it is.”</p><p class="why">It pays more attention to detail. In testing it caught a date on the wrong weekday in a long planning thread, and a chart that didn't match a deck's numbers.</p></div>
+<div class="tip"><h3>Ask for the finished file</h3><p class="do">“Make this a spreadsheet I can share: one row per vendor, with columns for cost, contract end date and owner.”</p><p class="why">Its spreadsheets and documents need less editing than Opus 5's before you share them.</p></div>
+<div class="tip"><h3>In a project, say when answers are settled</h3><p class="do">If follow-ups in a long chat feel slow, add this to the project instructions:</p>
+<div class="code"><div class="ch"><span>Project instructions</span><button class="copy" data-copy="p-settled">Copy</button></div><pre id="p-settled">Once you have answered something, treat that answer as done. Focus on what I'm asking now, and don't go back over an earlier answer unless I ask about it or point out a problem with it.</pre></div>
+<p class="why">It sometimes re-examines earlier answers while thinking about a short follow-up. Leave this out of projects for long analysis, where a later step can reveal an earlier mistake.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="flags"><div class="wrap">
+<div class="shead"><span class="big">5</span><div><h2>When a message is flagged</h2><p>Opus 5.5 is the first Opus with Fable-level bio and cyber safeguards. Most flagged messages move to an older model and the work continues there.</p></div></div>
+<p>Finding security vulnerabilities in source code is allowed, and everyday health and educational questions should still work. The check covers the whole conversation, including files and search results, so a flag can come from earlier content, not only your last message.</p>
+<div class="flag">
+<div><h3>In Claude apps</h3><p class="why">You see a notice starting “Switched to” and an older model's name. The chat stays on that model.</p>
+<ul><li>Choose Opus 5.5 in the model picker to go back. If the flagged message is still in the chat, it may flag again, so a new chat avoids that.</li><li>To be asked first: Settings → Capabilities → turn off “Switch models when a message is flagged”. You'll get a “paused” card with options.</li></ul></div>
+<div><h3>In Claude Code</h3><p class="why">A notice names the older model, and the session continues on it.</p>
+<ul><li><code>/model</code> to switch back.</li><li>Press Esc twice to edit your last message and retry.</li><li><code>/config</code> → “Switch models when a message is flagged” to be asked first.</li><li><code>/feedback</code> if the flag was wrong.</li></ul></div>
+</div>
+<div class="tip" style="margin-top:18px"><h3>Don't ask it to show its reasoning in the reply</h3><p class="do">Asking it to reproduce its internal reasoning can be declined; it's one of the flag categories. Ask for what you need instead: “Explain why you chose this approach in three sentences.”</p></div>
+</div></section>
+
+<section class="band" id="speed"><div class="wrap">
+<div class="shead"><span class="big">6</span><div><h2>Speed: fast mode for back-and-forth work</h2><p>Use it when you read each reply before sending the next message.</p></div></div>
+<p>Type <code>/fast</code> in Claude Code. You get the same model, with text arriving sooner. It's a research preview at launch, needs extra usage turned on, and costs more per token than standard mode.</p>
+</div></section>
+
+<section class="band" id="list"><div class="wrap">
+<div class="shead"><span class="big">✓</span><div><h2>Your Opus 5.5 checklist</h2><p>Run through this before your next long task.</p></div></div>
+<p class="tally" aria-live="polite"><b id="cnt">0</b> of <span id="tot">0</span> done <button type="button" class="copy reset" id="reset">Clear ticks</button></p>
+<div class="checks" id="checks"></div>
+<p class="note">Ticks are kept in this browser only.</p>
+</div></section>
+
+<script>
+{
+const groups=[
+ ['Asking',['The task says what “done” looks like','No “think hard” lines in prompts or saved instructions','Design requests list the styles to leave out','Charts and screenshots are attached, not retyped']],
+ ['Long runs in Claude Code',['CLAUDE.md says when to stop and when to keep going, and to stop before anything destructive','Permission prompts are still on for destructive commands','Large audits and migrations are split across subagents','The task list is kept in a file']],
+ ['Checking',['The “needs from you” part of the report is read first','A review pass runs before a person reviews','Research answers mark what couldn’t be confirmed']],
+ ['Flags',['You know how to switch back: the model picker, or /model','“Switch models when a message is flagged” is set the way you want']]
+];
+const KEY='opus55-checklist';
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const box=document.getElementById('checks');
+box.innerHTML=groups.map((g,gi)=>`<div class="grp"><h3>${g[0]}</h3>${g[1].map((t,ti)=>{const id='c'+gi+'-'+ti;return `<label for="${id}"><input type="checkbox" id="${id}"${saved[id]?' checked':''}><span>${t}</span></label>`}).join('')}</div>`).join('');
+const boxes=[...box.querySelectorAll('input')];
+document.getElementById('tot').textContent=boxes.length;
+const tally=()=>{document.getElementById('cnt').textContent=boxes.filter(b=>b.checked).length};
+const save=()=>{const s={};boxes.forEach(b=>{if(b.checked)s[b.id]=1});try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+box.addEventListener('change',()=>{tally();save()});
+document.getElementById('reset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);tally();save()});
+tally();
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const old=b.textContent,t=document.getElementById(b.dataset.copy).textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}
+  setTimeout(()=>{b.textContent=old},1600);
+}));
+}
+</script>
+</body>
+</html>

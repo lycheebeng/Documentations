@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 101 Staying the engineer</title>
+<meta name="claude:search" content="Lesson 10 of an AI 101 course on building software with coding agents: staying the engineer. Cognitive surrender and comprehension debt, learning without outsourcing it, taste and judgment, thinking habits (hypothesis first, wrong-log, explanation before code), managing agents, good writing, whether the IDE is dead, overprompting, developer wellbeing survey data, and what is left for engineers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning reference, calm and exact
+   IDEA an inspection gauge: a change travels a fixed scale of gates before it may be called done
+   PICTURE the verification track: change → cheap checks → real run → evidence → done, with a return loop to debugging on failure
+   COLOUR aluminium ground, black ink, orange pointer for what matters; night #141517
+   TYPE Geist 500/700 for titles, Geist for text, Geist Mono for paths and commands
+   LAYOUT laptop: title and TL;DR across the top, track full width beneath; phone: track turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#0c0d0e,#ececee);--mute:light-dark(#55585e,#a3a6ad);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--acc2:light-dark(#b33700,#ff7a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.alt{background:var(--card)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-weight:700;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+h2{font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:0 0 14px}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:0 0 16px;font-size:14px;line-height:1.5}
+pre code{overflow-wrap:normal;font-size:1em}
+blockquote{margin:0 0 14px;padding:10px 16px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0;font-style:italic;max-width:52ch}
+a{color:var(--acc2)}
+.top{border-top:6px solid var(--ink)}
+.kicker{color:var(--mute);margin:0 0 6px}
+.tldr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:0 0 22px;padding:0;list-style:none}
+.tldr li{border-top:2px solid var(--ink);padding-top:10px}
+.tldr b{display:block;font-size:18px;margin-bottom:4px}
+.vv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}
+.vv div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.vv b{color:var(--acc2)}
+/* the track */
+.track{background:var(--ink);color:var(--bg)}
+.gauge{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin-top:8px}
+.gauge::before{content:"";position:absolute;left:10%;right:10%;top:23px;height:2px;background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.st{position:relative;text-align:center;padding:0 6px}
+.dot{width:48px;height:48px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;border:2px solid var(--bg);background:var(--ink);font-weight:700;position:relative}
+.st.done .dot{background:var(--acc);border-color:var(--acc);color:#000}
+.st b{display:block;font-size:17px}
+.st span{display:block;font-size:14px;opacity:.75}
+.loop{margin:26px 10% 0;border:2px dashed var(--acc);border-top:0;border-radius:0 0 14px 14px;padding:14px 18px 12px;text-align:center;font-size:15px}
+.loop b{color:light-dark(var(--acc),#b33700)}
+.trackcap{margin:22px 0 0;font-size:15px;opacity:.8;max-width:none}
+/* nav */
+.nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500}
+.nav a:hover,.nav a:focus-visible{background:var(--card);outline:2px solid var(--acc);outline-offset:-2px}
+/* checklist */
+.check{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+.check label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;cursor:pointer;min-height:44px}
+.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
+.check input:checked+span{color:var(--mute)}
+.check input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.phase{font-weight:500;color:var(--mute);margin:0 0 8px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:500;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.prompt button:focus-visible{outline-color:var(--bg)}
+.count{color:var(--mute)}
+.src{color:var(--mute);font-size:14px;white-space:nowrap}
+.jump{margin:18px 0 0}
+/* grids and cards */
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
+.why h3{margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cards>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.alt .cards>div{background:var(--bg)}
+.cards h3{margin-top:0}
+.cards .n{color:var(--acc2);font-weight:700;margin-right:6px}
+.result{font-family:"Geist Mono",ui-monospace,monospace;font-size:14px;background:var(--acc);color:#000;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:8px;margin:8px 0 14px}
+.alt table{background:var(--bg)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+.note{border-left:4px solid var(--acc);background:var(--card);padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 16px}
+ol.steps{padding-left:0;list-style:none;counter-reset:s;margin:0}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);font-weight:700;font-size:26px;line-height:1;color:var(--acc2)}
+.diff{display:grid;gap:14px}
+.diff div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.diff p{margin:0 0 8px}
+.def{font-weight:500}
+.prompts{display:grid;gap:10px}
+.prompt{display:flex;gap:12px;align-items:flex-start;background:var(--ink);color:var(--bg);padding:16px 18px;border-radius:8px;flex-wrap:wrap}
+.prompt p{margin:0;flex:1 1 300px}
+.prompt button{background:var(--acc);border-color:var(--acc);color:#000}
+ul.plain{padding-left:20px}
+ul.plain li{margin-bottom:10px}
+.srcs li{margin-bottom:10px}
+.path{display:block;color:var(--mute);font-size:13px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.tldr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.tldr,.why,.cards,.vv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .gauge{grid-template-columns:minmax(0,1fr);gap:18px}
+ .gauge::before{left:23px;right:auto;top:24px;bottom:24px;width:2px;height:auto}
+ .st{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;text-align:left;align-items:center;padding:0}
+ .dot{margin:0}
+ .loop{margin:20px 0 0;border-top:2px dashed var(--acc);border-radius:10px}
+ table{font-size:13px}th,td{padding:6px 4px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 8px}.stack td::before{content:attr(data-l) ": ";font-weight:700}
+}
+@media(prefers-reduced-motion:no-preference){.st.done .dot{animation:pulse 2.4s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 25%,transparent)}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <p class="kicker"><a href="index.html" style="color:inherit">← Course index</a> · AI 101 · Lesson 10</p>
+  <h1>Staying the engineer</h1>
+  <ul class="tldr">
+   <li><b>Posture beats tool</b>In Anthropic's trial, people learning with AI scored 50% vs 67% without it. Inside the AI group, those who asked conceptual questions scored above 65%, and those who copy-pasted scored under 40%.</li>
+   <li><b>Expect before you ask</b>Write down what you think the answer is before the agent gives you one. A mismatch is the moment you actually think.</li>
+   <li><b>Delegate the work, not the judgment</b>You can hand off the work and much of the checking. You can't hand off the accountability. Merge only what you can explain.</li>
+   <li><b>Protect the human</b>52% of surveyed developers prompt past their stop time. Fewer parallel agents, real stop times and some no-agent practice keep you sharp.</li>
+  </ul>
+ <p class="jump"><a href="#checklist">This lesson ends with a checklist you can tick off ↓</a></p>
+ </div>
+</header>
+
+<section class="band track" aria-label="How to stay in charge of one agent task">
+ <div class="wrap">
+  <div class="gauge">
+   <div class="st"><div class="dot">1</div><div><b>Expect</b><span>write your hypothesis first</span></div></div>
+   <div class="st"><div class="dot">2</div><div><b>Delegate</b><span>the task, in your own words</span></div></div>
+   <div class="st"><div class="dot">3</div><div><b>Evidence</b><span>what did the check prove, and miss?</span></div></div>
+   <div class="st"><div class="dot">4</div><div><b>Explain it back</b><span>decisions, assumptions, quiz</span></div></div>
+   <div class="st done"><div class="dot">✓</div><div><b>Own it</b><span>you'd sign it and get paged for it</span></div></div>
+  </div>
+  <div class="loop"><b>Can't explain it?</b> Don't merge. Ask for the why, re-derive the hard part yourself, and add one line to your wrong-log.</div>
+  <p class="trackcap">Lessons 2–9 teach you to get good work out of agents. This lesson is about keeping the skills you need to judge that work.</p>
+ </div>
+</section>
+
+<nav class="nav" aria-label="Sections"><div class="wrap">
+ <a href="#why">Why</a><a href="#surrender">Cognitive surrender</a><a href="#learning">Learning &amp; judgment</a><a href="#thinking">Thinking habits</a><a href="#manager">Managing agents</a><a href="#craft">Writing &amp; tools</a><a href="#wellbeing">Wellbeing</a><a href="#future">What's left</a><a href="#examples">Worked examples</a><a href="#pitfalls">Pitfalls</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+<section class="band alt" id="why">
+ <div class="wrap">
+  <h2>Why it matters</h2>
+  <div class="why">
+   <div><h3>How you use the tool decides what you learn</h3><p>In Anthropic's randomized trial, engineers learned a new Python library with or without AI. Both groups finished at the same speed. The AI group scored 50% on the follow-up quiz and the manual group 67%, and the gap was widest on debugging. "The tool didn't determine the outcome. The posture did." <span class="src">[l]</span></p></div>
+   <div><h3>Confidence gets borrowed</h3><p>In Shaw and Nave's Wharton experiments (1,372 participants), people accepted the AI's wrong answer 73% of the time on trials where it was wrong. Their confidence went <em>up</em>, even though half the answers were deliberately incorrect. <span class="src">[s]</span></p></div>
+   <div><h3>Supervising needs the skills that fade</h3><p>Anthropic's own report warns that "supervising Claude requires the very coding skills that may atrophy from AI overuse." This is the paradox of supervision. <span class="src">[c] [j]</span></p></div>
+   <div><h3>Agents took the reps</h3><p>Juniors used to learn by doing small, well-specified tickets that seniors reviewed. Agents now do that work. Indeed data in the note shows junior titles down 34% against 19% for senior titles. <span class="src">[j] [v]</span></p></div>
+   <div><h3>Polish is no longer a signal</h3><p>As models improve, fewer outputs have obvious errors. Most look well-written and mostly correct, so they "won't demand a second look". You have to give them one on purpose. <span class="src">[c]</span></p></div>
+   <div><h3>The bottleneck moved to you</h3><p>Voss cites data showing agents write 741% more code, while teams ship only 30% faster. Human review accuracy drops past about 450 lines an hour. What you can understand sets the pace. <span class="src">[v]</span></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="surrender">
+ <div class="wrap">
+  <h2>Cognitive surrender and comprehension debt</h2>
+  <p>Addy describes three ways to use an agent <span class="src">[c]</span>:</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Mode</th><th>What it means</th><th>Fine when</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Mode"><b>Offloading</b></td><td data-l="Means">The agent does work you could check and would understand.</td><td data-l="Fine when">Boilerplate, throwaway CI scripts. <span class="src">[l]</span></td></tr>
+    <tr><td data-l="Mode"><b>Deferral</b></td><td data-l="Means">You go with its answer on a decision that's low-stakes.</td><td data-l="Fine when">Picking one of three similar hotels for a recording session. <span class="src">[c]</span></td></tr>
+    <tr><td data-l="Mode"><b>Surrender</b></td><td data-l="Means">Its answer replaces your thinking, and you can't explain the result.</td><td data-l="Fine when">Never for money, careers, or what you ship.</td></tr>
+   </tbody>
+  </table></div>
+  <p>The drift is gradual. First you read the output carefully, then you skim it, then you only scan the outline, and one day you can't explain a line. "When you can't explain the answer to a question, even by way of your agent, you've ceded ownership." <span class="src">[c]</span></p>
+
+  <h3>Where it shows up</h3>
+  <ul class="plain">
+   <li><b>Reading the diff.</b> A 600-line PR. The names look reasonable and the tests are green, so you approve. Somewhere in the middle, the order of steps inside a transaction changed. "You didn't review the code. You ratified it." <span class="src">[s]</span></li>
+   <li><b>Debugging.</b> You paste a stack trace, the fix works, and you move on. Two weeks later a related symptom comes back. You never understood the bug, so all the fix did was remove the visible symptom. <span class="src">[s]</span></li>
+   <li><b>Design calls.</b> Queue or direct call? The agent picks one with a confident paragraph. You never reasoned about throughput, failure modes or replay. <span class="src">[s]</span></li>
+   <li><b>Invented numbers.</b> "We use a debounce of 300ms here to avoid jank" sounds like institutional knowledge, even if the model made the number up. <span class="src">[s]</span></li>
+  </ul>
+
+  <h3>Two debts</h3>
+  <p>"Cognitive surrender is how you take on cognitive debt. Comprehension debt is the bill." <span class="src">[s]</span> MIT's "Your Brain on ChatGPT" study found that 83% of LLM users couldn't quote a line from the essay they had just written. <span class="src">[l]</span></p>
+  <blockquote>"The key issue is calibration: knowing when AI is helping you think and when it is quietly doing the thinking for you." Steven Shaw, quoted by Addy <span class="src">[s]</span></blockquote>
+
+  <h3>Structural fixes</h3>
+  <ul class="plain">
+   <li><b>Small PRs.</b> "The unit of review is the unit of comprehension." You can read a 50-line change. You can't really read a 600-line one. Google's ~100-line norm helps. <span class="src">[s]</span></li>
+   <li><b>Verification as the exit criterion</b>, and anti-rationalization tables. For example, the excuse "This task is too simple to need a spec" gets the answer "Acceptance criteria still apply". See <a href="06-verification.html">Lesson 6</a>. <span class="src">[s]</span></li>
+   <li><b>Conceptual questions, not just generation</b>, when you're learning something. <span class="src">[s] [l]</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="band alt" id="learning">
+ <div class="wrap">
+  <h2>Learning, taste and judgment</h2>
+  <h3>Don't outsource the learning</h3>
+  <p>Delegating is fine until one of these happens: something breaks, the agent is confidently wrong, the foundation changes, your problem is unusual, or the market shifts. Then you need the understanding you skipped. <span class="src">[l]</span></p>
+  <div class="cards">
+   <div><h3><span class="n">1</span>Hypothesis first</h3><p>Write 2–3 sentences on how you think it works, or where the bug is, before you ask. <span class="src">[l]</span></p></div>
+   <div><h3><span class="n">2</span>Explanation before code</h3><p>Ask it to "explain how this works, what the alternatives are, and what the tradeoffs are" before it writes anything. <span class="src">[l]</span></p></div>
+   <div><h3><span class="n">3</span>Learning modes</h3><p>Socratic modes that stop and ask you to write the code feel slower. "That's the point." <span class="src">[l]</span></p></div>
+   <div><h3><span class="n">4</span>Re-derive and teach back</h3><p>Rebuild the key part by hand. Ask the agent to teach you what it just did. Review its output the way you'd review a junior's PR. <span class="src">[l]</span></p></div>
+  </div>
+  <p>A question to end the day with: "did I learn anything today, or did I just close issues?" Addy would rather "ship 80% of what I could have and learn 100% of what I needed to, than the reverse." <span class="src">[l]</span></p>
+
+  <h3>Earning judgment without the old reps</h3>
+  <p>Hanselman's example: an agent puts a <code>sleep()</code> over a race condition. A senior spots it and teaches you why it's wrong. A junior who skips review ships it, the race crashes the site, and they do it again. <span class="src">[j]</span> Addy's seven practices <span class="src">[j]</span>:</p>
+  <ol class="steps">
+   <li><div><b>Read far more code than you generate.</b></div></li>
+   <li><div><b>Keep a wrong log.</b> "Every mistake an agent makes gets one sentence. After thirty days you get a sense of patterns."</div></li>
+   <li><div><b>Do a few things the hard way</b>, such as writing a parser or a small CRM yourself.</div></li>
+   <li><div><b>Go deep on one system</b> end to end.</div></li>
+   <li><div><b>Specify and verify separately.</b></div></li>
+   <li><div><b>Build an eval</b> with a rubric and run it on fifty AI-written PRs (<a href="09-evals.html">Lesson 9</a>).</div></li>
+   <li><div><b>Calibrate autonomy per task</b>, not once for everything.</div></li>
+  </ol>
+
+  <h3>Taste vs judgment</h3>
+  <blockquote>"Taste is recognizing quality and greatness in the absence of all the evidence. Judgment is committing to it in the presence of some risk." <span class="src">[t]</span></blockquote>
+  <p>Taste can be borrowed, and you have to assume agents will develop it. Judgment can't be copied, "because it isn't a capability. It's a liability": it means attaching your name to the consequences. In 2012 Apple's own Maps had good taste (crisp vector rendering, nice type). It also had bridges melting into rivers, Berlin searches landing in Antarctica, and an Australian town misplaced 70km into the desert. Tim Cook signed a first-person apology. "The signature was what cost something." <span class="src">[t]</span></p>
+  <p>"Your taste compounds through exposure and judgment compounds through the consequences." To practise, ask why one version is better than another, compare versions side by side, and write down your expectation so you can check the outcome later. <span class="src">[t]</span></p>
+ </div>
+</section>
+
+<section class="band" id="thinking">
+ <div class="wrap">
+  <h2>Thinking habits when agents do the work</h2>
+  <p>Questions to ask yourself, from Addy's critical-thinking piece <span class="src">[c]</span>:</p>
+  <ul class="plain">
+   <li><b>Did I form a view first?</b> If you didn't, ask the agent for a blind-spot pass on your own view, not for the answer.</li>
+   <li><b>Is it helping me think, or am I offloading?</b></li>
+   <li><b>What would have to be true for this to be wrong?</b> Ask for the counter-argument, from more than one model if it matters.</li>
+   <li><b>Would I bet on this in front of the person who has to maintain it?</b> "This is the bar for answerability."</li>
+   <li><b>What am I no longer practising?</b></li>
+  </ul>
+
+  <h3>Verification surrender</h3>
+  <p>A green check is easy to surrender to. "When a check goes green, ask what it proved. Then ask what it didn't." Define "verified" before you start. "If you can't say what the checks would miss, ask for a real review rather than a quick approval." For a summary of many documents, spot-check a couple of the sources yourself. <span class="src">[c]</span></p>
+
+  <h3>Explain it back, then quiz yourself</h3>
+  <p>A summary that says everything went well won't show you the risky parts. Ask the agent to list the decisions and assumptions it made. Then pick a few lines at random and ask yourself what each one does. One habit for long sessions: have the agent write a report on the change with a quiz at the bottom. "I only merge after I pass the quiz perfectly." <span class="src">[c]</span></p>
+
+  <h3>Intent debt: your prompt shows your understanding</h3>
+  <p>"Your prompt is a reflection of your understanding of the problem." Write the brief in your own words, including who it's for, what's out of scope and what "done" means. If two rounds of corrections fail, don't send a third. Rewrite the prompt. <span class="src">[c] [m]</span></p>
+
+  <h3>Prompts to copy</h3>
+  <div class="prompts">
+   <div class="prompt"><p>Before writing any code: explain how this works, what the alternatives are, and what the tradeoffs are. I'll tell you which approach to take.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>List every decision and assumption you made in this change, including defaults and numbers you picked. Then give me a five-question quiz on the change. Don't give me the answers until I reply.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>Here is my view and my reasoning. Don't give me your answer yet. Tell me what would have to be true for my view to be wrong, and what I haven't checked.</p><button type="button" class="copy">Copy prompt</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="manager">
+ <div class="wrap">
+  <h2>You became a manager of agents</h2>
+  <p>"The job is becoming less about writing the code and more about being the reason good code gets written." Addy's ten habits <span class="src">[m]</span>:</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Habit</th><th>In practice</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Habit"><b>Give it a way to check its work</b></td><td data-l="In practice">A command or test with a definite pass/fail (<a href="06-verification.html">Lesson 6</a>).</td></tr>
+    <tr><td data-l="Habit"><b>Set clear context</b></td><td data-l="In practice">Tell it what it can't learn from the repo: the goal and why it matters, constraints, what's out of scope, and how to tell it succeeded. See the prompt below.</td></tr>
+    <tr><td data-l="Habit"><b>Make corrections compound</b></td><td data-l="In practice">If you correct the same thing twice, write it into the project's rules or a shared skill. Check later whether newer models still need it.</td></tr>
+    <tr><td data-l="Habit"><b>Let it decide; enforce only what can't bend</b></td><td data-l="In practice">Hard enforcement (hooks, deny rules) only for what must always or never happen. Andy Grove's "task-relevant maturity": supervise according to its record on <em>this</em> kind of task.</td></tr>
+    <tr><td data-l="Habit"><b>Plan before it builds</b></td><td data-l="In practice">Agree a plan and read it for hidden assumptions (<a href="03-planning.html">Lesson 3</a>).</td></tr>
+    <tr><td data-l="Habit"><b>Steer early, reset fast</b></td><td data-l="In practice">Watch the first minute. After two failed corrections, start a fresh session with a better prompt.</td></tr>
+    <tr><td data-l="Habit"><b>Delegate the task, never the judgment</b></td><td data-l="In practice">You decide product calls, security boundaries and what ships. "Treat every diff like you're going to get paged for it."</td></tr>
+    <tr><td data-l="Habit"><b>Design the run that doesn't need you</b></td><td data-l="In practice">Before a long autonomous run, define done, self-verification, boundaries, guardrails and the human approval step.</td></tr>
+    <tr><td data-l="Habit"><b>Scale verification, not attention</b></td><td data-l="In practice">Add agents only as fast as checks, goals and fresh reviewers can take over the watching. Measure quality, not just throughput.</td></tr>
+    <tr><td data-l="Habit"><b>Decide what not to build</b></td><td data-l="In practice">Ask who needs it, how you'll know it worked and what would make you stop. Limit work in progress.</td></tr>
+   </tbody>
+  </table></div>
+  <p>The context prompt from the note <span class="src">[m]</span>:</p>
+  <pre><code>Get p95 load time for the /team dashboard under 2s for orgs with 10k+ members.
+Why: enterprise admins open it daily, and slow loads are their top support ticket.
+Constraints: no schema changes; keep the API response shape.
+Out of scope: UI changes; caching the whole page.
+Check: run scripts/perf/team.sh and show before and after numbers.</code></pre>
+
+  <h3>Where the analogy breaks</h3>
+  <ul class="plain">
+   <li>Managing people is harder. Rework with agents is almost free.</li>
+   <li>Agents keep a notebook, not experience, and they're eager and confident by default.</li>
+   <li>You still have to train junior humans, and the human team still matters. <span class="src">[m]</span></li>
+  </ul>
+
+  <h3>The orchestration tax</h3>
+  <p>This is the gap between what your agents produce and what you'd put your name on. "When you're producing more than you can stand behind, you're no longer reviewing. You're hoping." If finished work piles up, another session won't help. Tighten the checks, or slow down. <span class="src">[c]</span></p>
+ </div>
+</section>
+
+<section class="band" id="craft">
+ <div class="wrap">
+  <h2>Writing, tools and prompts</h2>
+  <h3>Good writing, with or without an agent</h3>
+  <p>"If all you contribute is the prompt, your content is no different than anyone else's." The typing is the easy part. The hard part is what only you have: your experience, your numbers, your mistakes, your beliefs. <span class="src">[w]</span></p>
+  <ul class="plain">
+   <li><b>The fluff test.</b> "Could I copy and paste this paragraph into someone else's article about the same topic?" If yes, cut it down to your measurement, your anecdote, your counter-argument. <span class="src">[w]</span></li>
+   <li><b>Be checkable.</b> "You might be wrong, but you can't be unverifiable." Name the study instead of writing "studies show". <span class="src">[w]</span></li>
+   <li><b>Connect your sentences.</b> "The benchmark is saturated. The model still fails in production." Try fitting "because", "although" or "so" between them. If no word fits without inventing a relationship, there isn't one. Here "although" fits. <span class="src">[w]</span></li>
+   <li><b>Watch for AI patterns</b> such as "It's not X, it's Y" and reflexive lists of three. Detectors like Pangram are "a guide, not the end goal". <span class="src">[w]</span></li>
+  </ul>
+  <p>This matters for engineers because specs, PR descriptions and briefs are writing (<a href="02-idea-to-spec.html">Lesson 2</a>). A vague brief is intent debt.</p>
+
+  <h3>Is the IDE dead?</h3>
+  <p>No, but it has lost its central place. "The file editor is still there. It's just no longer the front door." The loop is now: specify intent → delegate → observe → review diffs → merge, and "the agent is the unit of work, not the file". You still open the editor for the last 10% the agent got wrong and for refactors across many files. The new cost is review fatigue: "twelve diffs from twelve parallel agents at the end of the day". <span class="src">[i]</span></p>
+
+  <h3>Overprompting</h3>
+  <p>Newer models need less instruction. Give a single prompt with a clear goal and a way to verify it, then let the agent work. If you don't know what you want yet, have it interview you until it could write a spec, then start a new session from that spec. Remove old instructions and add back only the ones the model misses. Parallel sessions only pay off once a single session can finish without you. "Every few months, audit how you work to make sure you aren't building for how older models used to work." <span class="src">[o]</span></p>
+ </div>
+</section>
+
+<section class="band alt" id="wellbeing">
+ <div class="wrap">
+  <h2>Wellbeing: the cost to you</h2>
+  <p>Scott Tolinski's Syntax survey had over 4,000 respondents. They chose to answer, so treat it as a signal, not a census. Some figures are percentages and some are raw counts with no denominator. <span class="src">[y]</span></p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Finding</th><th>Number</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Finding">Prompted past the time they meant to stop. Those who struggled to stop also reported trouble sleeping.</td><td data-l="Number"><span class="result">52%</span></td></tr>
+    <tr><td data-l="Finding">Feel they must produce more because AI makes it possible (195 said "never")</td><td data-l="Number"><span class="result">71%</span></td></tr>
+    <tr><td data-l="Finding">Say their coding skills are diminishing (120 said sharpening)</td><td data-l="Number"><span class="result">63%</span></td></tr>
+    <tr><td data-l="Finding">Run 5+ agents at once</td><td data-l="Number"><span class="result">314 people</span></td></tr>
+    <tr><td data-l="Finding">Run 4+ agents and have trouble stopping</td><td data-l="Number"><span class="result">569 people</span></td></tr>
+    <tr><td data-l="Finding">Enjoy coding much less (while some senior managers report a renewed "spark")</td><td data-l="Number"><span class="result">57 people</span></td></tr>
+   </tbody>
+  </table></div>
+  <p><b>Why it's hard to stop.</b> Prompting gives variable rewards, like a slot machine or a loot box: sometimes it works brilliantly, sometimes not. Parallel agents multiply the decisions you have to make, which leads to decision fatigue (Mark Erikson: 1 → 2 → 4 → 8 → infinity). <span class="src">[y]</span></p>
+  <p><b>What helps.</b> Tolinski says willpower isn't enough, and you need habits: treat AI as a tool, not a slot machine; work with one agent at a time; go outside before your body sounds the alarm; take up tactile hobbies (Dr. Sarah Bird does Japanese pottery); don't check agents on your phone during a hockey game. He admits halving your hours isn't realistic for everyone. <span class="src">[y]</span></p>
+  <p class="note"><b>Skill loss, two views.</b> Tolinski points to neuroplasticity: forgetting IE5 hacks, clearfix or jQuery is fine. Addy's paradox of supervision says some skills are the ones you need to judge the agent. Let go of trivia. Keep what you need to supervise. <span class="src">[y] [c]</span></p>
+ </div>
+</section>
+
+<section class="band" id="future">
+ <div class="wrap">
+  <h2>What's left for engineers</h2>
+  <div class="cards">
+   <div><h3>Laurie Voss: essential complexity <span class="src">[v]</span></h3><p>He uses Goldratt's Theory of Constraints: fix one bottleneck and the pile-up moves to the next stage. Today that's review, then ops and security, which he expects agents to absorb over 5–10 years. The last bottleneck is essential complexity: talking to users, deciding what to build, defining what "good" means. "Track my orders" means different things to a bakery and an auto-parts store.</p><p>Programming and software development are splitting apart, and the role that survives is the <b>product engineer</b>. He cites "forward-deployed engineer" postings up 800% in nine months of 2025. He also flags his own bias: he may just be assuming the part he enjoys is the part AI can't do.</p></div>
+   <div><h3>Lauren Tan: all code is slop (except mine) <span class="src">[n]</span></h3><p>The codebase is the agent's largest input, so anti-patterns spread like weeds. Engineering becomes gardening. She would rather encode rules as architecture, lint rules and types than add prose to <code>AGENTS.md</code>, which goes stale. Code review shrinks to inspecting verification artifacts. Her team reports 11,000 PRs in a month with about 0.5% reverted. These are self-reported figures.</p><p>Fix the inner loop before you automate the outer one. Automating a sloppy inner loop only produces expensive slop.</p></div>
+   <div><h3>Mario Zechner: slow down <span class="src">[z]</span></h3><p>Armies of agents compound errors with no learning and no natural bottleneck. Humans feel maintenance pain, and that pain forces them to refactor. His advice: say no to features, cap generated code at what you can review, read every line of critical code, and write important logic yourself with the agent assisting. Good fits for agents: boring boilerplate, reproducing bugs from partial reports, rubber-ducking, and tightly scoped tasks with a clear pass/fail check.</p></div>
+   <div><h3>Jev: assistance, not automation <span class="src">[e]</span></h3><p>The speaker is a co-author of ChatGPT and RLHF. He argues today's models are trained on human preference, so they aim to please, not to be calibrated. His example is ChatGPT praising a fart sound effect as an "eerie vibe atmosphere piece". On his view, today's coding agents are assistance-era tools that still need a human in the loop. That's another reason to keep your judgment switched on.</p></div>
+  </div>
+  <p>Addy's version: "Anything gradeable by someone else is getting automated." What lasts is finishing the last mile, solving the hard version of a problem, building in public, and being T-shaped. <span class="src">[j]</span> For how to ship and validate, see <a href="08-shipping-and-validation.html">Lesson 8</a>.</p>
+ </div>
+</section>
+
+<section class="band alt" id="examples">
+ <div class="wrap">
+  <h2>Worked examples</h2>
+  <div class="cards">
+   <div><h3><span class="n">1</span>The near-miss competitor PRs <span class="src">[m]</span></h3><p>Addy asked an agent to research gaps against competitors and open local PRs to close them. He read the research, skimmed the code, and almost pushed changes that added complexity for users for little gain. "I had delegated the work, and almost delegated the decision as well."</p><p><b>Lesson:</b> the product call (should this exist?) was never the agent's to make.</p></div>
+   <div><h3><span class="n">2</span>Expectation vs answer <span class="src">[s]</span></h3><p>Before running the agent, write what you expect: queue or direct call, three lines or fifty, which module the bug is in. If the answer matches, you're calibrated. If it doesn't, "am I wrong, or is it?" Answering that question is the thinking that surrender skips.</p></div>
+   <div><h3><span class="n">3</span>The sleep() over a race <span class="src">[j]</span></h3><p>An agent patches a flaky failure by adding a <code>sleep()</code>. If you've kept a wrong log, this is a one-line entry ("hid a race with a delay"). After thirty days you'll see the pattern and know what to look for in the next diff.</p></div>
+   <div><h3><span class="n">4</span>The orphan sentence pair <span class="src">[w]</span></h3><p>"The benchmark is saturated. The model still fails in production." On a fast read it sounds like an argument. Add "although" and it becomes a claim someone can test: the benchmark no longer tracks what ships.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="pitfalls">
+ <div class="wrap">
+  <h2>Pitfalls</h2>
+  <ul class="plain">
+   <li><b>Code ratification.</b> Approving because the tests are green and the names look reasonable. <span class="src">[s] [m]</span></li>
+   <li><b>Borrowed confidence.</b> You feel surer because the model sounded sure. Ask where your confidence comes from. <span class="src">[s]</span></li>
+   <li><b>Fixing the symptom.</b> Pasting a stack trace and moving on once the error goes away. <span class="src">[s]</span></li>
+   <li><b>Measuring throughput.</b> Closed issues and lines of code reward surrender. Voss suggests tracking shipping speed and the gap between "tests pass" and "a maintainer would merge this" instead. <span class="src">[s] [v]</span></li>
+   <li><b>More agents than attention.</b> Running more sessions than you can stand behind is "hoping", not reviewing. <span class="src">[c] [y]</span></li>
+   <li><b>Correcting forever.</b> A third correction round usually means the prompt was wrong. Rewrite it. <span class="src">[c] [m]</span></li>
+   <li><b>Writing that's only a prompt.</b> Fluent text with nothing only you could have said. <span class="src">[w]</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="band alt" id="differ">
+ <div class="wrap">
+  <h2>Where sources differ</h2>
+  <div class="diff">
+   <div><p><b>Shaw and Nave: 73% or "nearly 80%"?</b> Both of Addy's notes give 1,372 participants. The May note says wrong answers were accepted "73% of the time" on trials where the AI was wrong. The July note says "nearly 80%" over ~10,000 trials, with accuracy ~15 points below the no-AI baseline and confidence up ~12%. These may be different measures, and your notes don't include the paper. <span class="src">[s] [j]</span></p><p class="def">Default: quote 73%, because that note says exactly what was measured. Say "roughly three in four" if you need a round figure.</p></div>
+   <div><p><b>Anthropic's study: "17% lower" or 50% vs 67%?</b> The May note says the AI group scored "17% lower". The later note gives 50% vs 67%. That's 17 <em>points</em>, which is about 25% lower in relative terms (our arithmetic). <span class="src">[s] [l]</span></p><p class="def">Default: quote 50% vs 67%.</p></div>
+   <div><p><b>Read every line, or encode it in checks?</b> Zechner: read every line of critical code and cap output at what you can review. Lauren Tan: turn every correction into lint rules and verification, then auto-merge. <span class="src">[z] [n]</span></p><p class="def">Default (Addy): read what you'll be paged for, keep PRs small enough to understand, and let checks cover the rest (<a href="06-verification.html">Lesson 6</a>, <a href="07-code-review.html">Lesson 7</a>).</p></div>
+   <div><p><b>How many agents at once?</b> Addy's manager piece describes managing many background sessions. Tolinski says one agent at a time calms the mind. The overprompting note says parallel sessions only pay off once a single session finishes without you. <span class="src">[m] [y] [o]</span></p><p class="def">Default (Addy/Anthropic): add a second agent only when the first reliably finishes on its own, and stop when finished work piles up.</p></div>
+   <div><p><b>Is losing skills a problem?</b> Tolinski: forgetting is normal, and old trivia can go. Addy: supervising needs exactly the skills that fade. <span class="src">[y] [c]</span></p><p class="def">Default (Addy): once a month, list what you've stopped doing and decide which ones you're OK losing. Once a week, do something real without an agent.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="claude-code">
+ <div class="wrap">
+  <h2>In Claude Code</h2>
+  <ul class="plain">
+   <li><b>Start lean.</b> One prompt with a clear goal and how to verify it, at <code>/effort medium</code>. Ask to see the command and its output, or a screenshot. <span class="src">[o]</span></li>
+   <li><b>Prune old instructions.</b> For Opus 5 and Fable 5, over 80% of the Claude Code system prompt was removed with no measurable drop in coding evals. <code>/doctor prompt-audit</code> flags instructions written for older models. <span class="src">[o]</span></li>
+   <li><b>Learning Mode</b> uses Socratic questioning and stops to ask you to write code. Turn it on when you're out of your depth. <span class="src">[l]</span></li>
+   <li><b>Report plus quiz.</b> At the end of a long session, have Claude write a report on the change with a quiz at the bottom, and merge only after you pass. <span class="src">[c]</span></li>
+   <li><b>Corrections that stick.</b> If you correct the same thing twice, put it in <code>CLAUDE.md</code> or a shared skill. Use hooks or deny rules only for what must always or never happen. <span class="src">[m]</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="band" id="exercise" style="background:var(--ink);color:var(--bg)">
+ <div class="wrap">
+  <h2>Quick exercise · Cadence, about 15 min</h2>
+  <ol>
+   <li>Start Cadence: <code>npm run db:migrate; npm run db:seed; npm run dev</code>, then open <code>http://localhost:5173</code>.</li>
+   <li><b>Hypothesis (3 min, no agent).</b> In 2–3 sentences, write where you think course progress is stored and how it's calculated. Name a file if you can guess one.</li>
+   <li><b>Explanation before code.</b> Ask your agent how progress tracking works, the alternatives and the tradeoffs. Ask it not to write code yet. Compare its answer with your hypothesis and note one place you were wrong, or it was.</li>
+   <li><b>Small change.</b> Ask for one small progress-related change, such as showing "x of y lessons done" on a course page. Have it list the decisions and assumptions it made. Pick three lines at random and explain each one aloud. Then check the change in the browser yourself.</li>
+   <li><b>Close the loop.</b> Write one thing the agent didn't check. Start a wrong-log file outside the repo and add its first line.</li>
+  </ol>
+ </div>
+</section>
+
+<section class="band alt" id="checklist">
+ <div class="wrap">
+  <div class="row"><h2>Checklist</h2><span><span class="count" id="count"></span> <button type="button" id="reset">Clear ticks</button></span></div>
+  <p class="phase">Before you start</p>
+  <ul class="check" id="list-before"></ul>
+  <p class="phase">Before you call it done</p>
+  <ul class="check" id="list-done"></ul>
+ </div>
+</section>
+
+<section class="band" id="sources">
+ <div class="wrap">
+  <h2>Sources</h2>
+  <ul class="plain srcs" id="srcs"></ul>
+  <p><b>Gaps worth a note:</b> the primary Shaw and Nave paper and Anthropic's skill-formation paper (your notes only have Addy's summaries, which disagree on the figures); concrete ways to train junior engineers; any research on parallel agents and productivity (Tolinski mentions a disputed Stanford report but doesn't vouch for it).</p>
+  <p><a href="09-evals.html">← Lesson 9: Evals</a> · <a href="index.html">Course index</a> · <a href="a-agent-theory.html">Appendix: Agent theory →</a></p>
+  <footer>Source links open your local notes when this file is opened from the repo.</footer>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const before=[
+ ["Write your expectation first.","Two or three sentences on what you think the answer, design or bug is, before the agent answers.","c, l, s"],
+ ["Brief in your own words.","Goal, why, constraints, out of scope, and what \"done\" means. If you can't write it, you don't understand the task yet.","c, m"],
+ ["Learning or shipping?","If you're learning something new, ask for the explanation and the alternatives before any code.","l"],
+ ["Set your limits.","Decide how many agents you'll run and when you'll stop today.","y"]
+];
+const done=[
+ ["Compare with your hypothesis.","Where it differs, decide who was wrong, you or the agent.","s"],
+ ["Decisions and assumptions listed.","The agent listed the choices it made, and you can explain each one.","c"],
+ ["Proved and not proved.","You can say what the green checks proved and what they would miss.","c"],
+ ["Read it like you'll be paged.","You read the diff as if a junior wrote it, and it was small enough to understand.","s, m"],
+ ["You'd sign it.","You would put your name on it and defend it to the person who maintains it.","c, t"],
+ ["One line in the wrong-log.","If the agent got something wrong, write one sentence about it.","j"]
+];
+const srcs=[
+ ["s","Cognitive surrender","Addy Osmani, May 2026","../notes/X/AddyOsmani/2026-05-06-cognitive-surrender.md"],
+ ["l","Don't outsource the learning","Addy Osmani, May 2026","../notes/X/AddyOsmani/2026-05-17-dont-outsource-the-learning.md"],
+ ["j","Earning judgment","Addy Osmani, Jul 2026","../notes/X/AddyOsmani/2026-07-16-earning-judgment.md"],
+ ["t","Taste, judgment and AI","Addy Osmani, Aug 2026","../notes/X/AddyOsmani/2026-08-03-taste-judgment-and-ai.md"],
+ ["c","Critical thinking when agents do the work","Addy Osmani, Nov 2026","../notes/X/AddyOsmani/2026-11-03-critical-thinking-when-agents-do-the-work.md"],
+ ["m","Your coding agents made you a manager","Addy Osmani, Nov 2026","../notes/X/AddyOsmani/2026-11-08-your-coding-agents-made-you-a-manager.md"],
+ ["w","Good writing, with or without an agent","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-08-good-writing-with-or-without-an-agent.md"],
+ ["i","Is the IDE dead?","Addy Osmani, Mar 2026","../notes/X/AddyOsmani/2026-03-21-is-the-ide-dead.md"],
+ ["o","You're probably overprompting Claude","Addy Osmani, Oct 2026","../notes/X/AddyOsmani/2026-10-29-youre-probably-overprompting-claude.md"],
+ ["y","The true cost of AI coding","Scott Tolinski, Syntax","../notes/youtube/The True Cost of AI Coding — Scott Tolinski, Syntax.md"],
+ ["v","AI writes the code. So what's left for engineers?","Laurie Voss, Arize AI","../notes/youtube/AI Writes the Code. So What's Left for Engineers - Laurie Voss, Arize AI.md"],
+ ["n","All code is slop (except mine)","Lauren Tan","../notes/youtube/All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI.md"],
+ ["z","Building pi in a world of slop","Mario Zechner","../notes/youtube/Building pi in a World of Slop — Mario Zechner.md"],
+ ["e","I made ChatGPT, now I'm building what's next","Jev CEO","../notes/youtube/Jev CEO I made ChatGPT, now I'm building what's next.md"]
+];
+const KEY="ai101-l10-checks-v1";
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const render=(el,items,pre)=>{el.innerHTML=items.map((c,i)=>`<li><label><input type="checkbox" data-k="${pre}${i}"${saved[pre+i]?" checked":""}><span><b>${c[0]}</b> ${c[1]} <span class="src">[${c[2]}]</span></span></label></li>`).join("")};
+render(document.getElementById("list-before"),before,"b");
+render(document.getElementById("list-done"),done,"d");
+const boxes=()=>document.querySelectorAll("#checklist input[type=checkbox]");
+const count=document.getElementById("count");
+const tally=()=>{const all=boxes();let n=0;all.forEach(b=>{if(b.checked)n++});count.textContent=`${n} of ${all.length} ticked`};
+const save=()=>{const s={};boxes().forEach(b=>{if(b.checked)s[b.dataset.k]=1});try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}tally()};
+document.getElementById("checklist").addEventListener("change",save);
+document.getElementById("reset").addEventListener("click",()=>{boxes().forEach(b=>b.checked=false);save()});
+tally();
+document.getElementById("srcs").innerHTML=srcs.map(s=>`<li id="src-${s[0]}"><b>[${s[0]}]</b> <a href="${encodeURI(s[3])}">${s[1]}</a>, ${s[2]}<span class="path">${s[3]}</span>${s[4]?`<span class="path">${s[4]}</span>`:""}</li>`).join("");
+document.querySelectorAll(".src").forEach(el=>{if(/^\[[a-z0-9, ]+\]$/.test(el.textContent))el.innerHTML=el.textContent.replace(/[a-z0-9]+/g,k=>`<a href="#src-${k}">${k}</a>`)});
+document.querySelectorAll(".copy").forEach(btn=>btn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(btn.previousElementSibling.textContent);btn.textContent="Copied"}catch(e){btn.textContent="Select and copy"}setTimeout(()=>btn.textContent="Copy prompt",2000)}));
+}
+</script>
+</body>
+</html>

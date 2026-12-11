@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 101 How coding agents work</title>
+<meta name="claude:search" content="Lesson 0 of an AI 101 course on building software with coding agents: how coding agents work. The agent loop (model, tools, loop), harness vs model, environment over model, the context window and context rot, prompt caching, phase boundaries (continue, clear, handoff, subagent, compact), effort, model choice and what a task costs, and seeing like an agent. Tickable checklist, worked examples, pitfalls, where sources disagree, Claude Code commands and a short exercise. Styled like a precision instrument: aluminium ground, black type, orange pointer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning reference, calm and exact
+   IDEA an inspection gauge: a change travels a fixed scale of gates before it may be called done
+   PICTURE the verification track: change → cheap checks → real run → evidence → done, with a return loop to debugging on failure
+   COLOUR aluminium ground, black ink, orange pointer for what matters; night #141517
+   TYPE Geist 500/700 for titles, Geist for text, Geist Mono for paths and commands
+   LAYOUT laptop: title and TL;DR across the top, track full width beneath; phone: track turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#0c0d0e,#ececee);--mute:light-dark(#55585e,#a3a6ad);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--acc2:light-dark(#b33700,#ff7a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.alt{background:var(--card)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-weight:700;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+h2{font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:0 0 14px}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:0 0 16px;font-size:14px;line-height:1.5}
+pre code{overflow-wrap:normal;font-size:1em}
+blockquote{margin:0 0 14px;padding:10px 16px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0;font-style:italic;max-width:52ch}
+a{color:var(--acc2)}
+.top{border-top:6px solid var(--ink)}
+.kicker{color:var(--mute);margin:0 0 6px}
+.tldr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:0 0 22px;padding:0;list-style:none}
+.tldr li{border-top:2px solid var(--ink);padding-top:10px}
+.tldr b{display:block;font-size:18px;margin-bottom:4px}
+.vv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}
+.vv div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.vv b{color:var(--acc2)}
+/* the track */
+.track{background:var(--ink);color:var(--bg)}
+.gauge{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin-top:8px}
+.gauge::before{content:"";position:absolute;left:10%;right:10%;top:23px;height:2px;background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.st{position:relative;text-align:center;padding:0 6px}
+.dot{width:48px;height:48px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;border:2px solid var(--bg);background:var(--ink);font-weight:700;position:relative}
+.st.done .dot{background:var(--acc);border-color:var(--acc);color:#000}
+.st b{display:block;font-size:17px}
+.st span{display:block;font-size:14px;opacity:.75}
+.loop{margin:26px 10% 0;border:2px dashed var(--acc);border-top:0;border-radius:0 0 14px 14px;padding:14px 18px 12px;text-align:center;font-size:15px}
+.loop b{color:light-dark(var(--acc),#b33700)}
+.trackcap{margin:22px 0 0;font-size:15px;opacity:.8;max-width:none}
+/* nav */
+.nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500}
+.nav a:hover,.nav a:focus-visible{background:var(--card);outline:2px solid var(--acc);outline-offset:-2px}
+/* checklist */
+.check{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+.check label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;cursor:pointer;min-height:44px}
+.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
+.check input:checked+span{color:var(--mute)}
+.check input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.phase{font-weight:500;color:var(--mute);margin:0 0 8px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:500;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.prompt button:focus-visible{outline-color:var(--bg)}
+.count{color:var(--mute)}
+.src{color:var(--mute);font-size:14px;white-space:nowrap}
+.jump{margin:18px 0 0}
+/* grids and cards */
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
+.why h3{margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cards>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.alt .cards>div{background:var(--bg)}
+.cards h3{margin-top:0}
+.cards .n{color:var(--acc2);font-weight:700;margin-right:6px}
+.result{font-family:"Geist Mono",ui-monospace,monospace;font-size:14px;background:var(--acc);color:#000;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:8px;margin:8px 0 14px}
+.alt table{background:var(--bg)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+.note{border-left:4px solid var(--acc);background:var(--card);padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 16px}
+ol.steps{padding-left:0;list-style:none;counter-reset:s;margin:0}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);font-weight:700;font-size:26px;line-height:1;color:var(--acc2)}
+.diff{display:grid;gap:14px}
+.diff div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.diff p{margin:0 0 8px}
+.def{font-weight:500}
+.prompts{display:grid;gap:10px}
+.prompt{display:flex;gap:12px;align-items:flex-start;background:var(--ink);color:var(--bg);padding:16px 18px;border-radius:8px;flex-wrap:wrap}
+.prompt p{margin:0;flex:1 1 300px}
+.prompt button{background:var(--acc);border-color:var(--acc);color:#000}
+ul.plain{padding-left:20px}
+ul.plain li{margin-bottom:10px}
+.srcs li{margin-bottom:10px}
+.path{display:block;color:var(--mute);font-size:13px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.tldr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.tldr,.why,.cards,.vv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .gauge{grid-template-columns:minmax(0,1fr);gap:18px}
+ .gauge::before{left:23px;right:auto;top:24px;bottom:24px;width:2px;height:auto}
+ .st{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;text-align:left;align-items:center;padding:0}
+ .dot{margin:0}
+ .loop{margin:20px 0 0;border-top:2px dashed var(--acc);border-radius:10px}
+ table{font-size:13px}th,td{padding:6px 4px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 8px}.stack td::before{content:attr(data-l) ": ";font-weight:700}
+}
+@media(prefers-reduced-motion:no-preference){.st.done .dot{animation:pulse 2.4s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 25%,transparent)}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <p class="kicker"><a href="index.html" style="color:inherit">← Course index</a> · AI 101 · Lesson 0</p>
+  <h1>How coding agents work</h1>
+  <ul class="tldr">
+   <li><b>The model forgets; the harness remembers</b>The model turns text into text and keeps nothing. The harness resends the whole conversation every turn and runs the tools the model asks for.</li>
+   <li><b>Fix the environment first</b>Better instructions, fast tests and smaller tasks usually beat switching to a bigger model.</li>
+   <li><b>Context is a budget</b>Every token in the window is paid for on every turn, and quality drops as it fills. Pick your phase boundaries on purpose.</li>
+   <li><b>Effort before model</b>Start on the default model at medium effort. Raise effort one level before you change models.</li>
+  </ul>
+ <p class="jump"><a href="#checklist">This lesson ends with a checklist you can tick off ↓</a></p>
+ </div>
+</header>
+
+<section class="band track" aria-label="One turn of the agent loop">
+ <div class="wrap">
+  <div class="gauge">
+   <div class="st"><div class="dot">1</div><div><b>You</b><span>give a goal</span></div></div>
+   <div class="st"><div class="dot">2</div><div><b>Harness</b><span>sends system prompt + tools + whole history</span></div></div>
+   <div class="st"><div class="dot">3</div><div><b>Model</b><span>answers, or asks for a tool</span></div></div>
+   <div class="st"><div class="dot">4</div><div><b>Harness</b><span>runs the tool, adds the result</span></div></div>
+   <div class="st done"><div class="dot">✓</div><div><b>Done</b><span>model answers with no tool call</span></div></div>
+  </div>
+  <div class="loop"><b>Tool call</b> → result added → whole conversation sent again. The context grows every turn. At a phase boundary: continue · clear · handoff · subagent · compact.</div>
+  <p class="trackcap">Everything else in this course (specs, tests, skills, review) is a way to feed this loop better input or give it a better way to check itself.</p>
+ </div>
+</section>
+
+<nav class="nav" aria-label="Sections"><div class="wrap">
+ <a href="#why">Why</a><a href="#loop">The loop</a><a href="#harness">Harness vs model</a><a href="#context">Context window</a><a href="#caching">Caching</a><a href="#boundaries">Phase boundaries</a><a href="#cost">Effort &amp; cost</a><a href="#seeing">Seeing like an agent</a><a href="#examples">Worked examples</a><a href="#pitfalls">Pitfalls</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+<section class="band alt" id="why">
+ <div class="wrap">
+  <h2>Why it matters</h2>
+  <div class="why">
+   <div><h3>You can't steer what you can't see</h3><p>A request logger sits between the agent and the API and saves every request. Reading it shows the system prompt, the tool definitions and the full history going out every single turn. <span class="src">[g] [h]</span></p></div>
+   <div><h3>Most failures are input failures</h3><p>Did the model have the right context? Could it check its work? Was the task small and clear? Only after three yeses is the model the problem. <span class="src">[e]</span></p></div>
+   <div><h3>Long sessions get worse and cost more</h3><p>On the OOLONG benchmark, Gemini drops from about 90–100% accuracy on short contexts to about 10% on long ones. A turn at 150K tokens costs about $0.03; at 20K about $0.004. <span class="src">[r] [t]</span></p></div>
+   <div><h3>Cost is mostly turns and cache</h3><p>A 40-turn Opus 5.5 task reads about 2.8M input tokens. Uncached that is $11.20; 90% cached, about $1.62. "The cheapest turn is the one you don't need." <span class="src">[t]</span></p></div>
+   <div><h3>The scaffolding is shrinking</h3><p>Anthropic removed over 80% of Claude Code's system prompt for newer models with no measurable loss. Old rules and rituals now cost tokens and can confuse the model. <span class="src">[x] [l]</span></p></div>
+   <div><h3>Tools shape what the model can do</h3><p>"Even the best designed tool doesn't work if Claude doesn't understand how to call it." You learn which tools work by reading what the model does with them. <span class="src">[s]</span></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="loop">
+ <div class="wrap">
+  <h2>The agent loop: model, tools, loop</h2>
+  <p>An agent is a model in a loop with tools. The model reads the conversation and replies with text or a tool call ("read this file", "run this command"). The harness runs the tool and puts the result into the next request. The loop ends when the model replies without asking for a tool. <span class="src">[h]</span></p>
+  <p>Each trip round the loop is one API request, and each request resends the whole conversation: system prompt, tool definitions, every message and every tool result so far. <span class="src">[h]</span></p>
+  <h3>Five parts in one trace</h3>
+  <p>Stanford's agents lecture takes a ReAct trace for "put a pepper shaker in a jar" and splits it into five parts: <b>the LLM core</b>, <b>planning and reasoning</b>, <b>memory</b> (the trace so far), <b>tool calls / actions</b>, and <b>observations</b> from the environment. <span class="src">[y]</span></p>
+  <ul class="plain">
+   <li><b>Why the loop beats one big answer.</b> On HotpotQA, ReAct (think → act → observe) had 0 hallucinated reasoning traces; Chain-of-Thought alone had 56. Looking things up grounds the reasoning. <span class="src">[y]</span></li>
+   <li><b>Workflow or agent?</b> A workflow runs fixed steps; an agent picks its own path. Prefer a workflow when the steps are known and predictability matters. AlphaCode 2 is a fixed workflow and still beat about 87% of human competitors. <span class="src">[y]</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="band alt" id="harness">
+ <div class="wrap">
+  <h2>Harness vs model</h2>
+  <p>The <b>model</b> is a function: text in, text out. It has no memory between requests and its weights never change while you use it. The <b>harness</b> is the program around it. It keeps the history, builds each request, runs tools, reads instruction files and stores session logs. <span class="src">[h]</span></p>
+  <blockquote>"The model is like a brilliant expert with no memory: every time, you hand them the complete file and they answer from it. The harness is the assistant who keeps that file up to date." <span class="src">[h]</span></blockquote>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>What you notice</th><th>Why, in harness terms</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Notice">A new chat knows nothing</td><td data-l="Why">The harness starts a new, empty history. The model never knew anything to forget. <span class="src">[h]</span></td></tr>
+    <tr><td data-l="Notice">You can switch models mid-task</td><td data-l="Why">The history belongs to the harness, so any model can read it. <span class="src">[h]</span></td></tr>
+    <tr><td data-l="Notice">The agent "forgot" a detail after compaction</td><td data-l="Why">The harness replaced history with a summary and the detail wasn't in it. <span class="src">[h]</span></td></tr>
+    <tr><td data-l="Notice">Long chats cost more per message</td><td data-l="Why">Every request carries the whole history. Prompt caching makes it cheaper, but it is not memory. <span class="src">[h]</span></td></tr>
+   </tbody>
+  </table></div>
+  <h3>Two layers of a harness</h3>
+  <p>Jediah Katz (ex-Cursor) splits the harness into the <b>runtime</b> (where the loop runs and how resumable state is stored, ordinary software engineering) and the <b>context and orchestration layer</b> (model routing, prompts, tools, compaction: the "wild west"). <span class="src">[j]</span></p>
+  <ul class="plain">
+   <li><b>The data flywheel.</b> Harnesses make harder tasks possible → people attempt them → labs get the data → models learn the skill → harnesses delete the scaffolding. Cursor deleted its edit-application models; Anthropic cut Claude Code's system prompt. <span class="src">[j]</span></li>
+   <li><b>What models can't absorb:</b> a runtime that survives a sleeping laptop, scoped permissions and spend limits, and cost and latency (cache hit rate, token efficiency, model mix). <span class="src">[j]</span></li>
+   <li><b>Brain and hands.</b> For runs of hours or days, Lance Martin describes keeping the harness (brain) apart from the sandbox (hands), with the session log stored as a separate append-only object, so either can crash and the work resumes. <span class="src">[l]</span></li>
+  </ul>
+  <h3 id="environment">Environment over model</h3>
+  <p>"It's usually better to improve the environment and harness than to switch to a different model." The notes rate this <b>mostly true</b>: environment fixes carry over to every model, errors become clear, and cost drops. <span class="src">[e]</span></p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Lever</th><th>Example</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Lever"><b>Feedback loops</b></td><td data-l="Example">A fast, focused test the agent can run itself: <code>npx vitest run app/services/couponService.test.ts</code> <span class="src">[e]</span></td></tr>
+    <tr><td data-l="Lever"><b>Small tasks</b></td><td data-l="Example">One clear change per session, not a vague, sprawling one <span class="src">[e]</span></td></tr>
+    <tr><td data-l="Lever"><b>Instructions and structure</b></td><td data-l="Example">Project instruction files and a codebase that is easy to navigate (set up in <a href="01-workshop-setup.html">lesson 1</a>) <span class="src">[e]</span></td></tr>
+    <tr><td data-l="Lever"><b>Observability and sandboxing</b></td><td data-l="Example">Logs the agent can read; a sandbox so it can try things safely <span class="src">[e]</span></td></tr>
+   </tbody>
+  </table></div>
+  <p>Switching <em>is</em> right when the task needs more reasoning, a bigger context, a missing capability, a cheaper or faster model, or when you've already fixed the environment. Rule: <b>fix the environment first, then the model.</b> <span class="src">[e]</span></p>
+ </div>
+</section>
+
+<section class="band" id="context">
+ <div class="wrap">
+  <h2>The context window</h2>
+  <p>The context window is everything the model sees in one request. "Tokens in the context window are paid for on every turn." <span class="src">[w]</span></p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>What fills it</th><th>Notes</th></tr></thead>
+   <tbody>
+    <tr><td data-l="What"><b>System prompt and tool definitions</b></td><td data-l="Notes">Fixed cost, sent every request. MCP tools are often the biggest avoidable cost. <span class="src">[w]</span></td></tr>
+    <tr><td data-l="What"><b>Instruction files</b></td><td data-l="Notes">Loaded every session, so keep them short. <span class="src">[w]</span></td></tr>
+    <tr><td data-l="What"><b>Skills</b></td><td data-l="Notes">Only name and description until used. <span class="src">[w]</span></td></tr>
+    <tr><td data-l="What"><b>Conversation history</b></td><td data-l="Notes">Grows fastest. Large tool outputs (logs, test runs, whole files) are the usual culprit. <span class="src">[w]</span></td></tr>
+   </tbody>
+  </table></div>
+  <h3>Context rot: the smart zone and the dumb zone</h3>
+  <p>Models do worse as the window fills, even when the answer is in there. The phase-boundary notes call the early part of a session the <b>smart zone</b> and the late part the <b>dumb zone</b>; there is no exact cutoff. <span class="src">[p]</span> On OOLONG, accuracy fell from about 90–100% on short contexts to about 10% on long ones. <span class="src">[r]</span></p>
+  <h3>Less, and later: progressive disclosure</h3>
+  <p>Anthropic's newer approach is to load context when it's needed, not all up front. <span class="src">[x]</span></p>
+  <ul class="plain">
+   <li><b>Rules → judgement.</b> Transcripts showed one request carrying "leave documentation as appropriate", "DO NOT add comments" and "just make it work like the old one". The model has to think its way through the conflict. <span class="src">[x]</span></li>
+   <li><b>Examples → interfaces.</b> The TodoWrite tool description went from about 9,100 characters of when-to-use lists and examples to a short description with an enum. <span class="src">[x]</span></li>
+   <li><b>Rarely needed help goes elsewhere.</b> Help about Claude Code itself lives in a separate guide subagent, because putting it in the system prompt "would have added context rot". <span class="src">[s]</span></li>
+  </ul>
+  <h3>Keep the window lean</h3>
+  <ol class="steps">
+   <li><div><b>Check the baseline</b> at the start of a session: how much is used before you type anything.</div></li>
+   <li><div><b>Turn off tools and servers</b> you won't use this session.</div></li>
+   <li><div><b>One task per session.</b></div></li>
+   <li><div><b>Check again mid-task</b>, and filter big outputs (run one test file, not the whole suite). <span class="src">[w] [p]</span></div></li>
+  </ol>
+ </div>
+</section>
+
+<section class="band alt" id="caching">
+ <div class="wrap">
+  <h2>Prompt caching</h2>
+  <p>Because every request resends the same beginning, the provider caches it. A cache hit needs a <b>strict prefix match</b>: one changed byte early on and everything after it is a miss. <span class="src">[l] [c]</span> Anthropic's team runs alerts on cache hit rate and declares incidents when it drops. <span class="src">[c]</span></p>
+  <h3>Order context from static to dynamic</h3>
+  <ol class="steps">
+   <li><div><b>System prompt and tools</b>: the same for everyone.</div></li>
+   <li><div><b>Project instructions</b>: the same for the project.</div></li>
+   <li><div><b>Session context</b>: the same for this session.</div></li>
+   <li><div><b>Messages</b>: new every turn. <span class="src">[c] [l]</span></div></li>
+  </ol>
+  <ul class="plain">
+   <li><b>How they broke it:</b> a timestamp in the system prompt, tools listed in a non-deterministic order, changed tool parameters. <span class="src">[c]</span></li>
+   <li><b>Append, don't edit.</b> Send updates as a new message, not an edit to the system prompt. Never add or remove tools mid-session; Plan Mode is itself built as tools so entering it doesn't change the tool list. <span class="src">[c]</span> Prepending to the front of a conversation invalidates the whole KV cache. <span class="src">[r]</span></li>
+   <li><b>Don't switch models mid-session.</b> The cache belongs to the model. 100K tokens into an Opus session, switching to Haiku for an easy question costs <em>more</em>, because Haiku must rebuild the cache. <span class="src">[c] [m]</span></li>
+   <li><b>Pauses cost money.</b> A cache read is 5% of the input price; a write is 1.25× (5-minute cache) or 2× (1-hour cache). Subscriptions get the 1-hour cache, API keys the 5-minute one. <span class="src">[t]</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="band" id="boundaries">
+ <div class="wrap">
+  <h2>Phase boundaries: continue, clear, handoff, subagent, compact</h2>
+  <p>A task runs in phases, for example grilling → implementation → QA → human review. Between phases you choose what happens to the context. Ask these in order and take the first yes. <span class="src">[p]</span></p>
+  <ol class="steps">
+   <li><div><b>Can you continue?</b> Still in the smart zone and the context helps the next phase → <b>continue</b>.</div></li>
+   <li><div><b>Is the context disposable?</b> Everything that matters is in files or commits → <b>clear</b>. Cheapest option.</div></li>
+   <li><div><b>Does the work need to move?</b> To another tool, another directory or repo, or a colleague → <b>handoff</b> file.</div></li>
+   <li><div><b>Can it run unattended?</b> Exploration, log reading, a side task → <b>subagent</b>, which gets its own window and returns a short result.</div></li>
+   <li><div><b>Otherwise → compact.</b> The lossy default. <span class="src">[p]</span></div></li>
+  </ol>
+  <ul class="plain">
+   <li><b>The order is deliberate.</b> It starts with options that lose nothing. <span class="src">[p]</span></li>
+   <li><b>Make clearing safe by writing first.</b> Grill the idea → write the spec to a file → clear → implement from the spec. <span class="src">[p]</span></li>
+   <li><b>Handoff is for portability, not compression.</b> Matt Pocock's handoff skill writes one markdown file to a temp folder, points to existing docs instead of copying them, redacts secrets, and lists suggested skills. Use it in only four cases: switching tools, another directory, a colleague, or forking a side task. <span class="src">[o]</span></li>
+   <li><b>Before the next session reads a handoff, read it yourself.</b> The next agent will trust "X is done" as fact, so turn anything that wasn't verified back into an assumption. Start the new session with <code>Read &lt;path&gt;, then continue.</code> Point to the file; don't paste it into a shell command, where backticks and <code>$()</code> can silently cut it short. <span class="src">[o]</span></li>
+   <li><b>CLAUDE.md or handoff?</b> Ask "Will this still be true next month?" Yes → <code>CLAUDE.md</code>, loaded every session. No → a handoff or task file for this piece of work. <span class="src">[o]</span></li>
+   <li><b>Compaction can drop a safety rule.</b> Michael Ryan tells of an email agent whose context was compacted: it lost the instruction "confirm before deleting" and deleted emails. Keep must-not-break rules in <code>CLAUDE.md</code> or a hook, not only in the chat. <span class="src">[r]</span></li>
+   <li><b>Avoid compacting mid-phase.</b> If you run out mid-phase: write the state to a file, commit, clear, then have the agent read the file and correct it. <span class="src">[p]</span></li>
+   <li><b>Subagents are underused.</b> Keep the expensive model's context for decisions and let cheaper subagents do the verbose reading. (Running many agents in parallel is <a href="05-implementation-loop.html">lesson 5</a>.) <span class="src">[p] [m]</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="band alt" id="cost">
+ <div class="wrap">
+  <h2>Effort, model and cost</h2>
+  <h3>What a task costs</h3>
+  <p>A task is a loop, so its cost comes from four things: <b>how many turns</b>, <b>how much is cached</b>, <b>how many output tokens</b> (5× the input price; thinking counts as output), and <b>which model</b>. <span class="src">[t]</span></p>
+  <ul class="plain">
+   <li><b>Turns.</b> A context growing from 20K to 120K over 40 turns averages ~70K, so ~2.8M input tokens: about $1.62 at 90% cached. Finishing in 25 turns: ~1.75M tokens, about $1.02. <span class="src">[t]</span></li>
+   <li><b>Output.</b> One output token costs 100× a cache read. 60K output tokens on Opus 5.5 is $1.20. <span class="src">[t]</span></li>
+   <li><b>Averages.</b> About $13 per developer per active day; under $30 for 90% of developers. <span class="src">[t]</span></li>
+  </ul>
+  <h3>Effort: how hard the model works</h3>
+  <p>Effort sets roughly how much compute the model spends: low, medium, high, xhigh and max. Medium is the default on Opus 5.5. <span class="src">[f] [t]</span> On "build a personal fitness tracker", low took 1.5 min, medium 4, high 11 and max 67. <span class="src">[f]</span></p>
+  <ul class="plain">
+   <li><b>It fixes missed edge cases, not a wrong approach.</b> On a storage-engine bug fix (<code>mvcc-lsm-compaction</code>) Opus 5.5 went from 0/5 at low to 4/5 at xhigh. More effort won't give a model knowledge it lacks. <span class="src">[f] [m]</span></li>
+   <li><b>Mix levels in one task:</b> interview → implement at low → review → verify at high. <span class="src">[f]</span></li>
+   <li><b>High costs about one retry loop.</b> It adds ~20K thinking tokens, about $0.40, roughly a ten-turn retry loop. <span class="src">[t]</span></li>
+  </ul>
+  <h3>Picking a model</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Model</th><th>Price per M tokens (in / out)</th><th>Use for</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Model"><b>Haiku 5.5</b></td><td data-l="Price">$0.10 / $0.50 (≤100K)</td><td data-l="Use">High volume, subagents, lookups</td></tr>
+    <tr><td data-l="Model"><b>Sonnet 5.5</b></td><td data-l="Price">$2 / $10</td><td data-l="Use">Well-scoped tasks</td></tr>
+    <tr><td data-l="Model"><b>Opus 5.5</b></td><td data-l="Price">$4 / $20</td><td data-l="Use">Default; start at medium</td></tr>
+    <tr><td data-l="Model"><b>Fable 5.2</b></td><td data-l="Price">$8 / $40</td><td data-l="Use">The hardest problems</td></tr>
+   </tbody>
+  </table></div>
+  <p class="src">Prices and roles from [m], Nov 2026. All four have a 1M-token context.</p>
+  <p>When the model isn't good enough, in this order: <b>1.</b> make sure it can verify its own work; <b>2.</b> raise effort one level; <b>3.</b> move to the next model up at a lower effort. <span class="src">[m]</span> On SWE-bench Pro, medium scores ~2.5 points below high for ~70% of the cost. <span class="src">[m]</span></p>
+ </div>
+</section>
+
+<section class="band" id="seeing">
+ <div class="wrap">
+  <h2>Seeing like an agent</h2>
+  <p>"One of the hardest parts about building an agent harness is constructing its tools." Thariq Shihipar's analogy: you'd solve a hard maths problem differently with paper, a calculator or a computer. The tools decide the approach. You find the right ones by watching: "You pay attention, read its outputs, experiment. You learn to see like an agent." <span class="src">[s]</span></p>
+  <ul class="plain">
+   <li><b>Let it find context, don't hand it over.</b> Claude Code started with RAG: a vector database pre-indexed the code and the harness handed snippets over. A Grep tool worked better, because Claude could search and build context itself. <span class="src">[s]</span></li>
+   <li><b>Tools age with the model.</b> A todo tool plus reminders every 5 turns helped early models stay on track. Newer models found the reminders limiting, and it became a Task tool. <span class="src">[s]</span></li>
+   <li><b>Every tool is one more choice.</b> Claude Code has about 20 tools and the bar for adding one is high. <span class="src">[s]</span></li>
+  </ul>
+  <p>You use this even if you never build a harness: when an agent keeps misusing a command or a skill, read what it actually did before blaming the model. The fix is often a clearer tool or description. <span class="src">[s] [e]</span></p>
+ </div>
+</section>
+
+<section class="band alt" id="examples">
+ <div class="wrap">
+  <h2>Worked examples</h2>
+  <div class="cards">
+   <div><h3><span class="n">1</span>The coffee break <span class="src">[t]</span></h3>
+    <p>At 120K tokens of context on Opus 5.5, reading from cache costs about $0.02 a turn. Writing the cache costs about $0.60. With a 5-minute cache, "a six-minute coffee break turns the next $0.02 read into a $0.60 write".</p>
+    <p>Same for compaction: at 150K it costs ~$0.25 and pays back in ~10 turns. Compact <em>before</em> the break; afterwards it costs ~$0.75.</p></div>
+   <div><h3><span class="n">2</span>Three tries at one tool <span class="src">[s]</span></h3>
+    <p>To help Claude ask questions, the team first added a parameter to the plan tool: Claude got confused. Then a markdown format for questions: output was unreliable. Third, a dedicated AskUserQuestion tool: it worked.</p>
+    <p>Lesson: watch what the model does with a tool and redesign until it calls it the way you meant.</p></div>
+   <div><h3><span class="n">3</span>Effort on a sanitiser <span class="src">[f]</span></h3>
+    <p>Task: an HTML filter that strips every way of smuggling JavaScript in. Fable 5.1 passed 1/5 at low and 5/5 at xhigh.</p>
+    <p>Low (~2 min) wrote it in one pass. High (~33 min) reviewed its draft adversarially, read the parser's source, ran an XSS suite and wrote a fuzzer.</p></div>
+   <div><h3><span class="n">4</span>Medium misses one layer <span class="src">[t]</span></h3>
+    <p>An API field was renamed. At medium effort the agent fixed the handler but not the client. A check it could run caught the miss, so medium was still enough. The environment did the work that extra effort would have done.</p></div>
+   <div><h3><span class="n">5</span>Spec, then clear <span class="src">[p]</span></h3>
+    <p>The grilling phase fills the window with questions, dead ends and changed minds. Write the agreed spec to a file, clear, and start implementing in the smart zone with only the spec loaded. Nothing is lost because the decisions live in the file.</p></div>
+   <div><h3><span class="n">6</span>Cheap first, then rerun <span class="src">[m]</span></h3>
+    <p>Run everything at low effort and rerun only the failures at high: ~97% solved at ~$0.17 per task, against 95.3% at $0.29 for running everything at high.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="pitfalls">
+ <div class="wrap">
+  <h2>Pitfalls</h2>
+  <ul class="plain">
+   <li><b>Blaming the model first.</b> Switching models before checking context, feedback and task size. The fix doesn't carry over and costs more. <span class="src">[e]</span></li>
+   <li><b>Treating the agent as if it remembers.</b> A new session knows nothing your files don't say. Caching is not memory. <span class="src">[h]</span></li>
+   <li><b>Compacting by habit.</b> Compaction "can drop the one log line that mattered". Tell it what to keep, or write state to a file and clear. <span class="src">[t] [p]</span></li>
+   <li><b>Breaking the cache.</b> Changing tools, servers or the model mid-session, or putting a timestamp near the top of a prompt. <span class="src">[c] [w]</span></li>
+   <li><b>Trimming too much.</b> Turning off a tool the task needs saves tokens and costs turns. <span class="src">[w]</span></li>
+   <li><b>Old prompt rituals.</b> "Think step by step" and "double-check your work" add tokens; current models decide when to think and verify. Give a real check instead. <span class="src">[l]</span></li>
+   <li><b>Not reading the summary.</b> After a compaction or handoff, check what was kept before carrying on. <span class="src">[p]</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="band alt" id="differ">
+ <div class="wrap">
+  <h2>Where sources differ</h2>
+  <div class="diff">
+   <div><p><b>Default effort.</b> Addy Osmani: start Opus 5.5 at medium, the shipped default. Lance Martin: without an eval, start with a stronger model at <em>low</em> effort and scale up only if needed. <span class="src">[m] [l]</span></p><p class="def">Default (Addy): medium. Try low on tasks you can check cheaply.</p></div>
+   <div><p><b>Is compaction bad?</b> The phase-boundary notes call compact the lossy last resort. Addy's cost post treats it as a tool that pays back in ~10 turns when timed before a break. <span class="src">[p] [t]</span></p><p class="def">Default: avoid it mid-phase; when you do compact, do it before a pause and say what to keep.</p></div>
+   <div><p><b>How cheap is a cache read?</b> Lance Martin says about a tenth of the base price and points to the pricing page. Addy's pricing: 5% of input ($0.20 vs $4 per M on Opus 5.5). <span class="src">[l] [t]</span></p><p class="def">Default (Addy): 5%. Check your provider's current prices.</p></div>
+   <div><p><b>Does the harness matter?</b> Jediah Katz: "A fancy harness in this day and age, no longer adds coding intelligence" (a UC Berkeley study ran 7 models in three harnesses on SWE-bench Lite). The crash-course notes say improving the environment and harness usually beats switching models. <span class="src">[j] [e]</span></p><p class="def">Both hold: harness tricks matter less for raw scores, but your environment (tests, task size, context) and the harness's cost still matter.</p></div>
+   <div><p><b>When to switch models.</b> The environment notes list good reasons to switch. The caching post says never switch mid-session. <span class="src">[e] [c]</span></p><p class="def">Default (Addy): switch at a natural break, after compacting. <span class="src">[m]</span></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="claude-code">
+ <div class="wrap">
+  <h2>In Claude Code</h2>
+  <ul class="plain">
+   <li><b><code>/context</code></b> shows what fills the window. Check it at the start and mid-task. <span class="src">[w]</span></li>
+   <li><b><code>/clear</code></b> empties the history; <b><code>/compact</code></b> summarises it. You can say what to keep: <code>/compact keep the failing test names and the schema change</code>. <b><code>/rewind</code></b> steps back instead. <span class="src">[t]</span></li>
+   <li><b><code>/handoff</code></b> is Matt Pocock's skill (not built in). It has <code>disable-model-invocation: true</code>, so only you can start it. <span class="src">[o]</span></li>
+   <li><b><code>/effort</code></b> with a level (for example <code>/effort high</code>) sets effort; <code>/effort status</code> prints the current one. <b><code>/model</code></b> picks the model and saves it as your default. <span class="src">[m]</span></li>
+   <li><b><code>/usage</code></b> (also <code>/cost</code>) shows what a session cost. Read three things: cache share, output vs input, and total input vs conversation size. <span class="src">[t]</span></li>
+   <li><b>Keep <code>CLAUDE.md</code> under 200 lines</b>; it is sent every turn. Writing it is <a href="01-workshop-setup.html">lesson 1</a>. <span class="src">[t]</span></li>
+   <li><b>Cheap subagent for reading logs.</b> A subagent definition with <code>model: haiku</code> keeps verbose reading out of the main window. <span class="src">[m]</span></li>
+   <li><b>Fresh session from a handoff:</b> <code>Read notes_for_crash_course/00-session-handoff.md and continue.</code> <span class="src">[w]</span></li>
+  </ul>
+  <h3>Prompts to copy</h3>
+  <div class="prompts">
+   <div class="prompt"><p>Before we clear: write the decisions we made, open questions and next steps to docs/spec.md. Don't include anything already in the code.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>Use a subagent to read the test logs and report only the failing test names and the first error line of each.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>Find where this is implemented. Don't change anything. List each file you opened and why, then stop.</p><button type="button" class="copy">Copy prompt</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="exercise" style="background:var(--ink);color:var(--bg)">
+ <div class="wrap">
+  <h2>Quick exercise · Cadence, about 15 min</h2>
+  <ol>
+   <li>Start Cadence: <code>npm run db:migrate; npm run db:seed; npm run dev</code>, then open <code>http://localhost:5173</code> and click into a course.</li>
+   <li>Start a fresh agent session. Check the context before typing anything (<code>/context</code> in Claude Code) and write down the total and the three biggest items.</li>
+   <li>Ask: "Find where course progress is calculated. Don't change anything. List each file you opened and why, then stop." Count the tool calls. Check the context again: what grew most?</li>
+   <li>Walk the decision tree for "now implement a change to progress". Would you continue, clear, hand off, use a subagent or compact? Write one sentence on why.</li>
+   <li><b>Stretch:</b> ask the same question again in a new session at low effort, then at high. Compare turns, time and session cost.</li>
+  </ol>
+ </div>
+</section>
+
+<section class="band alt" id="checklist">
+ <div class="wrap">
+  <div class="row"><h2>Checklist</h2><span><span class="count" id="count"></span> <button type="button" id="reset">Clear ticks</button></span></div>
+  <p class="phase">Before you start</p>
+  <ul class="check" id="list-before"></ul>
+  <p class="phase">Before you call it done</p>
+  <ul class="check" id="list-done"></ul>
+ </div>
+</section>
+
+<section class="band" id="sources">
+ <div class="wrap">
+  <h2>Sources</h2>
+  <ul class="plain srcs" id="srcs"></ul>
+  <p><b>Gaps worth a note:</b> measured numbers for context rot in coding agents specifically; how other harnesses (Codex, Cursor) cache and compact; a hands-on guide to reading a request log.</p>
+  <p><a href="index.html">← Course index</a> · <a href="01-workshop-setup.html">Lesson 1: Workshop setup →</a></p>
+  <footer>Source links open your local notes when this file is opened from the repo.</footer>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const before=[
+ ["One task per session.","Start fresh for each task, and check how full the window is before you type anything.","w"],
+ ["Turn off what you won't use.","Unused tools and servers are sent every turn. Decide before you start; changing them mid-session breaks the cache.","w, c"],
+ ["Give it a way to check its work.","Name a fast, focused test command the agent can run, not the whole suite.","e"],
+ ["Pick model and effort on purpose.","Default model at medium. Plan to raise effort one level before switching models.","m"],
+ ["Keep the start of the prompt stable.","No timestamps or changing values near the top; new information goes in as messages.","c"]
+];
+const done=[
+ ["Decisions are in a file.","Anything that matters (spec, open questions, next steps) is written down or committed, so clearing loses nothing.","p"],
+ ["Boundary chosen with the tree.","Continue → clear → handoff → subagent → compact, first yes wins. No compacting mid-phase.","p"],
+ ["Compaction told what to keep.","If you compact, say what must survive, and do it before a break, not after.","t"],
+ ["Summary checked.","After a compact or handoff you read what was kept and corrected it.","p"],
+ ["Cost read.","You looked at cache share and output vs input for the session.","t"],
+ ["Failures traced to the environment first.","Context, feedback, task size checked before blaming the model.","e"]
+];
+const srcs=[
+ ["h","Harness vs model","Crash-course notes","../notes/notes_for_crash_course/02-harness-vs-model.md"],
+ ["e","Environment over model","Crash-course notes","../notes/notes_for_crash_course/03-environment-over-model.md"],
+ ["w","Managing the context window","Crash-course notes","../notes/notes_for_crash_course/04-managing-context-window.md"],
+ ["o","The handoff skill","Crash-course notes (Matt Pocock's skill)","../notes/notes_for_crash_course/05-handoff-skill.md"],
+ ["p","Phase-boundary decision tree","Crash-course notes (Matt Pocock)","../notes/notes_for_crash_course/06-phase-boundary-decision-tree.md"],
+ ["g","Running and logging (request logger)","Crash-course notes","../notes/notes_for_crash_course/01-running-and-logging.md"],
+ ["s","Seeing like an agent","Thariq Shihipar, Anthropic, Apr 2026","../notes/claude/blog/2026-04-10-seeing-like-an-agent.md"],
+ ["c","Lessons from building Claude Code: prompt caching is everything","Thariq Shihipar, Anthropic, Apr 2026","../notes/claude/blog/2026-04-30-lessons-from-building-claude-code-prompt-caching-is-everything.md"],
+ ["x","The new rules of context engineering for Claude 5 generation models","Thariq Shihipar, Anthropic, Jul 2026","../notes/claude/blog/2026-07-24-the-new-rules-of-context-engineering-for-claude-5-generation-models.md"],
+ ["f","Spending your effort","Thariq Shihipar, Anthropic, Sep 2026","../notes/claude/blog/2026-09-25-spending-your-effort.md"],
+ ["t","What a task costs on Opus 5.5","Addy Osmani, Anthropic, Sep 2026","../notes/claude/blog/2026-09-25-what-a-task-costs-on-opus-5-5.md"],
+ ["m","Which Claude model should you build with?","Addy Osmani, Anthropic, Nov 2026","../notes/claude/blog/2026-11-09-which-claude-model-should-you-build-with.md"],
+ ["l","Your old prompts are making Claude worse","Lance Martin, Anthropic","../notes/youtube/Your Old Prompts Are Making Claude Worse - Lance Martin, Anthropic.md"],
+ ["j","Is the agent harness dead?","Jediah Katz, SpaceXAI","../notes/youtube/Is the Agent Harness Dead — Jediah Katz, SpaceXAI.md"],
+ ["r","LLMs for agent builders: context engineering","Michael Ryan, Stanford CS329Z","../notes/Stanford_AI/12 - LLMs for Agent Builders - Context Engineering - Stanford CS329Z Lecture 2 with Michael Ryan.md"],
+ ["y","What are AI agents","Diyi Yang, Stanford CS329Z","../notes/Stanford_AI/13 - What Are AI Agents - Agentic Systems Explained - Stanford CS329Z Lecture 1 with Diyi Yang.md"]
+];
+const KEY="ai101-l0-checks-v1";
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const render=(el,items,pre)=>{el.innerHTML=items.map((c,i)=>`<li><label><input type="checkbox" data-k="${pre}${i}"${saved[pre+i]?" checked":""}><span><b>${c[0]}</b> ${c[1]} <span class="src">[${c[2]}]</span></span></label></li>`).join("")};
+render(document.getElementById("list-before"),before,"b");
+render(document.getElementById("list-done"),done,"d");
+const boxes=()=>document.querySelectorAll("#checklist input[type=checkbox]");
+const count=document.getElementById("count");
+const tally=()=>{const all=boxes();let n=0;all.forEach(b=>{if(b.checked)n++});count.textContent=`${n} of ${all.length} ticked`};
+const save=()=>{const s={};boxes().forEach(b=>{if(b.checked)s[b.dataset.k]=1});try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}tally()};
+document.getElementById("checklist").addEventListener("change",save);
+document.getElementById("reset").addEventListener("click",()=>{boxes().forEach(b=>b.checked=false);save()});
+tally();
+document.getElementById("srcs").innerHTML=srcs.map(s=>`<li id="src-${s[0]}"><b>[${s[0]}]</b> <a href="${encodeURI(s[3])}">${s[1]}</a>, ${s[2]}<span class="path">${s[3]}</span>${s[4]?`<span class="path">${s[4]}</span>`:""}</li>`).join("");
+document.querySelectorAll(".src").forEach(el=>{if(/^\[[a-z0-9, ]+\]$/.test(el.textContent))el.innerHTML=el.textContent.replace(/[a-z0-9]+/g,k=>`<a href="#src-${k}">${k}</a>`)});
+document.querySelectorAll(".copy").forEach(btn=>btn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(btn.previousElementSibling.textContent);btn.textContent="Copied"}catch(e){btn.textContent="Select and copy"}setTimeout(()=>btn.textContent="Copy prompt",2000)}));
+}
+</script>
+</body>
+</html>

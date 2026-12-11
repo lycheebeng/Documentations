@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opus 5.5 Task Costs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study summary of a pricing article, edited to be scanned
+   IDEA a till receipt: every session is a bill with three lines
+   PICTURE a live receipt for one session, Opus 5 vs Opus 5.5, driven by three sliders
+   COLOUR white ground, black ink, signal red for Opus 5.5 and key figures, one grey
+   TYPE Archivo wide 800 for titles and figures + Archivo for text
+   LAYOUT title and takeaway left, receipt right; phone stacks title, receipt, controls */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818);--paper:light-dark(#fff,#161616)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.big{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 14px;text-wrap:balance}
+h3{font-size:17px;margin:22px 0 6px}
+p,li{max-width:70ch}
+.lead{font-size:19px;margin:0 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.meta a{color:inherit}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.facts{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px 20px}
+.facts li{border-top:3px solid var(--ink);padding-top:8px}
+.facts .big{font-size:clamp(28px,3.4vw,40px);display:block;white-space:nowrap}
+.facts .red{color:var(--red)}
+.facts span{font-size:14px;color:var(--grey);display:block;line-height:1.35;margin-top:4px}
+/* receipt */
+.receipt{background:var(--paper);border:1px solid var(--rule);box-shadow:0 1px 0 var(--rule),0 12px 24px -18px rgba(0,0,0,.35);padding:22px 22px 26px;position:relative}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(-45deg,transparent 7px,var(--paper) 0) 0 0/14px 10px,linear-gradient(45deg,transparent 7px,var(--paper) 0) 0 0/14px 10px}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px dashed var(--rule);padding-bottom:10px;margin-bottom:8px;font-weight:700}
+.rhead small{color:var(--grey);font-weight:400;font-size:13px}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 18px;font-variant-numeric:tabular-nums;align-items:baseline}
+.rgrid .h{font-size:13px;color:var(--grey);text-align:right}
+.rgrid .h:first-child{text-align:left}
+.rgrid .v{text-align:right;white-space:nowrap}
+.rgrid .new{color:var(--red);font-weight:700}
+.rgrid .tot{border-top:2px solid var(--ink);padding-top:8px;font-weight:800;font-size:18px}
+.bars{margin:16px 0 4px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;align-items:center;font-size:13px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--grey);transition:width .25s}
+.bar.n i{background:var(--red)}
+.save{margin-top:14px;font-size:15px}
+.save b{color:var(--red);font-size:22px;font-stretch:112%}
+.ctl{margin-top:22px;display:grid;gap:14px}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+section{border-top:1px solid var(--rule)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.hl{color:var(--red);font-weight:700}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+.math{background:var(--soft);border-left:6px solid var(--red);padding:16px 20px;margin:16px 0}
+.math .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:4px 0;font-variant-numeric:tabular-nums}
+.math .row b{white-space:nowrap}
+.math .eq{border-top:1px solid var(--rule);margin-top:6px;padding-top:8px;font-weight:700}
+.ladder{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.ladder li{border-left:1px solid var(--rule);padding:0 12px 12px;position:relative}
+.ladder li::before{content:"";display:block;height:var(--h);background:var(--ink);margin:0 0 10px -12px;width:calc(100% + 12px)}
+.ladder li.def::before{background:var(--red)}
+.ladder b{display:block;font-size:17px}
+.ladder small{display:block;color:var(--grey);font-size:14px;line-height:1.35}
+@media(max-width:640px){.ladder{grid-template-columns:1fr}.ladder li{border-left:0;border-bottom:1px solid var(--rule);padding:10px 0;display:grid;grid-template-columns:5em minmax(0,1fr);gap:12px}.ladder li::before{display:none}}
+.keep{counter-reset:k;list-style:none;padding:0;margin:0}
+.keep li{padding:10px 0 10px 2.6em;border-bottom:1px solid var(--rule);position:relative}
+.keep li::before{counter-increment:k;content:counter(k);position:absolute;left:0;top:6px;font-weight:800;font-stretch:112%;font-size:22px;color:var(--red)}
+.keep li.top{font-weight:700}
+.note{color:var(--grey);font-size:14px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>A retry costs more than any token you save</h1>
+<p class="lead">Opus 5.5 cuts every price line, and cache reads fall the most (60%). But what a task costs depends more on how many turns it takes than on the price per token. Every turn resends the whole conversation.</p>
+<p class="meta">Summary of “What a task costs on Opus 5.5”, Addy Osmani, 25 Sep 2026. <a href="https://claude.dev/blog/what-a-task-costs-on-opus-5-5/">Original post</a> · notes: <code>2026-09-25-what-a-task-costs-on-opus-5-5.md</code></p>
+<ul class="facts">
+<li><b class="big red">−60%</b><span>cache reads, $0.50 → $0.20 per million</span></li>
+<li><b class="big">−20%</b><span>input and output, now $4 and $20 per million</span></li>
+<li><b class="big">100×</b><span>an output token costs 100 cache reads</span></li>
+<li><b class="big">medium</b><span>new default effort, down from high</span></li>
+</ul>
+</div>
+<div>
+<div class="receipt" aria-live="polite">
+<div class="rhead"><span>One Claude Code session</span><small>API list prices</small></div>
+<div class="rgrid" id="rcpt"></div>
+<div class="bars" id="bars"></div>
+<p class="save" id="save"></p>
+</div>
+<div class="ctl">
+<div class="presets" role="group" aria-label="Presets" id="presets"></div>
+<div><label for="inp">Input tokens, all turns <output id="inpO"></output></label><input type="range" id="inp" min="100" max="8000" step="50"></div>
+<div><label for="hit">Read from cache <output id="hitO"></output></label><input type="range" id="hit" min="0" max="99" step="1"></div>
+<div><label for="out">Output tokens, incl. thinking <output id="outO"></output></label><input type="range" id="out" min="5" max="400" step="5"></div>
+<p class="note">Same tokens on both models, so this shows the price change alone. Cache writes are left out, as in the article. Only the typical preset uses the article's numbers; the other three are rough examples.</p>
+</div>
+</div>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#drivers">Cost drivers</a><a href="#changed">What changed</a><a href="#effort">Effort</a><a href="#models">Models</a><a href="#cache">Cache</a><a href="#bill">Rest of bill</a><a href="#measure">Measure</a><a href="#keep">Keep in mind</a>
+</nav>
+
+<section class="band" id="drivers"><div class="wrap">
+<h2>Four things set what a task costs</h2>
+<p>A task is a loop: the model reads the conversation, calls a tool, reads the result, and repeats. Each pass is one request, and each request resends everything so far.</p>
+<div class="scroll"><table>
+<thead><tr><th>Driver</th><th>Why it matters</th><th>Worked example (Opus 5.5)</th></tr></thead>
+<tbody>
+<tr><td><b>Turns</b></td><td>Each turn resends the whole conversation, so the cheapest turn is the one you don't need</td><td>Context grows from 20K to 120K. At 40 turns that's 2.8M input tokens, about $1.62. The same task in 25 turns is 1.75M tokens, about $1.02.</td></tr>
+<tr><td><b>Cache reads</b></td><td>Resent text is billed at the cache-read price, a small fraction of input. No other setting moves input cost as much.</td><td>2.8M input: $11.20 with no cache, $1.62 at a 90% hit rate, $0.99 at 96%</td></tr>
+<tr><td><b>Output</b></td><td>The most expensive tokens, at 5× input. Thinking counts as output, even when Claude Code shows only a summary.</td><td>60K output costs $1.20, the same as 6M cache reads</td></tr>
+<tr><td><b>Model</b></td><td>Sets the price of every token, including in subagents that inherit it</td><td>Cheaper cache reads help long sessions; cheaper output helps reasoning-heavy tasks</td></tr>
+</tbody></table></div>
+<p><b>Cutting turns:</b> give the model a way to check its work (a test, a build, a script that calls the endpoint), and let it gather what it needs in one pass and batch its tool calls.</p>
+</div></section>
+
+<section class="band" id="changed"><div class="wrap two">
+<div>
+<h2>Every price line is lower, and cache reads fell most</h2>
+<div class="scroll"><table>
+<thead><tr><th>Per million tokens</th><th class="n">Opus 5</th><th class="n">Opus 5.5</th><th class="n">Fable 5.1</th></tr></thead>
+<tbody>
+<tr><td>Input</td><td class="n">$5.00</td><td class="n hl">$4.00</td><td class="n">$10.00</td></tr>
+<tr><td>Output</td><td class="n">$25.00</td><td class="n hl">$20.00</td><td class="n">$50.00</td></tr>
+<tr><td>Cache read</td><td class="n">$0.50</td><td class="n hl">$0.20</td><td class="n">$0.25</td></tr>
+<tr><td>Read as share of input</td><td class="n">1/10</td><td class="n hl">1/20</td><td class="n">1/40</td></tr>
+</tbody></table></div>
+<p class="note">Fast mode on Opus 5.5: $8 input, $40 output (2× price, up to 2.5× faster).</p>
+</div>
+<div>
+<h3>How much you actually save</h3>
+<ul>
+<li><b>Cache-heavy session:</b> up to 60% off input.</li>
+<li><b>Short question, long answer:</b> up to 20%, because output dominates.</li>
+<li><b>Typical session (2.2M input, 91% cached, 60K output):</b> $3.50 → $2.40, about 31% less, from price alone.</li>
+<li><b>“40% cheaper to run”</b> is Anthropic's estimate for typical workloads. It assumes Opus 5.5 also uses fewer tokens at its medium default, so it isn't a 40% cut to the price of a token.</li>
+<li><b>Subscriptions:</b> the lower price is passed on to Pro, Max and Team limits, so they go about 25% further. Five-hour limits also went up, and you get a one-time reset (Settings &gt; Usage on web or Desktop).</li>
+<li><b>Long runs end with a report</b> of what changed, what was found and what's needed from you, so you rerun sessions less often.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="effort"><div class="wrap">
+<h2>Raise effort before you change models</h2>
+<p>Effort sets how many tokens the model spends per turn: thinking, text and tool calls. At a given level, Opus 5.5 thinks more than Opus 5, so don't carry over a level you picked for Opus 5.</p>
+<ol class="ladder">
+<li style="--h:8px"><b>low</b><small>Mechanical work: renames, applying a known pattern across files</small></li>
+<li class="def" style="--h:16px"><b>medium</b><small>Default. Well-scoped daily work</small></li>
+<li style="--h:24px"><b>high</b><small>When medium stalls or fixes only one layer</small></li>
+<li style="--h:32px"><b>xhigh</b><small>Hard problems, where you've measured a gain</small></li>
+<li style="--h:40px"><b>max</b><small>One session only</small></li>
+</ol>
+<div class="two" style="margin-top:28px">
+<div>
+<h3>The break-even sum</h3>
+<div class="math">
+<div class="row"><span>High adds 20K thinking tokens × $20/M</span><b>$0.40</b></div>
+<div class="row"><span>Retry: 10 turns × 100K cached = 1M × $0.20/M</span><b>$0.20</b></div>
+<div class="row"><span>Retry: 10K output × $20/M</span><b>$0.20</b></div>
+<div class="row eq"><span>One retry loop</span><b>$0.40</b></div>
+</div>
+<p>So <b>high pays for itself if it saves one retry</b>, and is wasted on a task medium would have finished the first time.</p>
+</div>
+<div>
+<h3>Signs you need more effort</h3>
+<p>A fix that stops at one layer. For example, a field is renamed in an API handler: at medium, the handler's tests pass but the client still sends the old field. At high, the model reads the call sites first and changes both layers.</p>
+<p><b>Try a check first.</b> A test that goes through the client catches the same bug at medium. A test run costs one turn; more effort adds thinking to every turn.</p>
+<p>Commands: <code>/effort high</code>, <code>/effort status</code>. On an API key or a subscription, changing effort keeps the cache. On Bedrock, Google Cloud's Agent Platform or a gateway, it clears the cache.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="models"><div class="wrap">
+<h2>Three models cover most days</h2>
+<div class="scroll"><table>
+<thead><tr><th>Model</th><th>Use for</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><b>Haiku / Sonnet</b></td><td>Lookups: subagents that search and summarize, reading logs and test output, “where is this defined”</td><td>Not for writing code. A misread search result sends the main model after the wrong file, and the main model pays for the detour.</td></tr>
+<tr><td class="hl">Opus 5.5</td><td>The daily driver: supervised feature work, debugging, code review with edits</td><td>For mechanical edits across many files, keep Opus and set effort to low.</td></tr>
+<tr><td><b>Fable 5.1</b></td><td>Unsupervised long runs, problems with no existing pattern, large multi-subagent changes</td><td>Switch if xhigh hits the same problem twice, then switch back. 2.5× Opus 5.5 on input and output, only 1.25× on cache reads.</td></tr>
+</tbody></table></div>
+<div class="two" style="margin-top:12px">
+<div>
+<h3>Putting subagents on a smaller model</h3>
+<ul>
+<li>Set <code>model: haiku</code> or <code>model: sonnet</code> in the subagent's definition.</li>
+<li>Or set <code>CLAUDE_CODE_SUBAGENT_MODEL</code> for all subagents. A model in the definition overrides it.</li>
+<li>With neither, a subagent runs on your main model and pays its price.</li>
+</ul>
+</div>
+<div>
+<h3>Watch out</h3>
+<ul>
+<li><b>Switching models</b> starts from an empty cache. Do it at a break, after <code>/compact</code> or with a fresh session and a short plan.</li>
+<li><b>Agent teams</b> use about 7× the tokens of a standard session in plan mode. Keep them small and shut teammates down when done.</li>
+<li><b><code>opusplan</code></b> puts code edits on Sonnet, the opposite of this advice. Measure before making it a default.</li>
+<li><b>Migrating prompts:</b> run <code>/claude-api prompt-audit</code>. On one 44-ticket benchmark it cut cost a further 9%, to about 25% below Opus 4.8.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="cache"><div class="wrap two">
+<div>
+<h2>Keep the session steady so the cache stays warm</h2>
+<p>The cache stores a prefix. A session that only appends to the end keeps a high hit rate; anything that changes an earlier part clears it from that point on.</p>
+<div class="scroll"><table>
+<thead><tr><th>At 120K context</th><th class="n">Cost</th></tr></thead>
+<tbody>
+<tr><td>Cache read</td><td class="n">$0.02</td></tr>
+<tr><td>5-minute cache write (1.25× input)</td><td class="n">$0.60</td></tr>
+<tr><td>1-hour cache write (2× input)</td><td class="n">$0.96</td></tr>
+</tbody></table></div>
+<p><b>One write costs as much as 25 reads.</b> Cache lifetime: 1 hour on a subscription, 5 minutes on an API key or cloud provider. On an API key, a six-minute coffee break turns a $0.02 read into a $0.60 write.</p>
+</div>
+<div>
+<h3>Expect a cache write when you</h3>
+<ul>
+<li>pause longer than the cache lifetime</li>
+<li>change effort on Bedrock, Google Cloud's Agent Platform or a gateway</li>
+<li>turn on fast mode for the first time in a conversation</li>
+<li>connect or disconnect an MCP server</li>
+<li>switch models</li>
+<li>compact the conversation</li>
+</ul>
+<p>Set these up when the session starts, then leave them alone.</p>
+<h3>Long sessions cost more per turn</h3>
+<p>A turn's cache read costs about $0.004 at 20K of context and $0.03 at 150K. Thirty turns cost $0.12 at 20K and $0.90 at 150K.</p>
+<h3>/clear, /compact, /rewind</h3>
+<ul>
+<li><code>/clear</code> is free. Use it between unrelated tasks.</li>
+<li><code>/compact</code> at 150K costs about $0.25 and pays for itself in about 10 turns. Do it <b>before</b> a break, not after: a cold compact is about $0.75. Say what to keep, e.g. <code>/compact keep the failing test names</code>.</li>
+<li><code>/rewind</code> drops a dead-end path back to a prefix that's already cached.</li>
+<li>Keep CLAUDE.md under 200 lines, and turn off MCP servers you aren't using (<code>/mcp</code>).</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="bill"><div class="wrap">
+<h2>The rest of the bill</h2>
+<div class="scroll"><table>
+<thead><tr><th>Item</th><th>How it's billed</th></tr></thead>
+<tbody>
+<tr><td><b>Thinking</b></td><td>As output, including thinking that isn't shown to you</td></tr>
+<tr><td><b>Effort</b></td><td>Applies to every output token: text, tool calls and thinking</td></tr>
+<tr><td><b>Fast mode</b></td><td>2× price. On a subscription it draws on usage credits. The first request after turning it on pays full input on the whole conversation, so turn it on at the start.</td></tr>
+<tr><td><b>Batch API</b></td><td>Half price on input and output</td></tr>
+<tr><td><b>Typical spend</b></td><td>About $13 per developer per active day across enterprise deployments; under $30 for 90% of users</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="measure"><div class="wrap two">
+<div>
+<h2>Measure it on your own tasks</h2>
+<ol>
+<li>At the end of a task, run <code>/usage</code> (or <code>/cost</code>). On a subscription the dollar figure is a guide to how much work you did, not a bill.</li>
+<li>Run the same real task on Opus 5 and on Opus 5.5 (needs Claude Code v2.1.280+). Compare turns, output and cost over 3–4 tasks.</li>
+<li>For teams: the Claude Code Analytics API and the Usage and Cost API.</li>
+<li>Try the effort ladder: one hard task at medium and at high, one mechanical task at low.</li>
+</ol>
+</div>
+<div>
+<h3>Three checks in /usage</h3>
+<ul>
+<li><b>Cache share low?</b> Look for a long pause, a model switch, or an MCP server connected partway through. The prompt cache line often names the cause.</li>
+<li><b>Lots of output on a small change?</b> Effort is too high for the task, or the model is retrying.</li>
+<li><b>Total input many times the conversation size?</b> The session took many turns. Read it to find where the loop repeated.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="keep"><div class="wrap">
+<h2>Keep in mind</h2>
+<ol class="keep">
+<li>Use medium effort for well-scoped daily work.</li>
+<li>Give the model a way to check its work, and start changes that span files in plan mode.</li>
+<li>When medium stalls, raise effort to high. On a cloud provider or gateway, change it at a break.</li>
+<li>If xhigh hits the same problem twice, switch to Fable 5.1, then switch back.</li>
+<li>Put search and log-reading subagents on Sonnet or Haiku. Keep code edits on Opus 5.5.</li>
+<li>Keep a long session moving, so its cache stays warm.</li>
+<li>Use /clear between unrelated tasks, and /compact at a break with a note on what to keep.</li>
+<li class="top">Most important: run one real task on each model and compare /usage. Trust your own numbers.</li>
+</ol>
+</div></section>
+
+<script>
+{
+const P={o5:{i:5,o:25,c:0.5},o55:{i:4,o:20,c:0.2}};
+const presets=[["Typical session",2200,91,60],["Small edit",300,80,15],["Large refactor",5000,94,180],["Long agentic run",8000,96,300]];
+const $=id=>document.getElementById(id);
+const inp=$('inp'),hit=$('hit'),out=$('out');
+const fmtT=k=>k>=1000?(k/1000).toFixed(k%1000?2:1).replace(/0$/,'')+'M':k+'K';
+const usd=x=>'$'+x.toFixed(2);
+const cost=(p,I,h,O)=>{const c=I*h/100,f=I-c;return{c:c*p.c/1000,f:f*p.i/1000,o:O*p.o/1000}};
+const draw=()=>{
+  const I=+inp.value,h=+hit.value,O=+out.value;
+  $('inpO').textContent=fmtT(I);$('hitO').textContent=h+'%';$('outO').textContent=fmtT(O);
+  const a=cost(P.o5,I,h,O),b=cost(P.o55,I,h,O);
+  const ta=a.c+a.f+a.o,tb=b.c+b.f+b.o;
+  const rows=[['Read from cache',fmtT(Math.round(I*h/100)),a.c,b.c],['Fresh input',fmtT(Math.round(I*(100-h)/100)),a.f,b.f],['Output',fmtT(O),a.o,b.o]];
+  $('rcpt').innerHTML='<span class="h">Line</span><span class="h">Opus 5</span><span class="h">Opus 5.5</span>'+
+    rows.map(r=>`<span>${r[0]} <span class="meta">${r[1]}</span></span><span class="v">${usd(r[2])}</span><span class="v new">${usd(r[3])}</span>`).join('')+
+    `<span class="tot">Total</span><span class="v tot">${usd(ta)}</span><span class="v tot new">${usd(tb)}</span>`;
+  const m=Math.max(ta,0.01);
+  $('bars').innerHTML=`<div class="bar"><span>Opus 5</span><i style="width:100%"></i></div><div class="bar n"><span>Opus 5.5</span><i style="width:${(tb/m*100).toFixed(1)}%"></i></div>`;
+  const pct=ta?Math.round((1-tb/ta)*100):0;
+  $('save').innerHTML=`<b>−${pct}%</b> per session · ${usd((ta-tb)*10*22)} less a month at 10 tasks a day`;
+  document.querySelectorAll('#presets button').forEach((bt,i)=>bt.setAttribute('aria-pressed',String(presets[i][1]===I&&presets[i][2]===h&&presets[i][3]===O)));
+};
+$('presets').innerHTML=presets.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${p[0]}</button>`).join('');
+$('presets').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const p=presets[+bt.dataset.i];inp.value=p[1];hit.value=p[2];out.value=p[3];draw()});
+[inp,hit,out].forEach(el=>el.addEventListener('input',draw));
+inp.value=2200;hit.value=91;out.value=60;draw();
+console.assert(Math.abs(cost(P.o55,2200,91,60).c+cost(P.o55,2200,91,60).f+cost(P.o55,2200,91,60).o-2.39)<0.02,'typical session should be about $2.40');
+}
+</script>
+</body>
+</html>

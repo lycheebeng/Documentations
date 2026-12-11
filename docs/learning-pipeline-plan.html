@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Notes Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a draft plan for one reviewer, edited to be scanned
+   IDEA a Swiss railway timetable: one line, numbered stations, departures in order
+   PICTURE the pipeline drawn as a route: thick red line through seven stations, review stop marked
+   COLOUR white ground, black ink, signal red for the route and decisions, one grey
+   TYPE Archivo wide 800 for titles and numerals + Archivo for text
+   LAYOUT title and conclusion across the top, route full width under it; phone turns the route vertical */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.num{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance;max-width:16em}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 14px;text-wrap:balance}
+h3{font-size:17px;margin:22px 0 6px}
+p,li{max-width:70ch}
+.lead{font-size:19px;max-width:60ch;margin:0}
+.meta{color:var(--grey);font-size:14px;margin-top:14px}
+.draft{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:3px 10px;margin-bottom:14px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover,nav a:focus-visible{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+/* route */
+.route{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
+.route::before{content:"";position:absolute;left:0;right:0;top:15px;height:8px;background:var(--red)}
+.route li{position:relative;padding-right:12px}
+.route .dot{width:38px;height:38px;border-radius:50%;background:var(--bg);border:7px solid var(--ink);position:relative;display:block}
+.route .you .dot{background:var(--red);border-color:var(--red)}
+.route .later .dot{border-style:dashed;border-color:var(--grey)}
+.route b{display:block;margin-top:14px;font-size:16px;line-height:1.25}
+.route small{display:block;color:var(--grey);font-size:14px;line-height:1.4;margin-top:4px}
+.route .who{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;border:1px solid var(--ink);padding:1px 7px}
+.route .you .who{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:760px){
+.route{grid-template-columns:1fr;gap:0}
+.route::before{left:15px;right:auto;top:0;bottom:0;width:8px;height:auto}
+.route li{display:grid;grid-template-columns:38px 1fr;column-gap:16px;padding:0 0 22px}
+.route b{margin-top:6px}}
+.route li>div{min-width:0}
+/* sections */
+section{border-top:1px solid var(--rule)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:700;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border:1px solid currentColor}
+.t-new{color:var(--red)}
+pre{background:var(--soft);padding:16px;font:13.5px/1.5 ui-monospace,Consolas,monospace;overflow-x:auto;margin:0}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding:8px 0;border-bottom:2px solid var(--ink);font-weight:700;font-size:15px}
+.copy{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 16px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+.copy:focus-visible,nav a:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.phases{display:grid;gap:0}
+.phase{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:20px;padding:18px 0;border-bottom:1px solid var(--rule)}
+.phase .num{font-size:clamp(36px,5vw,56px);color:var(--red)}
+.phase.done .num{color:var(--grey)}
+.phase h3{margin-top:4px}
+.phase p{margin:4px 0}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--rule)}
+.checks input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--red)}
+.checks label{cursor:pointer}
+.note{color:var(--grey);font-size:14px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.phase{grid-template-columns:3.2em minmax(0,1fr);gap:12px}}
+@media(prefers-reduced-motion:no-preference){.route .you .dot{animation:pulse 2.4s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--red) 25%,transparent)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<span class="draft">Draft 1, for review</span>
+<h1>Compare each new note against a small index, not the whole repo</h1>
+<p class="lead">When a note lands in <code>notes/</code>, a GitHub Action has Sonnet read only that note plus <code>INDEX.md</code>. It labels each part new, better, duplicate or conflicting, then opens a pull request. Nothing changes in your learning material until you merge.</p>
+<p class="meta">Repo today: 111 tracked files, about 1.1 MB (about 280K tokens). Each run reads about 10–25K tokens, however big the repo gets.</p>
+
+<ol class="route" aria-label="Pipeline stations">
+<li><span class="dot"></span><div><b>Add a note</b><small>Commit a file under <code>notes/</code> and push</small><span class="who">You</span></div></li>
+<li><span class="dot"></span><div><b>Trigger</b><small>Action runs on changed paths <code>notes/**</code></small><span class="who">GitHub</span></div></li>
+<li><span class="dot"></span><div><b>Compare</b><small>New note + <code>INDEX.md</code> only</small><span class="who">Sonnet</span></div></li>
+<li><span class="dot"></span><div><b>Classify</b><small>New, better, duplicate or conflicts, per section</small><span class="who">Sonnet</span></div></li>
+<li><span class="dot"></span><div><b>Open PR</b><small>Report + proposed <code>INDEX.md</code> edits</small><span class="who">Action</span></div></li>
+<li class="you"><span class="dot"></span><div><b>Review &amp; merge</b><small>Keep, edit or drop each suggestion</small><span class="who">You</span></div></li>
+<li class="later"><span class="dot"></span><div><b>Rebuild pages</b><small>Regenerate affected HTML lessons (phase 3)</small><span class="who">Opus</span></div></li>
+</ol>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#index">The index</a><a href="#labels">Labels</a><a href="#trigger">Trigger</a><a href="#prompt">Agent prompt</a><a href="#phases">Phases</a><a href="#models">Models</a><a href="#risks">Risks</a><a href="#decide">Decide</a>
+</nav>
+
+<section class="band" id="index"><div class="wrap two">
+<div>
+<h2>INDEX.md keeps every run small</h2>
+<p>One file lists every concept your notes already cover: one line each, with a source path. The agent reads this file instead of reading all your notes.</p>
+<ul>
+<li>Sections follow your folders: <code>Stanford_AI</code>, <code>notes_for_crash_course</code>, <code>youtube</code>, <code>github_repositories/*</code>, <code>claude</code>.</li>
+<li>Built once by parallel Sonnet subagents, one per folder (phase 1).</li>
+<li>Each PR updates it, so it grows with your notes.</li>
+<li>Rebuilt from scratch once a month to catch drift from hand edits.</li>
+</ul>
+<p class="note">Target size: under 15K tokens. If it grows past that, split it into one index per folder.</p>
+</div>
+<div>
+<div class="codehead"><span>INDEX.md format (sample entries)</span><button class="copy" data-copy="idx">Copy</button></div>
+<pre id="idx">## Claude / cost
+- **Effort vs retries**: high effort costs about one
+  retry; worth it only when medium would fail.
+  `notes/claude/2026-09-25-what-a-task-costs-on-opus-5-5.md`
+- **Prompt caching**: cached context makes long agent
+  loops cheap per turn, not free.
+  `notes/claude/...`
+
+## github_repositories / save-tokens
+- **Subagents for wide reads**: fan out search and log
+  reading; keep edits in the main session.
+  `notes/github_repositories/save-tokens/...`</pre>
+</div>
+</div></section>
+
+<section class="band" id="labels"><div class="wrap">
+<h2>Four labels decide what is worth adding</h2>
+<p>The agent splits a new note into sections and gives each one a label and a reason.</p>
+<div class="scroll"><table>
+<thead><tr><th>Label</th><th>Means</th><th>Proposed action</th></tr></thead>
+<tbody>
+<tr><td><span class="tag t-new">New</span></td><td>Concept not in the index</td><td>Add to the index and suggest which lesson it belongs in, or a new lesson</td></tr>
+<tr><td><span class="tag t-new">Better</span></td><td>Covered already, but this version is clearer or has a stronger example</td><td>Suggest replacing or extending the existing entry; quote both</td></tr>
+<tr><td><span class="tag">Duplicate</span></td><td>Says what the index already says</td><td>Skip; list it in the PR so you can see it was checked</td></tr>
+<tr><td><span class="tag t-new">Conflicts</span></td><td>Contradicts an existing note (numbers, claims, advice)</td><td>Flag at the top of the PR with both sources; you decide which is right</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="trigger"><div class="wrap two">
+<div>
+<h2>A GitHub Action opens a PR, so you can review</h2>
+<p>The Action runs on every push to <code>main</code> that touches <code>notes/</code>. It passes the list of changed files to Claude Code through <code>anthropics/claude-code-action</code>.</p>
+<h3>Why the Action, not a local git hook</h3>
+<ul>
+<li>A PR gives you a diff to review and a place to discuss it.</li>
+<li>It runs even when your PC is off.</li>
+<li>A local hook (<code>post-commit</code> calling <code>claude -p</code>) is the fallback if you don't want an API key in GitHub secrets.</li>
+</ul>
+<h3>Setup needed</h3>
+<ul>
+<li>Repo secret <code>ANTHROPIC_API_KEY</code></li>
+<li>Workflow permissions: contents and pull requests, write</li>
+</ul>
+<p class="note">This YAML is a sketch. Check the input names against the action's README before using it.</p>
+</div>
+<div>
+<div class="codehead"><span>.github/workflows/notes-review.yml</span><button class="copy" data-copy="yml">Copy</button></div>
+<pre id="yml">name: Review new notes
+on:
+  push:
+    branches: [main]
+    paths: ["notes/**"]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - id: diff
+        run: |
+          echo "files=$(git diff --name-only HEAD~1 HEAD \
+            -- notes/ | tr '\n' ' ')" &gt;&gt; "$GITHUB_OUTPUT"
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: --model claude-sonnet-5-5
+          prompt: |
+            Changed notes: ${{ steps.diff.outputs.files }}
+            Follow docs/notes-review-prompt.md.</pre>
+</div>
+</div></section>
+
+<section class="band" id="prompt"><div class="wrap">
+<h2>The agent prompt lives in the repo</h2>
+<p>Keeping it in <code>docs/notes-review-prompt.md</code> lets you tune the rules without touching the workflow.</p>
+<div class="codehead"><span>docs/notes-review-prompt.md (first draft)</span><button class="copy" data-copy="pr">Copy</button></div>
+<pre id="pr">Read INDEX.md, then each changed note. Do not read other notes
+unless the index points to one you must quote for a Better or
+Conflicts label.
+
+For each section of each changed note:
+1. Label it New, Better, Duplicate or Conflicts.
+2. Give a one-line reason, and the index entry it matches.
+3. For New: name the index section and lesson it belongs in.
+
+Then:
+- Update INDEX.md with New and Better entries (one line each,
+  with the source path).
+- Create branch notes-review/&lt;date&gt;, commit, open a PR titled
+  "Notes review: &lt;file names&gt;".
+- PR body: Conflicts first, then New, Better, Duplicate.
+
+Never edit the notes themselves or the HTML lessons.</pre>
+</div></section>
+
+<section class="band" id="phases"><div class="wrap">
+<h2>Build it in five phases, smallest first</h2>
+<div class="phases">
+<div class="phase"><div class="num">0</div><div><h3>Collect materials</h3><p>You're here. Keep adding to <code>notes/</code>. Nothing to build yet.</p></div></div>
+<div class="phase"><div class="num">1</div><div><h3>Build INDEX.md once</h3><p>Four Sonnet subagents in parallel, one per folder group, each returning concept / summary / path lines in the fixed format. Opus merges them and removes cross-folder duplicates. You read the result once.</p><p class="note">Done when: every folder has a section and the file is under 15K tokens.</p></div></div>
+<div class="phase"><div class="num">2</div><div><h3>Run the review prompt by hand</h3><p>Before automating, run the prompt in Claude Code on two or three recent notes. Tune the labels until the PR reports are what you'd want.</p><p class="note">Done when: three manual runs in a row need no prompt changes.</p></div></div>
+<div class="phase"><div class="num">3</div><div><h3>Automate with the Action</h3><p>Add the secret and the workflow. Push a test note and check that a PR opens with a correct report.</p><p class="note">Done when: a pushed note produces a PR without you doing anything.</p></div></div>
+<div class="phase"><div class="num">4</div><div><h3>Generate the HTML lessons</h3><p>One HTML page per topic, built by Opus from the index plus source notes. Later, a merged review PR could trigger a rebuild of only the affected pages.</p><p class="note">Done when: each index section has a lesson page.</p></div></div>
+</div>
+</div></section>
+
+<section class="band" id="models"><div class="wrap">
+<h2>Sonnet for routine runs, Opus for judgment and pages</h2>
+<div class="scroll"><table>
+<thead><tr><th>Job</th><th>How often</th><th>Model</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Build index</td><td>Once, then monthly</td><td>Sonnet subagents + Opus merge</td><td>Too big for one context; the subagents decide what's worth keeping, so not Haiku</td></tr>
+<tr><td>Review a new note</td><td>Every push</td><td>Sonnet</td><td>Routine comparison on small input; runs often</td></tr>
+<tr><td>Write HTML lessons</td><td>Per topic, on demand</td><td>Opus</td><td>Interactive code and teaching quality; errors here mislead you</td></tr>
+<tr><td>File inventory</td><td>Rare</td><td>Haiku</td><td>Mechanical listing only</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="risks"><div class="wrap two">
+<div>
+<h2>Index drift is the main risk</h2>
+<ul>
+<li><b>Drift.</b> Hand edits to notes don't update the index. Fix: monthly rebuild (could also run as a scheduled Action).</li>
+<li><b>Wrong "worth adding" calls.</b> The agent can be confidently wrong. Fix: it only proposes; you merge.</li>
+<li><b>Large notes.</b> YouTube transcripts can be long. Fix: summarise first, or review only the summary file.</li>
+</ul>
+</div>
+<div>
+<h2 style="visibility:hidden" aria-hidden="true">.</h2>
+<ul>
+<li><b>Notes leave your machine.</b> The Action sends note content to the Anthropic API. Keep private material out of <code>notes/</code>, or use the local hook.</li>
+<li><b>API spend.</b> Each push costs one Sonnet run. Many small commits mean many runs; batching notes into one push keeps it down.</li>
+<li><b>Branch clutter.</b> One PR per push. Close or merge them promptly.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="decide"><div class="wrap">
+<h2>Decide these before phase 1</h2>
+<ul class="checks">
+<li><input type="checkbox" id="d1"><label for="d1">Trigger: GitHub Action with PRs (recommended), or a local hook?</label></li>
+<li><input type="checkbox" id="d2"><label for="d2">Index sections: one per folder, or one per topic across folders?</label></li>
+<li><input type="checkbox" id="d3"><label for="d3">Do raw YouTube transcripts get reviewed, or only their summaries?</label></li>
+<li><input type="checkbox" id="d4"><label for="d4">Where the HTML lessons live: <code>docs/lessons/</code> in this repo, or published as artifacts?</label></li>
+<li><input type="checkbox" id="d5"><label for="d5">Is anything in <code>notes/</code> private enough to keep away from the API?</label></li>
+</ul>
+<p class="note">Checkbox ticks are only kept in this browser tab.</p>
+</div></section>
+
+<script>
+{
+const btns=document.querySelectorAll('.copy');
+btns.forEach(b=>b.addEventListener('click',async()=>{
+  const t=document.getElementById(b.dataset.copy).textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}
+  setTimeout(()=>{b.textContent='Copy'},1600);
+}));
+}
+</script>
+</body>
+</html>

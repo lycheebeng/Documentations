@@ -1,0 +1,48 @@
+# Checks the GitHub star lists twice a week; new repos get notes written by Claude
+# and arrive as a pull request. GitHub has no "starred into a list" event, so it polls.
+name: Sync star lists
+
+on:
+  schedule:
+    - cron: "0 1 * * 1,4" # Mon + Thu, 01:00 UTC
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-star-lists
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Sync notes with star lists
+        run: python .github/scripts/sync_star_lists.py
+        env:
+          GH_TOKEN: ${{ secrets.STAR_LISTS_PAT }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+      - name: Open pull request (only if something changed)
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: star-list-sync
+          delete-branch: true
+          commit-message: "Sync star list notes"
+          title: "Star list sync"
+          body: |
+            New or removed repos in the GitHub star lists.
+            See `github_repositories/sync-report.md` for the list.
+          add-paths: github_repositories/**

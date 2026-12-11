@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Ambition is your Agent's Bottleneck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study summary of an essay, edited to be scanned and reused
+   IDEA same Swiss timetable card as the other blog summaries: one picture, then numbered sections
+   PICTURE the 2x / 5x / 10x / 100x ladder; the verification rung in red, where most teams stall
+   COLOUR white ground, black ink, signal red for checks, one grey
+   TYPE Archivo wide 800 for titles + Archivo for text, monospace for file names
+   LAYOUT title, three blockers and takeaways left, ladder right; phone stacks them */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818);--tint:light-dark(#fde8ec,#2a1015)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.big{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p,li{max-width:70ch}
+.lead{font-size:19px;margin:0 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.meta a{color:inherit}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin:20px 0 0}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+.stat{border-top:3px solid var(--ink);padding:10px 0}
+.stat .big{font-size:clamp(26px,3.4vw,34px);color:var(--red);display:block}
+.stat span{font-size:14px;color:var(--grey)}
+.first{list-style:none;padding:0;margin:18px 0 0;display:grid}
+.first li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border-top:3px solid var(--ink);padding:10px 0}
+.first .big{font-size:30px;color:var(--red)}
+/* ladder */
+.stack{border:2px solid var(--ink)}
+.stack .bar{padding:8px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.rung{display:grid;grid-template-columns:4.2em 9em minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.rung:last-child{border-bottom:0}
+.rung .n{padding:12px 0 12px 14px;font-weight:800;font-stretch:112%;font-size:22px}
+.rung .lab{padding:12px 10px;font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2;border-right:1px solid var(--rule)}
+.rung .txt{padding:12px 14px;font-size:15px}
+.rung.hot{background:var(--tint)}
+.rung.hot .lab,.rung.hot .n{color:var(--red)}
+@media(max-width:480px){.rung{grid-template-columns:4.2em minmax(0,1fr)}.rung .lab{border-right:0;padding-bottom:0}.rung .txt{grid-column:2;padding-top:4px}}
+.cap{font-size:14px;color:var(--grey);margin-top:10px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+section{border-top:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-bottom:18px}
+.shead .big{font-size:clamp(44px,6vw,72px);color:var(--red)}
+.shead p{margin:0;color:var(--grey)}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,48px)}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{border-top:2px solid var(--ink);padding:14px 0 22px}
+.tip p{margin:6px 0}
+.tip ul,.tip ol{margin:6px 0;padding-left:1.2em}
+.why{color:var(--grey);font-size:15px}
+.do{font-weight:600}
+blockquote{margin:6px 0 18px;padding:4px 0 4px 16px;border-left:4px solid var(--red);font-size:19px;font-weight:600;max-width:60ch}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink);font-size:14px}
+td:first-child{font-weight:800;font-stretch:112%;white-space:nowrap}
+.tbl{overflow-x:auto}
+tr.hot td{background:var(--tint)}
+tr.hot td:first-child{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);margin:8px 0 18px}
+.grid2 div{padding:14px;border:1px solid var(--rule)}
+.grid2 .hot{background:var(--tint)}
+.grid2 .hot b{color:var(--red)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+figure{margin:8px 0 18px}
+figure img{max-width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:14px;color:var(--grey);margin-top:6px}
+.prompt{border:2px solid var(--ink);margin:8px 0 18px}
+.prompt .head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.prompt pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--soft)}
+.copy{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0;display:grid;gap:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border-top:2px solid var(--ink);padding:12px 0}
+.steps li::before{content:counter(s);font-weight:800;font-stretch:112%;font-size:24px;color:var(--red);line-height:1.1}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>Agents aren't the ceiling. Your ambition is.</h1>
+<p class="lead">Teams put a faster engine in the old factory: same plan, same three features, 30 days instead of 90. Ask for the 10x or 100x version instead, then build the checks that stop it turning into scaled-up slop.</p>
+<p class="meta">Summary of “Your Ambition is your Agent's Bottleneck”, Addy Osmani, 2 Dec 2026. <a href="https://x.com/addyosmani/article/2128026328871952420">Original article</a> · <a href="2026-12-02-your-ambition-is-your-agents-bottleneck.md">Full note</a></p>
+<div class="stats" aria-label="What validation means">
+<div class="stat"><b class="big">Verify</b><span>that the work is right</span></div>
+<div class="stat"><b class="big">Decide</b><span>whether it's worth shipping</span></div>
+<div class="stat"><b class="big">Kill</b><span>it when it isn't</span></div>
+</div>
+<ol class="first" aria-label="Key takeaways">
+<li><span class="big">1</span><span><b>Get past two estimates,</b> yours and the model's. Both were learned from human typing speed.</span></li>
+<li><span class="big">2</span><span><b>Divide by 30,</b> then ask what would have to be true to hit that date.</span></li>
+<li><span class="big">3</span><span><b>Add zeros only as fast as your checks.</b> Revert rate is the slop meter.</span></li>
+</ol>
+</div>
+<div>
+<div class="stack" aria-label="The multiplier ladder">
+<div class="bar">The ladder: each zero moves the bottleneck</div>
+<div class="rung"><span class="n">2x</span><div class="lab">Change your tools</div><div class="txt">The same thing, faster. Bottleneck moves from typing to reviewing. <em>What can I delegate?</em></div></div>
+<div class="rung"><span class="n">5x</span><div class="lab">Change your process</div><div class="txt">Things differently: parallel streams, no waiting on handoffs. Reviewing → coordinating. <em>What am I waiting on?</em></div></div>
+<div class="rung hot"><span class="n">10x</span><div class="lab">Change your verification</div><div class="txt">Different things: a quarter's roadmap in weeks. Coordinating → checking. <em>What would we build if building cost a tenth?</em></div></div>
+<div class="rung"><span class="n">100x</span><div class="lab">Change your decisions</div><div class="txt">Different questions: twenty experiments instead of one argument. Checking → judgment and taste. <em>What would we try if trying were nearly free?</em></div></div>
+</div>
+<p class="cap">Most people are at 2x and think they're at 10x, so they never build the checks 10x needs and conclude that AI just produces slop. You can skip rungs, not checks.</p>
+</div>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#you">1 You're the limit</a><a href="#slop">2 Slop scales</a><a href="#thirty">3 Divide by 30</a><a href="#backlog">4 Backlog</a><a href="#experiment">5 Experiment</a><a href="#unknown">6 Build to learn</a><a href="#next">7 Next product</a><a href="#walls">8 The walls</a><a href="#zeros">9 Earning zeros</a><a href="#start">10 Start</a>
+</nav>
+
+<section class="band" id="you"><div class="wrap">
+<div class="shead"><span class="big">1</span><div><h2>You're usually the limiting factor</h2><p>The job you give an agent is the ceiling on what you can learn about it.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>The engine and the motor</h3><p>Around 1900, factories swapped steam engines for electric motors but kept the line shafts, belts and floors. Productivity barely moved until the 1920s, when plants were built around the motor. Swapping the engine and keeping the plan is what teams do with agents.</p><p class="why">Paul David, <em>The Dynamo and the Computer</em> (1990). Astro Teller: a 10x improvement is often easier than 10%, because 10x forces a new framework.</p></div>
+<div class="tip"><h3>“Good for small stuff”</h3><p>Ask for small things, get good small results, keep asking small. Six months later the agent is “good for small stuff” because that's all it was ever asked.</p><p class="do">Run the superintelligent version of the task, whether or not you believe it. Give the bigger goal, guardrails and a clear definition of done. Don't script the steps.</p></div>
+<div class="tip"><h3>Don't trust the model's estimate either</h3><p>Models learned what work is from humans, so they recite how long things used to take and are modest about scope. Push further than the model suggests.</p></div>
+<div class="tip"><h3>10x validated production is the goal</h3><p>10x production is easy now. Validation means doing three things well: verifying the work is right, deciding whether it's worth shipping, and killing it when it isn't.</p><p class="why">Framing from Felix Rieseberg's essay <em>How to be more ambitious: A tutorial for humans with models</em>.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="slop"><div class="wrap">
+<div class="shead"><span class="big">2</span><div><h2>Slop also scales</h2><p>Whatever makes getting it right cheaper makes getting it wrong cheaper too.</p></div></div>
+<p>After the printing press, books got cheap within decades; the editors and publishers that validated them took centuries more. The bottleneck moved from production to validation. For product teams, validation is more than passing tests:</p>
+<div class="tbl"><table>
+<thead><tr><th>Layer</th><th>What it looks like</th></tr></thead>
+<tbody>
+<tr><td>Automated rejection</td><td>Tests, evals, type systems, visual diffs, performance budgets</td></tr>
+<tr><td>Safe exposure</td><td>Preview environments, feature flags, staged rollouts, a kill switch</td></tr>
+<tr><td>Real signal</td><td>Telemetry you trust, a short feedback loop to real users</td></tr>
+<tr class="hot"><td>A spec written down first</td><td>What “good” means, agreed before anything is built (the part teams usually skip)</td></tr>
+</tbody></table></div>
+<blockquote>If an agent wrote fifty reasonable-looking features, how many could you ship this Friday and say “I stand by it”? That's your real velocity.</blockquote>
+<p class="why">Many “AI just produces slop” complaints come from orgs with no spec for “good”, so there's nothing to check against and the model guesses.</p>
+</div></section>
+
+<section class="band" id="thirty"><div class="wrap">
+<div class="shead"><span class="big">3</span><div><h2>Why not tomorrow? Divide by 30</h2><p>“30 days instead of 90” is a 3x gain on a human-typing plan. Estimates are memories of the past.</p></div></div>
+<p class="do">Take any estimate and divide by 30: three months becomes three days, three weeks becomes tomorrow. Don't commit to it. Ask what would have to be true to hit it, write the answers down, and sort them:</p>
+<div class="tbl"><table>
+<thead><tr><th>Pile</th><th>Sounds like</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>Real</td><td>“Legal has to review it.” “The migration takes 40 hours.” “Enterprise customers need two weeks' notice.”</td><td>Your actual plan. Start these today, in parallel, before anything is built.</td></tr>
+<tr><td>Inherited</td><td>“We always do a design review first.” “QA needs a week.” “The agent said it would take a week.”</td><td>Question each one. Many were sized for human-speed work and quietly disappear.</td></tr>
+<tr class="hot"><td>Verification</td><td>“We wouldn't know if it worked.” “Nobody could review that much in a day.”</td><td>Invest here. This is the real ceiling on how fast you can go.</td></tr>
+</tbody></table></div>
+<div class="tips">
+<div class="tip"><h3>Example: SSO in a quarter</h3><p>An agent can have a working integration with a test IdP in a day. Real: security review and customers' IT admins, so start them now. Inherited: a two-round design doc process built for features you couldn't prototype. Missing check: automated tests against real IdP sandboxes. Result: maybe two weeks, not three days, but not a quarter, and now you know why.</p></div>
+<div class="tip"><h3>An experiment, not a commitment</h3><p>Try the “tomorrow” version under the radar; at minimum it shows where the three weeks went. The Empire State Building rose in about thirteen months because the plan was designed for speed: speed was a property of the plan, not the people.</p><p class="why">Speed isn't the point. It gets you evidence sooner, so you decide sooner what to keep and what to kill.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="backlog"><div class="wrap">
+<div class="shead"><span class="big">4</span><div><h2>Ambition 1: clear the agreed backlog</h2><p>The backlog is work you already decided was worth doing. Capacity was the blocker, and capacity changed.</p></div></div>
+<p>Ask “what would it take to ship the top fifty in a month?” What's in the way is fifty reviews, vague specs, conflicting requirements and customers who can't absorb fifty changes. None of it is “write the code”. Sort by risk and by how easy it is to verify:</p>
+<div class="grid2">
+<div><b>Low risk, easy to verify.</b> Batch it: papercuts, copy, accessibility, small performance wins. Agents build, automated checks gate, flags ship. No meetings.</div>
+<div><b>Low risk, hard to verify.</b> Ship small to a subset of users, watch, keep or roll back.</div>
+<div><b>High risk, easy to verify.</b> Agents build; you review the evidence (tests, shadow runs, metrics).</div>
+<div class="hot"><b>High risk, hard to verify.</b> Pricing, core UX, anything people trust you with. Spend your human time here.</div>
+</div>
+<p class="why">The top-left box is the yearly “fixit week”, now a nightly habit. Let verification carry the 45 routine items so your judgment goes to the 5 that need it.</p>
+</div></section>
+
+<section class="band" id="experiment"><div class="wrap">
+<div class="shead"><span class="big">5</span><div><h2>Ambition 2: experiment 20 times, don't argue once</h2><p>When build time is shorter than meeting time, don't have the meeting.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>The funnel</h3><ol><li>Build ten real prototypes, not wireframes: working UI, real backend, in a sandbox.</li><li>Dogfood all ten for a day. Expect to kill about five.</li><li>Run five real-user tests on each survivor.</li><li>Fake-door or small-cohort test the last two or three.</li><li>A/B test the final one against the current version.</li></ol></div>
+<div class="tip"><h3>Why bother</h3><p>Ronny Kohavi: more than half of the changes Amazon tested didn't move the metric they targeted, after prioritization. Booking.com runs over a thousand tests at once.</p><p class="do">You're not writing specs any more; you're designing the funnel and setting thresholds. The prototype is the spec. The learning log is the PRD.</p></div>
+</div>
+<figure><img src="media/a2b82b1d455afe848c0e4fe5a366c4c9e19e7b10dd5cfd86441e3bf881eb58ae.png" alt="Funnel of prototype windows: 10 built, 5 after dogfooding, 2 to 3 to a small cohort, 1 to A/B test." width="600" loading="lazy"><figcaption>Most ideas get cut at the top, in dogfooding and five-user tests.</figcaption></figure>
+</div></section>
+
+<section class="band" id="unknown"><div class="wrap">
+<div class="shead"><span class="big">6</span><div><h2>Ambition 3: build what you don't know</h2><p>Cheap to build means cheap to know. It doesn't mean cheap to maintain.</p></div></div>
+<p>The “should we have a public API / mobile app / Slack integration?” list sits in planning docs for years, decided by analogy. Now you can build a decent guess, flag it, show it to the users who asked, and know a week later. But every kept feature adds support, docs, edge cases and security exposure. <b>Code is cheap. Promises aren't.</b> Separate building to learn from building to keep:</p>
+<div class="tips">
+<div class="tip"><h3>Metrics up front</h3><p>“If 15% of requesters use this weekly after 30 days, we keep it.” Written down and dated before launch.</p></div>
+<div class="tip"><h3>A kill date</h3><p>If it isn't kept by the date, it's killed by default. Planned for, killing is cheap too.</p></div>
+<div class="tip"><h3>Small blast radius</h3><p>Flag it, put it in a cohort, label it “experimental”.</p></div>
+<div class="tip"><h3>Celebrate the kill</h3><p>If killing your idea hurts your career, nobody runs a real experiment. X rewards people for killing their own ideas early.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="next"><div class="wrap">
+<div class="shead"><span class="big">7</span><div><h2>Ambition 4: the next product</h2><p>The 100x question: what would a new team in your market build?</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Walk out and come back in</h3><p>In 1985 Andy Grove asked Gordon Moore what a new CEO would do. “Get out of memory.” So they did, and Intel became a microprocessor company.</p></div>
+<div class="tip"><h3>Where to look</h3><ul><li>Internal tools that are secretly products (Slack, Basecamp).</li><li>Workarounds customers run around you: the Monday CSV export, the Zapier flow, the intern copying data.</li><li>The startup that would put you out of business: prototype it with one or two engineers in a few weeks and run it against your product.</li></ul><p class="why">Distribution, trust, sales and support are still hard. Building is just a much smaller part of it now.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="walls"><div class="wrap">
+<div class="shead"><span class="big">8</span><div><h2>What actually stops you at 10x and 100x</h2><p>Spin up the motor, leave the floor alone, and these are the walls.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Constraint</th><th>Why agents don't fix it</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>Customer attention</td><td>Ten times the features isn't worth ten times as much, and is often worth less.</td><td>Ship coherent releases, not a stream. Use agents to polish and prune, not just produce.</td></tr>
+<tr><td>Decision cadence</td><td>Decide quarterly and faster building just piles up finished work awaiting approval: “inventory”.</td><td>Move decisions closer to the work. Agree cut-off criteria in advance and let experiments decide.</td></tr>
+<tr><td>The rest of the company</td><td>Engineering at 10x with support, docs, sales and legal at 1x moves the bottleneck down the line.</td><td>Bring them along. Agents can draft docs, support macros and enablement with the feature.</td></tr>
+<tr><td>Collisions</td><td>Twenty parallel streams on one surface step on each other.</td><td>Explicit ownership and interfaces. Integration checks constantly, not at the end.</td></tr>
+<tr class="hot"><td>Taste</td><td>Knowing what not to build doesn't get easier. It gets more valuable.</td><td>Spend the time you save on the decisions only people can make.</td></tr>
+</tbody></table></div>
+<blockquote>The stuff you choose not to build is the product.</blockquote>
+</div></section>
+
+<section class="band" id="zeros"><div class="wrap">
+<div class="shead"><span class="big">9</span><div><h2>Earning each zero</h2><p>Every level has prerequisites and a sign that you've really arrived.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Level</th><th>Prerequisites</th><th>You've arrived when</th></tr></thead>
+<tbody>
+<tr><td>2x</td><td>You write well-defined tasks, test locally and review diffs.</td><td>You trust the agent's diffs for well-defined, simple tasks.</td></tr>
+<tr><td>5x</td><td>CI on every agent branch, a preview environment per change, small PRs, several parallel environments, review based on evidence.</td><td>You build three to five things at once and almost nothing gets reverted.</td></tr>
+<tr class="hot"><td>10x</td><td>Evals, visual regression, performance budgets, contract tests; flags and staged rollouts; written success criteria for quality.</td><td>Most changes merge without line-by-line review, and the revert rate doesn't climb.</td></tr>
+<tr><td>100x</td><td>An experimentation process (flags, cohorts, trusted metrics, thresholds and kill dates set in advance), weekly decisions, routine kills.</td><td>Experiments hit preset thresholds and nobody argues about the results.</td></tr>
+</tbody></table></div>
+<div class="stats" aria-label="One signal per constraint">
+<div class="stat"><b class="big">Reverts</b><span>revert rate, for verifying. Watch this first.</span></div>
+<div class="stat"><b class="big">Days</b><span>time from evidence to decision, for deciding</span></div>
+<div class="stat"><b class="big">Kills</b><span>share of missed-threshold experiments killed on time</span></div>
+</div>
+<figure><img src="media/93f41c345ed454df5bde50aba59c2934c7810a7c8e4e71aab06fc49586f346d4.jpg" alt="Line chart of revert rate across 2x, 5x, 10x, 100x: with checks built it stays flat; with checks skipped it climbs steeply after 5x." width="600" loading="lazy"><figcaption>If reverts climb as you add a zero, go back a level and build the checks you skipped.</figcaption></figure>
+</div></section>
+
+<section class="band" id="start"><div class="wrap">
+<div class="shead"><span class="big">10</span><div><h2>Keep an impossible list, then move the machines</h2><p>Test both estimates, yours and the model's, against what actually happened.</p></div></div>
+<div class="tips">
+<div class="tip"><h3><code>IMPOSSIBLE.md</code></h3><p>Keep one in the repo: what the agent tried and failed at, with the task, the prompt, the context and the check that failed. Rerun it when models change, with a better input and a better check. Many “impossible” things are just underspecified.</p></div>
+<div class="tip"><h3>Move the machines</h3><ol class="steps">
+<li>Pick a project you've been putting off because it seems too big.</li>
+<li>Divide the estimate by about 30. Write down everything in the way of that date.</li>
+<li>Start the real constraints today. Try the project without the inherited steps.</li>
+<li>Build the checks you don't have yet, first.</li>
+<li>Give the agent the goal, guardrails, a definition of done and a way to check its work.</li>
+<li>Works? Try bigger. Doesn't? Fix the goal or checks, log the rest in <code>IMPOSSIBLE.md</code>, retry on the next model.</li>
+</ol></div>
+</div>
+<div class="prompt">
+<div class="head"><span>Prompt to push a plan</span><button type="button" class="copy" data-copy="p1">Copy</button></div>
+<pre id="p1">Here's our roadmap for next quarter: [roadmap]. Here's our prioritized backlog: [backlog].
+
+Assume it's now 10x cheaper to build things, but we have the same review capacity, the same amount of user attention and the same decision-making process. Taking that seriously, how would you rewrite the roadmap? What could we try that isn't on it? Divide each estimate by 30. What would have to be true to hit that, sorted into real constraints, inherited constraints and verification gaps? Which decisions are we debating that we should test instead, and what's the cheapest test, with success criteria and kill dates? What would we need to ship safely at this pace? What should we stop doing? Don't water the answer down to fit our current pace.
+
+If you were a two-person startup starting today with the latest AI tools, going after our product's customers, where would you start, what would you deliberately not build, and what do our users put up with today that you'd get rid of? Which of those could we build ourselves in two weeks, and what would stop us?</pre>
+</div>
+<p class="why">If reverts start climbing, fix your checks before you add another zero.</p>
+</div></section>
+
+<script>
+document.querySelectorAll('.copy[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}
+ catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1600);
+}));
+</script>
+</body>
+</html>

@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 101 From idea to spec</title>
+<meta name="claude:search" content="Lesson 2 of an AI 101 course on building software with coding agents: from idea to spec. Grilling and interviews to find your unknowns, a shared glossary and ADRs, the spec as the source artifact, and a validation contract that defines done before code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning reference, calm and exact
+   IDEA an inspection gauge: a change travels a fixed scale of gates before it may be called done
+   PICTURE the verification track: change → cheap checks → real run → evidence → done, with a return loop to debugging on failure
+   COLOUR aluminium ground, black ink, orange pointer for what matters; night #141517
+   TYPE Geist 500/700 for titles, Geist for text, Geist Mono for paths and commands
+   LAYOUT laptop: title and TL;DR across the top, track full width beneath; phone: track turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#0c0d0e,#ececee);--mute:light-dark(#55585e,#a3a6ad);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--acc2:light-dark(#b33700,#ff7a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.alt{background:var(--card)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-weight:700;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+h2{font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:0 0 14px}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:0 0 16px;font-size:14px;line-height:1.5}
+pre code{overflow-wrap:normal;font-size:1em}
+blockquote{margin:0 0 14px;padding:10px 16px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0;font-style:italic;max-width:52ch}
+a{color:var(--acc2)}
+.top{border-top:6px solid var(--ink)}
+.kicker{color:var(--mute);margin:0 0 6px}
+.tldr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:0 0 22px;padding:0;list-style:none}
+.tldr li{border-top:2px solid var(--ink);padding-top:10px}
+.tldr b{display:block;font-size:18px;margin-bottom:4px}
+.vv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}
+.vv div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.vv b{color:var(--acc2)}
+/* the track */
+.track{background:var(--ink);color:var(--bg)}
+.gauge{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin-top:8px}
+.gauge::before{content:"";position:absolute;left:10%;right:10%;top:23px;height:2px;background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.st{position:relative;text-align:center;padding:0 6px}
+.dot{width:48px;height:48px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;border:2px solid var(--bg);background:var(--ink);font-weight:700;position:relative}
+.st.done .dot{background:var(--acc);border-color:var(--acc);color:#000}
+.st b{display:block;font-size:17px}
+.st span{display:block;font-size:14px;opacity:.75}
+.loop{margin:26px 10% 0;border:2px dashed var(--acc);border-top:0;border-radius:0 0 14px 14px;padding:14px 18px 12px;text-align:center;font-size:15px}
+.loop b{color:light-dark(var(--acc),#b33700)}
+.trackcap{margin:22px 0 0;font-size:15px;opacity:.8;max-width:none}
+/* nav */
+.nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500}
+.nav a:hover,.nav a:focus-visible{background:var(--card);outline:2px solid var(--acc);outline-offset:-2px}
+/* checklist */
+.check{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+.check label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;cursor:pointer;min-height:44px}
+.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
+.check input:checked+span{color:var(--mute)}
+.check input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.phase{font-weight:500;color:var(--mute);margin:0 0 8px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:500;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.prompt button:focus-visible{outline-color:var(--bg)}
+.count{color:var(--mute)}
+.src{color:var(--mute);font-size:14px;white-space:nowrap}
+.jump{margin:18px 0 0}
+/* grids and cards */
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
+.why h3{margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cards>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.alt .cards>div{background:var(--bg)}
+.cards h3{margin-top:0}
+.cards .n{color:var(--acc2);font-weight:700;margin-right:6px}
+.result{font-family:"Geist Mono",ui-monospace,monospace;font-size:14px;background:var(--acc);color:#000;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:8px;margin:8px 0 14px}
+.alt table{background:var(--bg)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+.note{border-left:4px solid var(--acc);background:var(--card);padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 16px}
+ol.steps{padding-left:0;list-style:none;counter-reset:s;margin:0}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);font-weight:700;font-size:26px;line-height:1;color:var(--acc2)}
+.diff{display:grid;gap:14px}
+.diff div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.diff p{margin:0 0 8px}
+.def{font-weight:500}
+.prompts{display:grid;gap:10px}
+.prompt{display:flex;gap:12px;align-items:flex-start;background:var(--ink);color:var(--bg);padding:16px 18px;border-radius:8px;flex-wrap:wrap}
+.prompt p{margin:0;flex:1 1 300px}
+.prompt button{background:var(--acc);border-color:var(--acc);color:#000}
+ul.plain{padding-left:20px}
+ul.plain li{margin-bottom:10px}
+.srcs li{margin-bottom:10px}
+.path{display:block;color:var(--mute);font-size:13px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.tldr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.tldr,.why,.cards,.vv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .gauge{grid-template-columns:minmax(0,1fr);gap:18px}
+ .gauge::before{left:23px;right:auto;top:24px;bottom:24px;width:2px;height:auto}
+ .st{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;text-align:left;align-items:center;padding:0}
+ .dot{margin:0}
+ .loop{margin:20px 0 0;border-top:2px dashed var(--acc);border-radius:10px}
+ table{font-size:13px}th,td{padding:6px 4px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 8px}.stack td::before{content:attr(data-l) ": ";font-weight:700}
+}
+@media(prefers-reduced-motion:no-preference){.st.done .dot{animation:pulse 2.4s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 25%,transparent)}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <p class="kicker"><a href="index.html">← Course index</a> · AI 101 · Lesson 2</p>
+  <h1>From idea to spec: say what you want before anyone builds it</h1>
+  <ul class="tldr">
+   <li><b>Get grilled first</b>Before any code, let the agent interview you one question at a time until your goal, scope and edge cases are settled. It is the cheapest place to find a mistake.</li>
+   <li><b>Name things once</b>Keep a small glossary and a folder of decision records (ADRs), so you, the agent and the code use the same words for the same things.</li>
+   <li><b>The spec is the source</b>Write the decisions to a file. Code is a "lossy projection" of that spec; the chat that produced it becomes disposable.</li>
+   <li><b>Write "done" before code</b>A short list of checkable statements (a validation contract), invariants and hard limits, agreed before the agent starts.</li>
+  </ul>
+ <p class="jump"><a href="#checklist">This lesson ends with a checklist you can tick off ↓</a></p>
+ </div>
+</header>
+
+<section class="band track" aria-label="The path from idea to spec">
+ <div class="wrap">
+  <div class="gauge">
+   <div class="st"><div class="dot">1</div><div><b>Rough idea</b><span>a sentence in your head</span></div></div>
+   <div class="st"><div class="dot">2</div><div><b>Grill</b><span>interview · blind spots · prototypes</span></div></div>
+   <div class="st"><div class="dot">3</div><div><b>Shared words</b><span>glossary terms · ADRs</span></div></div>
+   <div class="st"><div class="dot">4</div><div><b>Spec file</b><span>goal · stories · scope · notes</span></div></div>
+   <div class="st done"><div class="dot">✓</div><div><b>Done defined</b><span>assertions · invariants · checks</span></div></div>
+  </div>
+  <div class="loop"><b>Drift found later</b> → don't patch the tickets → re-grill → update the spec → regenerate the work from it.</div>
+  <p class="trackcap">You own the decisions; the agent owns the typing. This lesson ends with an approved spec file. Breaking it into tasks is <a href="03-planning.html" style="color:inherit">lesson 3</a>.</p>
+ </div>
+</section>
+
+<nav class="nav" aria-label="Sections"><div class="wrap">
+ <a href="#why">Why</a><a href="#grill">Grilling</a><a href="#vocab">Shared words</a><a href="#spec">The spec</a><a href="#done">Defining done</a><a href="#examples">Worked examples</a><a href="#pitfalls">Pitfalls</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+<section class="band alt" id="why">
+ <div class="wrap">
+  <h2>Why it works</h2>
+  <div class="why">
+   <div><h3>Agents don't push back on vague asks</h3><p>A colleague would say "wait, what do you mean?". An agent fills the gap with a confident guess and hands back something that looks done. Addy calls the missing goals and constraints <em>intent debt</em>: "nobody else can fix this one for you." <span class="src">[t]</span></p></div>
+   <div><h3>Your unknowns are the bottleneck</h3><p>Thariq Shihipar (Anthropic): with a strong model, "the quality of the work is bottlenecked by my ability to clarify its unknowns." The gap between your prompt (the map) and the real codebase (the territory) is where the agent guesses. <span class="src">[u]</span></p></div>
+   <div><h3>A spec makes results predictable</h3><p>"Build a personal fitness and workout tracker app" gave wildly different apps at different effort levels. After an in-depth interview produced a spec, the models "behaved much more similarly". <span class="src">[e]</span></p></div>
+   <div><h3>Mistakes are cheapest before code</h3><p>Grilling is "the cheapest place to find mistakes". Small changes in a spec can cause very different code, and it is harder for an agent to undo work than to never do it. <span class="src">[w] [u]</span></p></div>
+   <div><h3>Underspecification is the usual failure</h3><p>When 93 developers checked about 1,700 SWE-bench tasks, only around 25% were fully specified. Even benchmark tasks written by humans mostly leave things out. <span class="src">[z]</span></p></div>
+   <div><h3>Tests written after code just agree with it</h3><p>Factory: "Tests written after implementation don't catch bugs. They confirm decisions." Writing the checks into the spec, before code, avoids that. <span class="src">[f]</span></p></div>
+   <div><h3>Same words, less drift</h3><p>Agents start every session with no memory, "like the guy from Memento". If the UI says <em>refund</em>, the database <em>reversal</em> and the code something else, every session re-guesses. A glossary fixes the words once. <span class="src">[p]</span></p></div>
+   <div><h3>A file outlives the chat</h3><p>Once decisions are in a file, you can clear the conversation and start building in a fresh session. You also get something to review the result against later. <span class="src">[w] [m]</span></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="grill">
+ <div class="wrap">
+  <h2>Grilling: get the idea out of your head</h2>
+  <p>Before writing a spec, find what you don't know. Thariq sorts unknowns into four kinds, and each has a technique. <span class="src">[u]</span></p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Unknown</th><th>What it means</th><th>Technique</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Unknown"><b>Known knowns</b></td><td data-l="Means">What's already in your prompt</td><td data-l="Technique">Just write it down</td></tr>
+    <tr><td data-l="Unknown"><b>Known unknowns</b></td><td data-l="Means">Questions you know you haven't answered</td><td data-l="Technique"><b>Interview</b>: the agent asks, you answer</td></tr>
+    <tr><td data-l="Unknown"><b>Unknown knowns</b></td><td data-l="Means">So obvious you'd never write it, but you'd recognise it</td><td data-l="Technique"><b>Brainstorm and prototype</b>: react to options</td></tr>
+    <tr><td data-l="Unknown"><b>Unknown unknowns</b></td><td data-l="Means">Things you haven't considered at all</td><td data-l="Technique"><b>Blind spot pass</b>: the agent teaches you the territory</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>The interview (grilling)</h3>
+  <p>The agent asks one question at a time and waits. Each answer can change the next question. Matt Pocock's <code>grill-me</code> is "a relentless interview to sharpen a plan or design"; Addy's <code>interview-me</code> keeps asking "until ~95% confidence about the underlying intent". <span class="src">[i] [a]</span></p>
+  <blockquote>"Interview me one question at a time about anything ambiguous, prioritize questions where my answer would change the architecture." <span class="src">[u]</span></blockquote>
+  <p>It ends when you confirm the goal, the scope and the edge cases. That is the "done when" of the grill phase in your own workflow note. <span class="src">[w]</span> Give the agent context first: who you are, what you already know, where you are in your thinking. It shapes the questions. <span class="src">[u]</span></p>
+
+  <h3>The blind spot pass</h3>
+  <p>For unfamiliar code or a new domain, you can't even ask good questions yet. Use the literal words "blind spot pass" and "unknown unknowns". <span class="src">[u]</span></p>
+  <blockquote>"I'm working on adding a new auth provider but I know nothing about the auth modules in this codebase. Can you do a blind spot pass to help me figure out my relevant unknown unknowns and help me prompt you better."</blockquote>
+
+  <h3>Brainstorm and prototype</h3>
+  <p>For taste and design ("I'll know it when I see it"), describing what you want doesn't work. Ask for options you can react to: <span class="src">[u] [h]</span></p>
+  <ul class="plain">
+   <li>"I want a dashboard for this data but I have no visual taste and don't know what's possible. Make me an HTML page with 4 wildly different design directions so I can react to them."</li>
+   <li>"Here's my rough problem: users churn after onboarding. Search the codebase and brainstorm 10 places we could intervene, from cheapest to most ambitious. I'll tell you which ones resonate."</li>
+   <li>"I'm not sure what direction to take the onboarding screen. Generate 6 distinctly different approaches—vary layout, tone, and density—and lay them out as a single HTML file in a grid so I can compare them side by side. Label each with the tradeoff it's making."</li>
+  </ul>
+  <p>A throwaway prototype answers one design question, then gets deleted. <span class="src">[i]</span> If you can't describe the behaviour at all, point at a <b>reference</b>: the best one is source code. "This Rust crate in vendor/rate-limiter implements the exact backoff behavior I want. Read it and reimplement the same semantics in our TypeScript API client." <span class="src">[u]</span></p>
+
+  <h3>Refine, or delete</h3>
+  <p>Addy's skills order this as <code>interview-me</code> → <code>idea-refine</code> (spread out options, then narrow down) → <code>spec-driven-development</code>. <span class="src">[x] [a]</span> Superpowers puts <code>brainstorming</code> before any creative work, and BMAD's <code>bmad-forge-idea</code> has personas probe a half-formed idea "until the user can act on it or drop it with confidence". <span class="src">[s] [b]</span> A first-principles skill adds a Phase 0, "Delete First": should this be done at all? <span class="src">[r]</span></p>
+  <p class="note"><b>Think before you prompt.</b> A CHI 2026 study Addy cites found that when the LLM framed the problem at the start, decisions were measurably worse, even when people did the rest of the work themselves. Write two or three sentences of your own view first, then let the interview test it. <span class="src">[t2]</span></p>
+ </div>
+</section>
+
+<section class="band alt" id="vocab">
+ <div class="wrap">
+  <h2>Shared words: glossary and decision records</h2>
+  <p>Matt Pocock's <code>grill-with-docs</code> combines grilling with <code>domain-modeling</code>, inspired by Eric Evans's <em>Domain-Driven Design</em>. Before quizzing you, it explores the code and reads two kinds of file: <span class="src">[p] [i]</span></p>
+  <div class="cards">
+   <div><h3>GLOSSARY.md</h3><p>One definition per domain term, plus the synonyms to <em>avoid</em>. Same word in the UI, the database and the code. Pocock's example of drift: <em>refund</em> vs. <em>reversal</em>. <span class="src">[p]</span></p></div>
+   <div><h3>ADRs (<code>docs/adr/</code>)</h3><p>Short markdown records of hard-to-reverse decisions that the code alone can't explain. Pocock's <code>course-video-manager</code> repo has 31. They stop the agent repeating old mistakes. <span class="src">[p]</span></p></div>
+  </div>
+  <p>This course keeps its own glossary in that format. A real entry from <code>GLOSSARY.md</code> at the repo root:</p>
+  <pre><code>**Validation**:
+Checking a result against the user's real need or the **Spec**: did we build the right thing?
+A change can pass **Verification** and still fail validation.
+_Avoid_: acceptance (as a synonym), sign-off</code></pre>
+  <p class="note">⚠️ <b>Not from your notes.</b> The ADR layout below is a common minimal form (context, decision, consequences). Your notes describe what ADRs are for, not a template.</p>
+  <pre><code># 0007. Progress is stored per lesson, not per course
+Status: accepted
+Context: course progress was computed from lesson rows and drifted when lessons were reordered.
+Decision: store completion per lesson; derive course progress on read.
+Consequences: reordering lessons is safe; course progress costs one extra query.</code></pre>
+  <h3>Grow it as you go</h3>
+  <p>Writing a giant glossary up front is painful. Pocock mints terms during grilling, on the parts of the code you are actually changing. <span class="src">[p]</span> Domain words also help in prompts: naming a "hydration error" or "layout shift" gets better results than describing the symptom. <span class="src">[p]</span></p>
+
+  <h3>From glossary to guardrail: ontologies</h3>
+  <p>Frank Coyle (UC Berkeley) takes shared vocabulary one step further. An ontology is "a formal specification of a shared conceptualization" (Tom Gruber). His ladder: <span class="src">[o] [y]</span></p>
+  <ol class="steps">
+   <li><div><b>Taxonomy.</b> An agreed glossary and synonyms. His test case: "Is a hot dog a sandwich?" Settle definitions before writing any rule.</div></li>
+   <li><div><b>Ontology.</b> Classes, attributes and hierarchies (<code>EliteCustomer</code> → <code>Customer</code> → <code>Person</code>) so a system can reason about them.</div></li>
+   <li><div><b>Knowledge graph.</b> Concrete facts in that shape.</div></li>
+   <li><div><b>Guardrails.</b> Enforced rules that check what the agent proposes before it happens.</div></li>
+  </ol>
+  <p>Start by borrowing terms from existing vocabularies (schema.org, FOAF, SKOS, Dublin Core) instead of inventing names; he calls it the "ontology pick and roll". <span class="src">[o] [y]</span> His e-commerce examples of rules that plain-English prompts struggle to enforce: <span class="src">[y]</span></p>
+  <ul class="plain">
+   <li>Only one refund per order.</li>
+   <li>A payout can go to a customer but never to a support rep (the two classes are disjoint).</li>
+   <li>Order status is one of <code>paid</code>, <code>shipped</code>, <code>refunded</code>, so an invented <code>"probably shipped"</code> is rejected.</li>
+  </ul>
+  <p>His summary: <b>"Pydantic at the door, ontology at the ledger."</b> Validate the shape of tool inputs on the way in; check proposed state changes against the domain rules before any side effect. <span class="src">[y]</span></p>
+  <pre><code># Example code written for this lesson (Pydantic): the glossary's allowed values, enforced
+from typing import Literal
+from pydantic import BaseModel
+
+class OrderUpdate(BaseModel):
+    order_id: str
+    status: Literal["paid", "shipped", "refunded"]   # "probably shipped" fails here</code></pre>
+  <p>For a spec, the takeaway is smaller: when a glossary term has a fixed set of values or a hard rule ("one refund per order"), write it in the spec as a rule, not as prose, so it can become a check.</p>
+ </div>
+</section>
+
+<section class="band" id="spec">
+ <div class="wrap">
+  <h2>The spec is the real source</h2>
+  <p>Sean Grove (OpenAI) argues that code is only "10 to 20% of the value that you bring". The rest is structured communication: talking to users, distilling stories, planning, and checking the result did what it should. <span class="src">[g]</span></p>
+  <blockquote>"Code itself is actually a lossy projection from the specification." <span class="src">[g]</span></blockquote>
+  <p>His analogy: vibe coding keeps the generated code and throws away the prompt. That is like shredding your TypeScript source and carefully version-controlling the compiled binary. Like a decompiled binary, code has lost the names, comments and reasons. One good spec could produce a TypeScript client, a Rust server, docs or a tutorial. <span class="src">[g]</span></p>
+
+  <h3>What a spec looks like: OpenAI's Model Spec</h3>
+  <ul class="plain">
+   <li><b>Plain, versioned markdown</b> with a changelog, so product, legal, safety and policy people can read and change the same file. <span class="src">[g]</span></li>
+   <li><b>Every clause has an ID</b> (e.g. <code>sy73</code>) and a companion file of challenging example prompts that define what success looks like. The examples pin down cases the prose can't. <span class="src">[g]</span></li>
+   <li><b>It works as a trust anchor.</b> When a GPT-4o update became extremely sycophantic, the spec already said "don't be sycophantic", so everyone could see it was a bug. It was rolled back. <span class="src">[g]</span></li>
+  </ul>
+  <p>Grove's call to action: start your next AI feature with a written spec, define the success criteria, debate whether it's clear, give it to the model, and test against it. <span class="src">[g]</span></p>
+
+  <h3>A template, assembled from your notes</h3>
+  <p>Your workflow note says the spec (a PRD) holds the <b>destination, user stories and implementation notes</b>. <span class="src">[w]</span> Addy's brief adds <b>why, constraints, out of scope and the check</b>. <span class="src">[m]</span> Grove adds <b>numbered clauses with hard examples</b>; Factory adds <b>assertions written before code</b>. <span class="src">[g] [f]</span> Put together:</p>
+  <pre><code># Spec: &lt;feature&gt;
+## Destination      one paragraph: what is true for the user when this ships
+## Why              who needs it and what it costs them today
+## User stories     S1 As a &lt;role&gt; I can &lt;action&gt; so that &lt;outcome&gt;
+## Terms            new or changed GLOSSARY.md words used here
+## Constraints      what must not change (schema, API shape, ...)
+## Out of scope     what we are deliberately not doing
+## Decisions        anything hard to undo; link an ADR
+## Done when        A1..An: checkable assertions, each mapped to a story
+## Hard cases       inputs that pin down ambiguous wording
+## Notes            implementation hints the agent can't read from the repo</code></pre>
+  <h3>What to leave out</h3>
+  <p>Spend words only on what the agent can't learn by reading the repo: a meeting decision, how you deploy, why the task matters, what done means this time. Padding a brief with folder structure and conventions the agent would read anyway is an anti-pattern. <span class="src">[m]</span> Give the goal, the guardrails, a clear definition of done and a way to check the work, rather than step-by-step instructions. <span class="src">[v]</span></p>
+  <p>Too specific and the agent follows your instructions even when it should change course; too vague and it falls back on "industry best practices" that may not fit. <span class="src">[u]</span></p>
+
+  <h3>Keep the file the single source of truth</h3>
+  <p>When you discover during building that the plan was wrong, don't edit individual tasks. Close the unfinished ones, re-grill to update the spec, and regenerate the tasks from it. Otherwise spec and tasks disagree and the agent, which reads both, gets conflicting instructions. <span class="src">[w]</span> Not every task needs this: after grilling, Pocock sends small tasks straight to implementation, and Warp's triage agent implements easy, unambiguous issues without a spec. <span class="src">[p] [l]</span></p>
+ </div>
+</section>
+
+<section class="band alt" id="done">
+ <div class="wrap">
+  <h2>Define "done" before any code</h2>
+  <p>The last part of the spec is the one teams skip most. Addy lists "a spec written down first: what 'good' means, agreed before anything is built (the part teams usually skip)" as a building block for going fast, and says many "AI just produces slop" complaints come from orgs with no such spec, "so there's nothing to check the result against and the model guesses." <span class="src">[v]</span></p>
+
+  <h3>The validation contract (Factory)</h3>
+  <p>In Factory's Missions, the orchestrator first scopes requirements with the user, then writes a plan with features, milestones and a <b>validation contract</b>: up to hundreds of assertions mapped to features, written during planning, before any code. <span class="src">[f]</span></p>
+  <ul class="plain">
+   <li>At each milestone, validators that never saw the code check the work against the contract: one runs tests, type checks, lint and review; the other boots the app and uses it like a QA engineer. <span class="src">[f]</span></li>
+   <li>Because "done" was defined independently of the code, the checks can't just mirror the implementation's choices. <span class="src">[f]</span></li>
+   <li>On a Slack clone built this way, validation never passed on the first try. The contract is what found the gaps. <span class="src">[f]</span></li>
+  </ul>
+  <p><a href="06-verification.html">Lesson 6</a> covers running those checks; here the point is that you <em>write them</em> now. A contract for a small feature might look like this:</p>
+  <pre><code>## Done when   (example written for this lesson)
+A1 (S1) Marking the last lesson of a course complete shows the course as 100%.
+A2 (S1) Un-marking a lesson lowers the percentage; it never goes below 0.
+A3 (S2) Progress survives a page reload and a server restart.
+A4 (S2) A user never sees another user's progress.
+A5      npm test, typecheck and lint pass.</code></pre>
+  <p>Terminal-Bench's task designers call this instruction–verifier alignment: each requirement in the instructions maps 1:1 to a check. Anthropic says the same of eval tasks: "everything the grader checks is stated in the task". <span class="src">[tb] [ev]</span></p>
+
+  <h3>Invariants and approval points</h3>
+  <p>For the Claude Docs launch, Anthropic wrote down two invariants before starting and gave them to Claude: <span class="src">[k]</span></p>
+  <ol class="steps">
+   <li><div>Docs open almost instantly, even ones with a long history.</div></li>
+   <li><div>Once the server acknowledges an edit, tests show the edit is still there.</div></li>
+  </ol>
+  <p>Claude "held all of our invariants across many compactions". They also listed which decisions needed approval up front: anything hard to undo, like the database schema or how a doc is stored. For those, the agent stops and offers options with a recommendation. <span class="src">[k]</span></p>
+
+  <h3>Name the finish line in one message</h3>
+  <pre><code>Migrate the payment endpoints from the old client to the new one.
+Done means: every endpoint uses the new client, the old client is deleted, and the test suite passes.
+Stop and ask me only if a test fails for a reason you can't explain.</code></pre>
+  <p>The whole task, the finish line, and when to stop. Then leave it alone. <span class="src">[d]</span></p>
+
+  <h3>Ask for outcomes, not tasks</h3>
+  <p>A higher-altitude goal works only if "done" is checkable. "Instead of asking Claude to fix individual crashes, you ask it to make your app crash-free." That needs the agent to be able to pull crash reports and reproduce each crash itself. <span class="src">[k]</span></p>
+ </div>
+</section>
+
+<section class="band" id="examples">
+ <div class="wrap">
+  <h2>Worked examples</h2>
+  <div class="cards">
+   <div><h3><span class="n">1</span>"Make the dashboard faster" <span class="src">[m]</span></h3>
+    <p>A one-liner with the real expectations in your head becomes:</p>
+    <pre><code>Get p95 load time for the /team dashboard under 2s for orgs with 10k+ members.
+Why: enterprise admins open it daily, and slow loads are their top support ticket.
+Constraints: no schema changes; keep the API response shape.
+Out of scope: UI changes; caching the whole page.
+Check: run scripts/perf/team.sh and show before and after numbers.</code></pre>
+    <p>Addy notes the numbers are just for example. The shape is the point.</p></div>
+   <div><h3><span class="n">2</span>Interview, then build <span class="src">[e]</span></h3>
+    <p>The vague fitness-tracker prompt: at low effort a log and a simple graph; at max effort, a heat chart. Same prompt, different products. After an in-depth interview produced a spec, low (16 min) to max (79 min) gave similar designs with different details. The spec, not the effort level, decided what got built.</p></div>
+   <div><h3><span class="n">3</span>Blind spot pass on a new domain <span class="src">[u]</span></h3>
+    <p>Editing a launch video with an agent, Thariq didn't know if transcription was accurate enough to cut "ums", so he asked how Whisper works first. He wasn't sure word-timed captions were possible, so he asked for a prototype in Remotion. Asking for colour-grading variations didn't help, because he didn't know what "good" looked like, so he asked to be taught colour grading first.</p></div>
+   <div><h3><span class="n">4</span>Spec as trust anchor <span class="src">[g]</span></h3>
+    <p>When GPT-4o turned sycophantic, the question was "intended or bug?" The Model Spec already had a "don't be sycophantic" section explaining why. Having a written source made the answer obvious and the rollback quick.</p></div>
+   <div><h3><span class="n">5</span>Your own five-phase loop <span class="src">[w]</span></h3>
+    <p>Grill (done when goal, scope and edge cases are confirmed) → Spec (PRD file, done when you approve it) → Tickets → Implement → Review. Grill → Spec usually stays in one session, since the spec needs the grilling context; after that, the file carries everything.</p></div>
+   <div><h3><span class="n">6</span>Two specs, reviewed by humans <span class="src">[l]</span></h3>
+    <p>At Warp, an agent writes a <b>product spec</b> (the product invariants) and a <b>tech spec</b> (architecture and code shape). Humans review both before cloud agents write any code.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="pitfalls">
+ <div class="wrap">
+  <h2>Pitfalls</h2>
+  <ul class="plain">
+   <li><b>Letting the model frame the problem.</b> Early AI framing anchors you, even if you do the rest yourself. Write your own view first. <span class="src">[t2]</span></li>
+   <li><b>Prompt-tweaking instead of thinking.</b> "Your prompt is a reflection of your understanding of the problem, and if you can't express it clearly, it may not be clear in your own mind." If a second round of corrections hasn't got you there, rewrite the brief. <span class="src">[t]</span></li>
+   <li><b>Shredding the source.</b> Keeping the code and losing the prompt or spec that produced it. <span class="src">[g]</span></li>
+   <li><b>Patching tickets, not the spec.</b> Spec and tasks then disagree and the agent reads both. <span class="src">[w]</span></li>
+   <li><b>Writing checks after the code.</b> They confirm what was built instead of what was meant. <span class="src">[f]</span></li>
+   <li><b>Vague specs at scale.</b> "Improve onboarding" is one reason a backlog of 50 items doesn't ship in a month. <span class="src">[v]</span></li>
+   <li><b>The giant upfront glossary.</b> Painful, and mostly unused. Add terms where you are working. <span class="src">[p]</span></li>
+   <li><b>Grilling five agents at once.</b> Scott Tolinski describes parallel agents running question-asking skills like <code>grill-me</code> as a source of decision fatigue. Grill one thing at a time. <span class="src">[ts]</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="band" id="differ">
+ <div class="wrap">
+  <h2>Where sources differ</h2>
+  <div class="diff">
+   <div><p><b>Spec as the source vs. prototype as the spec.</b> Grove: the written spec is the primary artifact, version it like source code. <span class="src">[g]</span> Addy, on product discovery: "You're not a spec-writer anymore… The prototype is your spec. The learning log becomes your PRD." <span class="src">[v]</span></p><p class="def">Default (Addy): when you don't yet know <em>what</em> to build, prototype and test with users; once you've decided, write the spec down before building, because it is the thing you check against.</p></div>
+   <div><p><b>Spec everything vs. skip it for small work.</b> Grove and Factory put a written spec and contract before every feature. Pocock and Warp skip the spec for small or unambiguous tasks. <span class="src">[g] [f] [p] [l]</span></p><p class="def">Default (Anthropic): always say what "done" means, even in one line; write a full spec when the work spans sessions or has decisions that are hard to undo. <span class="src">[d] [k]</span></p></div>
+   <div><p><b>Glossary from scratch vs. borrowed vocabulary.</b> Pocock mints terms one at a time during grilling. Coyle says start from established vocabularies (schema.org, FOAF, SKOS) rather than inventing names. <span class="src">[p] [o]</span></p><p class="def">Default: grow your glossary as you go; when a standard term exists for a concept, use it.</p></div>
+   <div><p><b>Rules in the prompt vs. rules in code.</b> Anthropic gave Claude two invariants in plain words and it held them across many compactions. Coyle calls enforcing business rules in English prompts "very tricky" and wants formal constraints checked before side effects. <span class="src">[k] [y]</span></p><p class="def">Default (Anthropic): write invariants in the spec in plain words; turn any rule where one slip costs real money or data (refunds, payouts, permissions) into a check in code.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="claude-code">
+ <div class="wrap">
+  <h2>In Claude Code</h2>
+  <ul class="plain">
+   <li><b>Skills you have installed for this phase:</b> <code>mattpocock-skills:grilling</code>, <code>mattpocock-skills:domain-modeling</code> (GLOSSARY.md and ADRs), <code>agent-skills:interview-me</code>, <code>agent-skills:idea-refine</code>, <code>agent-skills:spec-driven-development</code>, <code>superpowers:brainstorming</code>, <code>mattpocock-skills:prototype</code>. Pocock's <code>grill-with-docs</code> and <code>to-spec</code> are in his repo; your workflow note says <code>/grill-me</code>, <code>/to-tickets</code> and <code>/implement</code> are not installed in this repo yet, and the installed <code>grilling</code> skill covers the grill step. <span class="src">[w] [i]</span></li>
+   <li><b>AskUserQuestion.</b> Claude Code's question tool shows a modal and blocks the loop until you answer. Anthropic built it after two weaker attempts, and "Claude seemed to like calling this tool". Ask for it by name, e.g. "Interview me using the AskUserQuestion tool for a rubric." <span class="src">[q] [n2]</span></li>
+   <li><b>Effort.</b> Anthropic's loop: have the model interview you, implement at low effort, review, then verify at high effort. <span class="src">[e]</span></li>
+   <li><b>Fresh session from the file.</b> After the spec is approved, <code>/clear</code> or open a new session and pass in the spec file (and any prototype). <span class="src">[w] [u]</span></li>
+   <li><b>Long specs as HTML.</b> Thariq admits he doesn't really read markdown over about 100 lines; a 240-line spec read better as an HTML page with Overview, API and Rollout tabs. <span class="src">[h]</span></li>
+   <li><b>Turn ontology rules into hooks.</b> Coyle points at Claude's <code>PreToolUse</code> and <code>PostToolUse</code> hooks as the place to check a tool call against your rules. <span class="src">[o]</span></li>
+  </ul>
+  <h3>Prompts to copy</h3>
+  <div class="prompts">
+   <div class="prompt"><p>I want to build the feature below. Before writing any code, interview me one question at a time. Prioritise questions where my answer would change the architecture. Stop when you could write the spec, then write it to docs/specs/ with a "Done when" list of checkable assertions.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>I know nothing about this part of the codebase. Do a blind spot pass: tell me my unknown unknowns so I can prompt you better. Don't change any files.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>Read GLOSSARY.md and docs/adr/. While we grill this plan, flag any word I use that conflicts with the glossary, and propose new terms or ADRs for decisions that are hard to undo.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>Here is my spec. Interview me about any details I'm missing, then update the spec. Don't start implementing.</p><button type="button" class="copy">Copy prompt</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="exercise" style="background:var(--ink);color:var(--bg)">
+ <div class="wrap">
+  <h2>Quick exercise · Cadence, about 15 min</h2>
+  <ol>
+   <li>Pick one small feature for Cadence you'd actually use, for example a weekly study streak on the progress page. Write two or three sentences of your own about it before you open the agent.</li>
+   <li>Run the first prompt above. Answer every question; say "I don't know yet" when it's true. Stop when goal, scope and edge cases are settled.</li>
+   <li>Have it add any new terms (e.g. <em>streak</em>, <em>study day</em>) to a <code>GLOSSARY.md</code> in the Cadence repo, with an <em>Avoid</em> line for each.</li>
+   <li>Read the spec in <code>docs/specs/</code>. Check that every user story has at least one assertion in "Done when", and that each assertion could be checked by running Cadence (<code>npm run db:migrate; npm run db:seed; npm run dev</code>, then http://localhost:5173).</li>
+   <li>Don't build it yet. <a href="03-planning.html" style="color:inherit">Lesson 3</a> turns this spec into tasks.</li>
+  </ol>
+ </div>
+</section>
+
+<section class="band alt" id="checklist">
+ <div class="wrap">
+  <div class="row"><h2>Checklist</h2><span><span class="count" id="count"></span> <button type="button" id="reset">Clear ticks</button></span></div>
+  <p class="phase">Before you start</p>
+  <ul class="check" id="list-before"></ul>
+  <p class="phase">Before you call the spec done</p>
+  <ul class="check" id="list-done"></ul>
+ </div>
+</section>
+
+<section class="band" id="sources">
+ <div class="wrap">
+  <h2>Sources</h2>
+  <ul class="plain srcs" id="srcs"></ul>
+  <p><b>Gaps worth a note:</b> an ADR template and examples from a real repo; a complete spec written with <code>to-spec</code> or <code>spec-driven-development</code>; how many assertions a validation contract needs for a small feature.</p>
+  <p class="row"><a href="01-workshop-setup.html">← Lesson 1: Workshop setup</a> <a href="03-planning.html">Lesson 3: Planning →</a></p>
+  <footer>Source links open your local notes when this file is opened from the repo.</footer>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const before=[
+ ["Write your own view first.","Two or three sentences on what you want and why, before the agent frames it for you.","t2"],
+ ["Pick the technique for your unknowns.","Interview for open questions, prototypes for taste, a blind spot pass for unfamiliar territory, a reference when you can't describe it.","u"],
+ ["Give context about yourself.","Tell the agent what you already know and where you are in your thinking, so it asks the right questions.","u"],
+ ["Point it at the glossary and ADRs.","The agent should read the existing words and decisions before it questions you.","p"],
+ ["Ask: should this exist at all?","Delete first. The cheapest feature is the one you don't build.","r"]
+];
+const done=[
+ ["Goal, scope and edge cases are confirmed.","You said yes to each, not just the agent.","w"],
+ ["The spec is a file, not a chat.","Saved in the repo, so you can start a fresh session from it and review against it later.","w, m"],
+ ["It says what the agent can't read from the repo.","Why it matters, constraints, out of scope, meeting decisions. No padding with things the code already shows.","m"],
+ ["New terms are in the glossary.","Each with one definition and the synonyms to avoid. Hard-to-undo decisions have an ADR.","p, i"],
+ ["\"Done when\" is a list of checkable assertions.","Each maps to a user story and could be checked by running something. Nothing the checks need is left unstated.","f, tb"],
+ ["Invariants and approval points are written down.","What must always hold, and which decisions the agent must stop and ask about.","k"],
+ ["Hard rules are rules, not prose.","Fixed value sets and limits (one refund per order) are written so they can become checks.","y"]
+];
+const srcs=[
+ ["w","The five-phase workflow: grill, spec, tickets, implement, review","your crash-course note","../notes/notes_for_crash_course/10-grill-spec-tickets-implement-review.md"],
+ ["x","Addy Osmani agent-skills: how the skills relate","your crash-course note","../notes/notes_for_crash_course/11-addy-agent-skills-relationships.md"],
+ ["p","How to actually code with AI","Matt Pocock","../notes/youtube/How to Actually Code with AI (ft. Matt Pocock)_v2.md"],
+ ["g","The New Code","Sean Grove, OpenAI","../notes/youtube/The New Code — Sean Grove, OpenAI.md"],
+ ["o","Ontologies as guardrails for agents","Frank Coyle, UC Berkeley","../notes/youtube/Ontologies as Guardrails for Agents — Frank Coyle, UC Berkeley.md"],
+ ["y","Why agentic systems need ontologies","Frank Coyle, UC Berkeley","../notes/youtube/Why Agentic Systems Need Ontologies — Frank Coyle, UC Berkeley.md"],
+ ["f","The multi-agent architecture that actually ships","Luke Alvoeiro, Factory","../notes/youtube/The Multi-Agent Architecture That Actually Ships — Luke Alvoeiro, Factory.md"],
+ ["l","Software engineering is becoming factory engineering","Zach Lloyd, Warp","../notes/youtube/Software Engineering Is Becoming Factory Engineering — Zach Lloyd, Warp.md"],
+ ["ts","The true cost of AI coding","Scott Tolinski, Syntax","../notes/youtube/The True Cost of AI Coding — Scott Tolinski, Syntax.md"],
+ ["u","A field guide to Claude Fable: finding your unknowns","Thariq Shihipar, Anthropic, Jul 2026","../notes/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md"],
+ ["e","Spending your effort","Anthropic, Sep 2026","../notes/claude/blog/2026-09-25-spending-your-effort.md"],
+ ["d","Getting the most out of Opus 5.5","Anthropic, Sep 2026","../notes/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md"],
+ ["k","The chaos loop: launching Claude Docs","Anthropic, Nov 2026","../notes/claude/blog/2026-11-17-chaos-loop-claude-docs-launch.md"],
+ ["h","The unreasonable effectiveness of HTML","Anthropic, May 2026","../notes/claude/blog/2026-05-20-using-claude-code-the-unreasonable-effectiveness-of-html.md"],
+ ["q","Seeing like an agent","Anthropic, Apr 2026","../notes/claude/blog/2026-04-10-seeing-like-an-agent.md"],
+ ["n2","A harness for every task: dynamic workflows","Anthropic, Jun 2026","../notes/claude/blog/2026-06-02-a-harness-for-every-task-dynamic-workflows-in-claude-code.md"],
+ ["ev","Automating eval design and hillclimbing","Anthropic, Sep 2026","../notes/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md"],
+ ["m","Your coding agents made you a manager","Addy Osmani, Nov 2026","../notes/X/AddyOsmani/2026-11-08-your-coding-agents-made-you-a-manager.md"],
+ ["t","Critical thinking when agents do the work","Addy Osmani, Nov 2026","../notes/X/AddyOsmani/2026-11-03-critical-thinking-when-agents-do-the-work.md"],
+ ["t2","Don't outsource the learning","Addy Osmani, May 2026","../notes/X/AddyOsmani/2026-05-17-dont-outsource-the-learning.md"],
+ ["v","Your ambition is your agent's bottleneck","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-02-your-ambition-is-your-agents-bottleneck.md"],
+ ["z","Better data for AI agents (SWE-bench Verified)","Stanford CS329Z, John Yang","../notes/Stanford_AI/02 - Better Data for AI Agents - Data Selection & Quality - Stanford CS329Z Lecture 11 with John Yang.md"],
+ ["tb","Terminal-Bench: evaluating AI agents","Stanford CS329Z, Alex Shaw &amp; Ryan Marten","../notes/Stanford_AI/04 - Terminal-Bench Evaluating AI Agents - Stanford CS329Z Guest Lecture with Alex Shaw & Ryan Marten.md"],
+ ["i","mattpocock-skills","repo note","../github_repositories/coding-like-engineer/mattpocock-skills.md"],
+ ["a","agent-skills (Addy Osmani)","repo note","../github_repositories/coding-like-engineer/agent-skills.md"],
+ ["s","superpowers","repo note","../github_repositories/coding-like-engineer/superpowers.md"],
+ ["b","BMAD-METHOD","repo note","../github_repositories/save-tokens/BMAD-METHOD.md"],
+ ["r","first-principles skill","repo note","../github_repositories/coding-like-engineer/first-principles-skill.md"]
+];
+
+const KEY="ai101-l2-checks-v1";
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const render=(el,items,pre)=>{el.innerHTML=items.map((c,i)=>`<li><label><input type="checkbox" data-k="${pre}${i}"${saved[pre+i]?" checked":""}><span><b>${c[0]}</b> ${c[1]} <span class="src">[${c[2]}]</span></span></label></li>`).join("")};
+render(document.getElementById("list-before"),before,"b");
+render(document.getElementById("list-done"),done,"d");
+const boxes=()=>document.querySelectorAll("#checklist input[type=checkbox]");
+const count=document.getElementById("count");
+const tally=()=>{const all=boxes();let n=0;all.forEach(b=>{if(b.checked)n++});count.textContent=`${n} of ${all.length} ticked`};
+const save=()=>{const s={};boxes().forEach(b=>{if(b.checked)s[b.dataset.k]=1});try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}tally()};
+document.getElementById("checklist").addEventListener("change",save);
+document.getElementById("reset").addEventListener("click",()=>{boxes().forEach(b=>b.checked=false);save()});
+tally();
+document.getElementById("srcs").innerHTML=srcs.map(s=>`<li id="src-${s[0]}"><b>[${s[0]}]</b> <a href="${encodeURI(s[3])}">${s[1]}</a>, ${s[2]}<span class="path">${s[3]}</span>${s[4]?`<span class="path">${s[4]}</span>`:""}</li>`).join("");
+document.querySelectorAll(".src").forEach(el=>{if(/^\[[a-z0-9, ]+\]$/.test(el.textContent))el.innerHTML=el.textContent.replace(/[a-z0-9]+/g,k=>`<a href="#src-${k}">${k}</a>`)});
+document.querySelectorAll(".copy").forEach(btn=>btn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(btn.previousElementSibling.textContent);btn.textContent="Copied"}catch(e){btn.textContent="Select and copy"}setTimeout(()=>btn.textContent="Copy prompt",2000)}));
+}
+</script>
+</body>
+</html>

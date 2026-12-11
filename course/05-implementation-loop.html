@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 101 The implementation loop</title>
+<meta name="claude:search" content="Lesson 6 of an AI 101 course on building software with coding agents: verification, or evidence before claims. Verification vs validation, the path a change takes from cheap checks to a real run and evidence, a tickable done-checklist, why each practice matters, a toolbox of check types (end-to-end, property, differential, independent suites, repeated runs, formal) with examples, worked examples (flaky TtlCache race, Python-to-Rust shadow traffic, effort levels), keeping verifiers honest, pitfalls, a debugging loop, where sources disagree, Claude Code setup with a verify skill template, and a short exercise. Styled like a precision instrument: aluminium ground, black type, orange pointer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning reference, calm and exact
+   IDEA an inspection gauge: a change travels a fixed scale of gates before it may be called done
+   PICTURE the verification track: change → cheap checks → real run → evidence → done, with a return loop to debugging on failure
+   COLOUR aluminium ground, black ink, orange pointer for what matters; night #141517
+   TYPE Geist 500/700 for titles, Geist for text, Geist Mono for paths and commands
+   LAYOUT laptop: title and TL;DR across the top, track full width beneath; phone: track turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#0c0d0e,#ececee);--mute:light-dark(#55585e,#a3a6ad);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--acc2:light-dark(#b33700,#ff7a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.alt{background:var(--card)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-weight:700;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+h2{font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:0 0 14px}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:0 0 16px;font-size:14px;line-height:1.5}
+pre code{overflow-wrap:normal;font-size:1em}
+blockquote{margin:0 0 14px;padding:10px 16px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0;font-style:italic;max-width:52ch}
+a{color:var(--acc2)}
+.top{border-top:6px solid var(--ink)}
+.kicker{color:var(--mute);margin:0 0 6px}
+.tldr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:0 0 22px;padding:0;list-style:none}
+.tldr li{border-top:2px solid var(--ink);padding-top:10px}
+.tldr b{display:block;font-size:18px;margin-bottom:4px}
+.vv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}
+.vv div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.vv b{color:var(--acc2)}
+/* the track */
+.track{background:var(--ink);color:var(--bg)}
+.gauge{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin-top:8px}
+.gauge::before{content:"";position:absolute;left:10%;right:10%;top:23px;height:2px;background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.st{position:relative;text-align:center;padding:0 6px}
+.dot{width:48px;height:48px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;border:2px solid var(--bg);background:var(--ink);font-weight:700;position:relative}
+.st.done .dot{background:var(--acc);border-color:var(--acc);color:#000}
+.st b{display:block;font-size:17px}
+.st span{display:block;font-size:14px;opacity:.75}
+.loop{margin:26px 10% 0;border:2px dashed var(--acc);border-top:0;border-radius:0 0 14px 14px;padding:14px 18px 12px;text-align:center;font-size:15px}
+.loop b{color:light-dark(var(--acc),#b33700)}
+.trackcap{margin:22px 0 0;font-size:15px;opacity:.8;max-width:none}
+/* nav */
+.nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500}
+.nav a:hover,.nav a:focus-visible{background:var(--card);outline:2px solid var(--acc);outline-offset:-2px}
+/* checklist */
+.check{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+.check label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;cursor:pointer;min-height:44px}
+.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
+.check input:checked+span{color:var(--mute)}
+.check input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.phase{font-weight:500;color:var(--mute);margin:0 0 8px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:500;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.prompt button:focus-visible{outline-color:var(--bg)}
+.count{color:var(--mute)}
+.src{color:var(--mute);font-size:14px;white-space:nowrap}
+.jump{margin:18px 0 0}
+/* grids and cards */
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
+.why h3{margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cards>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.alt .cards>div{background:var(--bg)}
+.cards h3{margin-top:0}
+.cards .n{color:var(--acc2);font-weight:700;margin-right:6px}
+.result{font-family:"Geist Mono",ui-monospace,monospace;font-size:14px;background:var(--acc);color:#000;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:8px;margin:8px 0 14px}
+.alt table{background:var(--bg)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+.note{border-left:4px solid var(--acc);background:var(--card);padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 16px}
+ol.steps{padding-left:0;list-style:none;counter-reset:s;margin:0}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);font-weight:700;font-size:26px;line-height:1;color:var(--acc2)}
+.diff{display:grid;gap:14px}
+.diff div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.diff p{margin:0 0 8px}
+.def{font-weight:500}
+.prompts{display:grid;gap:10px}
+.prompt{display:flex;gap:12px;align-items:flex-start;background:var(--ink);color:var(--bg);padding:16px 18px;border-radius:8px;flex-wrap:wrap}
+.prompt p{margin:0;flex:1 1 300px}
+.prompt button{background:var(--acc);border-color:var(--acc);color:#000}
+ul.plain{padding-left:20px}
+ul.plain li{margin-bottom:10px}
+.srcs li{margin-bottom:10px}
+.path{display:block;color:var(--mute);font-size:13px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.tldr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.tldr,.why,.cards,.vv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .gauge{grid-template-columns:minmax(0,1fr);gap:18px}
+ .gauge::before{left:23px;right:auto;top:24px;bottom:24px;width:2px;height:auto}
+ .st{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;text-align:left;align-items:center;padding:0}
+ .dot{margin:0}
+ .loop{margin:20px 0 0;border-top:2px dashed var(--acc);border-radius:10px}
+ table{font-size:13px}th,td{padding:6px 4px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 8px}.stack td::before{content:attr(data-l) ": ";font-weight:700}
+}
+@media(prefers-reduced-motion:no-preference){.st.done .dot{animation:pulse 2.4s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 25%,transparent)}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <p class="kicker"><a href="index.html" style="color:inherit">← Course index</a> · AI 101 · Lesson 5</p>
+  <h1>The implementation loop: let the agent run, keep the verdict</h1>
+  <ul class="tldr">
+   <li><b>Own the outer loop</b>The agent runs the inner loop: investigate, implement, verify, repeat. You own quality, the verdict on whether it ships, and answering for it.</li>
+   <li><b>Autonomy follows verification</b>Write a run contract (goal, stop condition, evidence, budget). Hand a loop only as much autonomy as you can cheaply check.</li>
+   <li><b>You are the serial resource</b>Every agent's output queues for your judgement. Scale agents to your review rate: serial writes, parallel reads.</li>
+   <li><b>Steer early, escalate cheaply</b>Two failed corrections: restart with a better prompt. Corrected twice: write it into CLAUDE.md. Stuck: check, then raise effort, then a bigger model.</li>
+  </ul>
+ <p class="jump"><a href="#checklist">This lesson ends with a checklist you can tick off ↓</a></p>
+ </div>
+</header>
+
+<section class="band track" aria-label="One pass of the implementation loop">
+ <div class="wrap">
+  <div class="gauge">
+   <div class="st"><div class="dot">1</div><div><b>Contract</b><span>goal · scope · stop · budget</span></div></div>
+   <div class="st"><div class="dot">2</div><div><b>Run</b><span>investigate · implement · verify</span></div></div>
+   <div class="st"><div class="dot">3</div><div><b>Back pressure</b><span>types · tests · hooks · sandbox</span></div></div>
+   <div class="st"><div class="dot">4</div><div><b>Escalate</b><span>effort → model → you</span></div></div>
+   <div class="st done"><div class="dot">✓</div><div><b>Verdict</b><span>you can answer for it</span></div></div>
+  </div>
+  <div class="loop"><b>Off course</b> → hit Esc and correct. <b>Two failed corrections</b> → fresh session, better prompt. <b>Corrected twice</b> → a line in CLAUDE.md.</div>
+  <p class="trackcap">You stop being the person who prompts each step. You design the loop, set its limits, and judge what comes out. Checking the result in depth is <a href="06-verification.html" style="color:inherit">lesson 6</a>.</p>
+ </div>
+</section>
+
+<nav class="nav" aria-label="Sections"><div class="wrap">
+ <a href="#why">Why</a><a href="#outer-loop">Outer loop</a><a href="#autonomy">Autonomy</a><a href="#tax">Orchestration tax</a><a href="#parallel">Parallel agents</a><a href="#factories">Factories</a><a href="#unattended">Unattended runs</a><a href="#effort">Effort &amp; models</a><a href="#correcting">Course-correcting</a><a href="#cost">Cost</a><a href="#examples">Worked examples</a><a href="#pitfalls">Pitfalls</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+<section class="band alt" id="why">
+ <div class="wrap">
+  <h2>Why it works</h2>
+  <div class="why">
+   <div><h3>Design the loop, not each prompt</h3><p>"Loop engineering is replacing yourself as the person who prompts the agent. You design the system that does it instead." Cherny, head of Claude Code: "I don't prompt Claude anymore. I have loops running that prompt Claude and figuring out what to do. My job is to write loops". <span class="src">[l]</span></p></div>
+   <div><h3>Control has to keep up with generation</h3><p>"We moved the speed of generation faster than we moved the speed of control." Sonar puts AI-generated or assisted code at 42% of committed code. The loop is fast; the verdict is still yours. <span class="src">[o]</span></p></div>
+   <div><h3>Your judgement doesn't parallelise</h3><p>"You are the GIL of your AI agents." By Amdahl's law, "Spawning 8 agents doesn't speed up your judgement time. It just makes the queue of things feeding into it much deeper." <span class="src">[t]</span></p></div>
+   <div><h3>Back pressure keeps a loop honest</h3><p>"You can only hand a loop as much autonomy as you can cheaply and reliably verify, and not one inch more." "Generation is a wide mouth; verification is the narrow neck." <span class="src">[f]</span></p></div>
+   <div><h3>Long runs drift without checkpoints</h3><p>Dex Horthy: an agent holds up for 3–10 steps and loses the thread past 20. Factory's longest mission ran 16 days because workers write structured handoffs and milestones are validated. <span class="src">[f] [d]</span></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="outer-loop">
+ <div class="wrap">
+  <h2>Loop engineering and the outer loop</h2>
+  <p>The inner loop is what the agent does on its own: investigate, implement, verify, repeat. The outer loop is what stays with you: "Engineers own the outer loop." <span class="src">[o]</span></p>
+  <ul class="plain">
+   <li><b>Quality:</b> the bar the work must clear, set before the run.</li>
+   <li><b>Verdict:</b> the call on whether it ships. A green check is input, not the verdict.</li>
+   <li><b>Answerability:</b> "Someone must be able to explain exactly what changed, why it was safe, and what will happen if they're wrong."</li>
+  </ul>
+  <h3>The pieces of a loop</h3>
+  <p>Addy lists five pieces plus memory. <span class="src">[l]</span></p>
+  <ul class="plain">
+   <li><b>Automations</b> start the loop on a schedule or an event, so you aren't the one going around checking.</li>
+   <li><b>Worktrees</b> give each run its own checkout.</li>
+   <li><b>Skills</b> hold repeated workflows, such as triage.</li>
+   <li><b>Plugins and connectors</b> reach the tracker, chat and GitHub.</li>
+   <li><b>Sub-agents</b> split maker from checker. They burn more tokens, so "spend them where a second opinion is worth paying for".</li>
+   <li><b>A state file</b> carries memory between runs: "The agent forgets, the repo doesnt."</li>
+  </ul>
+  <p>Two in-session primitives: one re-runs a prompt on a cadence; the other keeps going until a condition you wrote is true, such as "all tests in test/auth pass and lint is clean", with a separate small model judging whether it's done. <span class="src">[l]</span></p>
+  <h3>Humans stay in the outer loops</h3>
+  <p>Back pressure comes from type checks, tests, hooks, sandbox limits, audit logs and monitors. You keep the constraint, sampling, audit and ownership loops. "But the human doesn't need to be in the inner loop." <span class="src">[o]</span></p>
+  <p>What a loop doesn't fix: verification, comprehension debt and cognitive surrender. "Build the loop. But build it like someone who intends to stay the engineer." <span class="src">[l]</span> Lesson 10 returns to that last point.</p>
+ </div>
+</section>
+
+<section class="band alt" id="autonomy">
+ <div class="wrap">
+  <h2>Autonomy levels and the run contract</h2>
+  <p>Autonomy has two axes. <b>Agency</b> runs from suggest-and-wait, to scoped work that reports with evidence, to goal-seeking. <b>Orchestration</b> runs from one thread, to several worktrees, to an orchestrator over a queue that manages by exception. <span class="src">[u]</span></p>
+  <ul class="plain">
+   <li><b>L0 Assist</b> and <b>L1 Supervised action</b>: suggestions, then step-by-step approval. Watch for approval fatigue.</li>
+   <li><b>L2 Scoped delegation</b>: a bounded task done with evidence; the "center of gravity".</li>
+   <li><b>L3 Goal-driven</b>: "reduce this page's time-to-interactive below 1 second", not "make the codebase more testable".</li>
+   <li><b>L4 Parallel delegation</b>: decomposition is the bottleneck; watch for false parallelism.</li>
+   <li><b>L5 Managed by exception</b>: a manager agent over a board; watch for alert fatigue and silent token spend. <span class="src">[u]</span></li>
+  </ul>
+  <p>"The autonomy level should follow the verification process, not the task name." A payment-engine refactor with strong tests and a clean rollback can run with more autonomy than a docs task with nothing to check against. Climb one axis at a time. <span class="src">[u]</span></p>
+  <h3>Three questions before you raise it</h3>
+  <ul class="plain">
+   <li>How quickly will we know we're wrong?</li>
+   <li>How cleanly can we undo it?</li>
+   <li>What would prove we're right? <span class="src">[u]</span></li>
+  </ul>
+  <h3>A trust ladder with gates</h3>
+  <p>Lauren Tan's method, as summarised in a third-party guide, climbs in steps, and each step has a gate. <span class="src">[r]</span></p>
+  <ol class="steps">
+   <li><div><b>Step 0: watch.</b> You read every output for one to five sessions.</div></li>
+   <li><div><b>Step 1: evidence.</b> The agent verifies its own work and hands you the evidence.</div></li>
+   <li><div><b>Step 2: let go.</b> You run work in parallel, but only once similar tasks have passed several times without correction and each line of work has its own isolated workspace.</div></li>
+   <li><div><b>Step 3: review after.</b> The agent starts on its own and you review afterwards.</div></li>
+  </ol>
+  <p>Her principle is "depth before breadth": agents you don't trust yet, run in parallel, only waste tokens and make more bad code. If a gate isn't met, stop. No skipped steps, no quietly loosened done conditions. <span class="src">[r]</span></p>
+  <h3>The run contract</h3>
+  <p>Write these down before a run above L2. <span class="src">[u]</span></p>
+  <ul class="plain">
+   <li><b>Goal:</b> an outcome, not an activity.</li>
+   <li><b>Scope and non-goals:</b> what it may and may not touch.</li>
+   <li><b>Tools and permissions.</b></li>
+   <li><b>Stopping condition:</b> measurable.</li>
+   <li><b>Evidence:</b> independent of the agent's own summary.</li>
+   <li><b>Escalation:</b> when it must stop and ask.</li>
+   <li><b>Budget:</b> time, tokens, attempts, parallelism.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="band" id="tax">
+ <div class="wrap">
+  <h2>The orchestration tax</h2>
+  <p>"Feeling busy is definitely not the same as being productive." Each agent you check costs a cold reload of its context: "Five agents is not 1x workload done five times. It is 5 cold reloads plus a background brain process." <span class="src">[t]</span></p>
+  <ul class="plain">
+   <li><b>Scale fleet to review rate.</b> The right number is how many you can review properly; "for most of us this is a low single digit. The AI tool will happily let you spawn 20 but that is just a UI feature."</li>
+   <li><b>Sort the work.</b> One pile is isolated work you can send to background agents. The other is work where "the judgement <em>is</em> the work", like a weird bug or an architecture call. Don't parallelise the second pile.</li>
+   <li><b>Batch your reviews.</b> Reviewing four agents in one sitting is cheaper than checking one, leaving and coming back cold. Give agents a long leash.</li>
+   <li><b>Only spend the lock on judgement.</b> Make the agent prove "the boring 80%" with a passing test or a screenshot.</li>
+   <li><b>Protect your serial time.</b> <span class="src">[t]</span></li>
+  </ul>
+  <p>There is a human cost too. In a Syntax survey of over 4,000 developers, 52% said they prompted past when they meant to stop and 71% felt they must produce more. 314 respondents ran five or more agents at once. The survey is self-selected. <span class="src">[s]</span></p>
+ </div>
+</section>
+
+<section class="band alt" id="parallel">
+ <div class="wrap">
+  <h2>Parallel agents: serial writes, parallel reads</h2>
+  <p>Factory tried ten coding agents in parallel. They hit merge conflicts, duplicated work and made inconsistent architecture choices. So features now run one at a time, and only read-only work (code search, API research, code review) runs in parallel. <span class="src">[d]</span></p>
+  <ul class="plain">
+   <li><b>Structured handoffs.</b> A worker can't just say it's done. It records what was done, what remains, the commands it ran and their exit codes, and issues it found. <span class="src">[d]</span></li>
+   <li><b>Isolate writers.</b> Three cloud sessions each got their own copy of the repo, processes and branch, so two could start the API server without colliding on a port. "Split parallel tasks along file boundaries, merge the branches in a sensible order." <span class="src">[c]</span></li>
+   <li><b>Expect overlap.</b> The logger session hit the flaky test another session was fixing. It left the cache alone, as it was outside its task, and said the suite wasn't clean. <span class="src">[c]</span></li>
+   <li><b>Give a big team shared state.</b> 1,000 agents coordinated through a SQL database: they claimed tasks, shared notes and logged finished work. <span class="src">[k]</span></li>
+  </ul>
+  <h3>When more agents hurt</h3>
+  <p>In a Google study cited by Stanford's lecture, single agents beat multi-agent setups on several tasks for Gemini and Claude Sonnet 4.5. Multi-agent systems almost always cost more. On CooperBench (600 coding tasks), solo agents beat pairs on mid-difficulty tasks; broken promises to edit lines were 32% of failures. The advice: start with a strong single agent and add agents only when evals show a gain. <span class="src">[i]</span></p>
+ </div>
+</section>
+
+<section class="band" id="factories">
+ <div class="wrap">
+  <h2>Software factories, light and dark</h2>
+  <p>A loop becomes a harness, and harnesses become a factory: "It is not a bigger agent; it is an org chart made of loops." The review gate is the one expensive box. <span class="src">[f]</span></p>
+  <p><b>Dark</b> means "code ships that no human has read", like a nightly cron that fixes exactly one anti-pattern and opens one small PR. <b>Lit</b> moves judgement upstream: "a quick read of a two-hundred-line plan" instead of two thousand lines of code. <span class="src">[f]</span></p>
+  <p>A check earns the dark when it is cheap, high-frequency, hard to fake and answers at once. Keep auth, billing and public API contracts lit. Dex Horthy ran a fully automated factory for about four months with no human reading the code, and its failures took painstaking manual debugging. Addy: "All dark, and you're stuck tearing everything down four months later." All lit, and reviews become the bottleneck. <span class="src">[f]</span></p>
+  <h3>Do you need one?</h3>
+  <p>Often not yet: "you can get surprisingly far with your stock coding harness!" A factory pays off when you need repeatable runs, handoffs, a way to stop two sessions claiming one issue, stored evidence, and a pause when review lags. <span class="src">[n]</span></p>
+  <ul class="plain">
+   <li><b>The label is the queue and the lock.</b> Warp triages issues into ready-to-implement, ready-to-spec, needs-info and wait-to-implement. <span class="src">[n]</span></li>
+   <li><b>Team size.</b> Zach Lloyd aims factories at teams of about ten or more engineers; a solo developer does better with a local subscription. <span class="src">[z]</span></li>
+   <li><b>The pull test.</b> "If you can't name who's pulling, you're polishing." A factory that only improves itself has closed the loop on nothing. <span class="src">[n]</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="band alt" id="unattended">
+ <div class="wrap">
+  <h2>Unattended and cloud runs</h2>
+  <p>Before you walk away, ask the five questions a manager asks before going on holiday. <span class="src">[m]</span></p>
+  <ul class="plain">
+   <li><b>Does it know what done looks like?</b> A goal condition, spec file, or failing test to turn green.</li>
+   <li><b>Can it check itself?</b> A test suite, stop hook or review step.</li>
+   <li><b>What are its boundaries?</b> Permissions, sandbox, worktree, the one branch it may push to.</li>
+   <li><b>What are its guardrails?</b> A turn limit or spend limit.</li>
+   <li><b>Where does output go, and who approves it?</b> A PR or summary; a human approves anything non-reversible.</li>
+  </ul>
+  <p>Pilot first: run a batch job on three files, fix the prompt, then run the rest. Watch the first few runs of anything new, "a probation period". <span class="src">[m]</span></p>
+  <h3>Scheduled automations</h3>
+  <ul class="plain">
+   <li><b>Bookmarks, not time windows.</b> "The last 24 hours" leaves gaps on late runs and repeats on early ones. Store the newest item read per source and start from there. <span class="src">[a]</span></li>
+   <li><b>A ledger, updated after confirmation.</b> Count a post as sent only when the API confirms it. If unsure, mark the run "maybe posted" and change nothing else. <span class="src">[a]</span></li>
+   <li><b>A budget cap.</b> Start at three to five times a normal run's cost, then tighten. A capped run pauses, so a cap set too low looks like a run that went quiet. <span class="src">[a]</span></li>
+  </ul>
+  <h3>Cloud runs</h3>
+  <p>Write each cloud task as a self-contained ticket: what's wrong, what done looks like, how to prove it. Push first, since the VM clones your remote. Commit as you go, because idle VMs get reclaimed. Five parallel sessions use your plan limits about five times as fast. <span class="src">[c]</span></p>
+ </div>
+</section>
+
+<section class="band" id="effort">
+ <div class="wrap">
+  <h2>Effort and model escalation</h2>
+  <p>Effort sets how many tokens the model spends per turn on thinking, text and tool calls. Opus 5.5 has low, medium, high and xhigh, plus max for a single session. <span class="src">[p]</span></p>
+  <p><b>low</b> for mechanical work like renames; <b>medium</b> (the default) for well-scoped daily work; <b>high</b> when medium stalls, such as a fix that stops at one layer; <b>xhigh</b> and <b>max</b> only where you've measured a gain. <span class="src">[p]</span></p>
+  <p>Thariq's feature loop: have Claude interview you about the spec, implement at low effort, review and iterate at low, then verify and test at high. Higher effort "will get more work done but Claude will also make more assumptions on my behalf." <span class="src">[e]</span></p>
+  <p>Effort reduces failures from missed edge cases, but doesn't fix a wrong approach. <span class="src">[e]</span></p>
+  <h3>Escalate in this order</h3>
+  <ol class="steps">
+   <li><b>Give it a check.</b> A test, a build or a script that calls the endpoint. A test run costs one turn; more effort adds thinking to every turn.</li>
+   <li><b>Raise effort one level.</b></li>
+   <li><b>Move to the next model up</b>, at a lower effort than you used on the smaller one. <span class="src">[w]</span></li>
+  </ol>
+  <p>If xhigh hits the same problem twice, switch to the bigger model, and switch back once it's solved. Put search and log-reading sub-agents on a smaller model and keep code edits on the main one. <span class="src">[p]</span></p>
+  <p>If you can check results automatically, run everything at low and re-run only the failures at high. On a SWE-bench Pro subset that passed about 97% of tasks for about $0.17 each, against 95.3% for $0.29 with every task at high. <span class="src">[w]</span></p>
+ </div>
+</section>
+
+<section class="band alt" id="correcting">
+ <div class="wrap">
+  <h2>Course-correcting</h2>
+  <ol class="steps">
+   <li><b>Watch the first minute.</b> As soon as it goes off course, hit Esc and correct. <span class="src">[m]</span></li>
+   <li><b>Two failed corrections: restart.</b> Clear the session and write a better prompt that uses what you learned. If a capable person misses several times, the problem is often upstream in the instructions, context or scope. <span class="src">[m]</span></li>
+   <li><b>Corrected twice: write it down.</b> "Corrected something twice? Log it in CLAUDE.md. Repeated workflows? Turn them into skills." <span class="src">[m] [q]</span></li>
+   <li><b>Use cheap rollback.</b> Rewinding code and conversation makes an ambitious first attempt low-risk. Then run a retro and put the general fix in CLAUDE.md. <span class="src">[m]</span></li>
+  </ol>
+ </div>
+</section>
+
+<section class="band" id="cost">
+ <div class="wrap">
+  <h2>Cost</h2>
+  <ul class="plain">
+   <li><b>Baseline.</b> The costs docs give about $13 per developer per active day across enterprise deployments, and under $30 for 90% of users. Review a session that costs well above your own normal. <span class="src">[p]</span></li>
+   <li><b>Measure per accepted change.</b> Track token cost per accepted change, or cost per merged PR, not per session. <span class="src">[u] [n] [z]</span></li>
+   <li><b>Measure on your own tasks.</b> Warp replays past tasks across models. In one example, one model scored 93% for $2 and another 95% at three times the cost. <span class="src">[z]</span></li>
+   <li><b>Factories take longer than you expect.</b> Tasks can take two to four times as long once verification, retries, browser checks and human review are added. Addy's quick finder took 7 minutes; favourites, with two rejections and a human decision, took 56. <span class="src">[n]</span></li>
+   <li><b>Parallel runs multiply spend.</b> Sub-agents each do their own model and tool work. The chaos loop's author notes that if sub-agents burn too many tokens per hour, "going back to a single agent should also work quite well." <span class="src">[l] [x]</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="band alt" id="examples">
+ <div class="wrap">
+  <h2>Worked examples</h2>
+  <div class="cards">
+   <div><h3><span class="n">1</span>The smallest factory is a prompt <span class="src">[n]</span></h3>
+    <blockquote>"Read GitHub issue #123 and the repository instructions before changing code. Implement only the stated acceptance criteria. Do not modify authentication, billing, migrations, or existing test assertions. Work in a branch and keep the diff reviewable. Run npm run lint, npm test, and npm run build. If a required check cannot run, stop and explain why. Open a draft pull request with the checks you ran, the remaining risks, and any decision a human still needs to make. Do not merge."</blockquote>
+    <p>It has a goal, non-goals, a stop condition, evidence, escalation and a merge boundary: a run contract in one paragraph.</p></div>
+   <div><h3><span class="n">2</span>The chaos loop <span class="src">[x]</span></h3>
+    <p>Claude broke a staging cluster on purpose for two weeks and fixed what fell over. It had to stop and ask before anything hard to undo, like a schema change, and keep two invariants: docs open almost instantly, and an acknowledged edit is never lost. One session coordinated sub-agents: about 11 at a time in the busiest week, 30 at the peak. Each pass: load, read telemetry, propose options, a person picks, write, review in a separate session, a person approves, deploy to staging.</p>
+    <p>One large doc went from about 3 GB of memory to about 180 MB, and the launch estimate dropped from over 500 pods to about 50. Inference was roughly <span class="result">$125,000</span> at list price; the author estimates a repeat at $3,000 to $10,000.</p></div>
+   <div><h3><span class="n">3</span>1,000 agents, one database <span class="src">[k]</span></h3>
+    <p>A lead agent and 999 helpers reproduced a formal proof of Fermat's Last Theorem in 28.7 hours. Early on, helpers judged 47 of 60 statements infeasible within budget; the team went on to prove most of them. Anthropic's takeaway: agents misjudge difficulty and give up, so human encouragement at those moments can help.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="pitfalls">
+ <div class="wrap">
+  <h2>Pitfalls</h2>
+  <ol class="steps">
+   <li><b>Fleet cosplay.</b> Running many agents to look productive. Scale to your review rate. <span class="src">[u] [t]</span></li>
+   <li><b>Summary substitution.</b> Accepting the agent's "done" message in place of evidence. <span class="src">[u]</span></li>
+   <li><b>Parallel writers on shared files.</b> Conflicts, duplicate work, mixed architecture. Serialise writes. <span class="src">[d] [c]</span></li>
+   <li><b>A goal you can't measure.</b> A loop told to "make the codebase more testable" has no stop condition. <span class="src">[u]</span></li>
+   <li><b>A third and fourth correction.</b> Fix the request instead. <span class="src">[m]</span></li>
+   <li><b>Everything dark.</b> Every switch set to dark ends in tearing it all down; every switch lit ends in a review bottleneck. Decide each one. <span class="src">[f]</span></li>
+   <li><b>Unattended work you can't resume.</b> A reclaimed cloud VM loses uncommitted work. <span class="src">[c]</span></li>
+   <li><b>Not stopping.</b> Five parallel agents asking questions brings decision fatigue. Set hard stopping points. <span class="src">[s]</span></li>
+  </ol>
+ </div>
+</section>
+
+<section class="band alt" id="differ">
+ <div class="wrap">
+  <h2>Where sources differ</h2>
+  <div class="diff">
+   <div><p><b>How many agents?</b> Anthropic's chaos loop ran up to 30 sub-agents, and a research run used 1,000. Addy says most people can review a low single digit. Factory serialises writes, and Stanford's lecture says start with one agent. <span class="src">[x] [k] [t] [d] [i]</span></p><p class="def">Default (Addy): as many writers as you can review, usually a few, each isolated. Parallelise reads freely. The big Anthropic runs had strong automatic checks and invariants.</p></div>
+   <div><p><b>Implement at low or medium effort?</b> Thariq implements at low and verifies at high. Addy's cost post says medium for well-scoped daily work and high when medium stalls. <span class="src">[e] [p]</span></p><p class="def">Default (Anthropic, both): medium for a scoped task. Use low when you plan to review and iterate quickly, and spend high effort on verification.</p></div>
+   <div><p><b>When to move up a model.</b> The cost post: if xhigh hits the same problem twice, switch. The model guide: past high, try the next model at a lower effort instead of more effort. <span class="src">[p] [w]</span></p><p class="def">Default: give it a check first, then one more effort level, then the bigger model at lower effort.</p></div>
+   <div><p><b>Who needs a factory?</b> Zach Lloyd: teams of about ten or more; solo developers stick to a local tool. Addy: the stock harness gets you far, and a factory pays off when handoffs and repeatable runs matter, whatever your size. <span class="src">[z] [n]</span></p><p class="def">Default (Addy): start with one good prompt and a goal; build a factory when you hit its specific needs.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="claude-code">
+ <div class="wrap">
+  <h2>In Claude Code</h2>
+  <ul class="plain">
+   <li><b><code>/loop</code></b> re-runs a prompt or command on an interval. <b><code>/goal</code></b> keeps going until your condition holds, with a fresh model judging if it's done. Hooks fire shell commands at points in the agent lifecycle; GitHub Actions keeps a loop running after you close the laptop. <span class="src">[l]</span></li>
+   <li><b>Effort and model:</b> <code>/effort medium</code>, <code>/effort status</code>, <code>/model</code>, and <code>/usage</code> for cost. Changing effort keeps your cache with an API key or subscription. <span class="src">[p]</span></li>
+   <li><b>Steering:</b> Esc to stop; <code>/rewind</code> rolls back code and conversation. <span class="src">[m]</span></li>
+   <li><b>Cloud:</b> <code>claude --cloud "..."</code> clones your remote at the current branch, so push first. Commits carry a <code>Claude-Session</code> trailer linking to the transcript. <span class="src">[c]</span></li>
+   <li><b><code>/ship</code> watch:</b> pushes at most 3 times for an issue, then reports what it tried. It needs its own checkout, so use a separate worktree for your next task. On Windows, <code>/ship</code> opens the PR and reviews, but the watch doesn't start. <span class="src">[g]</span></li>
+   <li><b>Skills you have installed:</b> <code>loop</code>, <code>schedule</code>, <code>superpowers:using-git-worktrees</code>, <code>superpowers:dispatching-parallel-agents</code>, <code>superpowers:subagent-driven-development</code>.</li>
+  </ul>
+  <h3>Prompts to copy</h3>
+  <div class="prompts">
+   <div class="prompt"><p>Implement only the acceptance criteria below. Don't touch auth, billing, migrations or existing test assertions. Run lint, tests and build. If a check can't run, stop and explain why. End with the checks you ran, the remaining risks and any decision I still need to make.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>Read-only: search the codebase and list every file that touches this feature, with one line on each. Don't edit anything.</p><button type="button" class="copy">Copy prompt</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="exercise" style="background:var(--ink);color:var(--bg)">
+ <div class="wrap">
+  <h2>Quick exercise · Cadence, about 15 min</h2>
+  <ol>
+   <li>Start Cadence with <code>npm run db:migrate; npm run db:seed; npm run dev</code> and open <code>http://localhost:5173</code>. Pick one small change to courses or progress tracking.</li>
+   <li>Write a run contract in five lines: goal, non-goals, stop condition (a command that passes), evidence, budget (say 20 minutes).</li>
+   <li>Start the agent in its own worktree with <code>/goal</code> set to your stop condition. In a second session, run the read-only prompt above on the same feature.</li>
+   <li>Watch the first minute. Count your corrections. If two fail, start fresh with a better prompt. If you correct the same thing twice, add a line to Cadence's <code>CLAUDE.md</code>.</li>
+   <li>When it stops, check <code>/usage</code> and answer: what changed, why is it safe, what happens if it's wrong? Checking it properly is lesson 6.</li>
+  </ol>
+ </div>
+</section>
+
+<section class="band alt" id="checklist">
+ <div class="wrap">
+  <div class="row"><h2>Checklist</h2><span><span class="count" id="count"></span> <button type="button" id="reset">Clear ticks</button></span></div>
+  <p class="phase">Before you start</p>
+  <ul class="check" id="list-before"></ul>
+  <p class="phase">Before you call it done</p>
+  <ul class="check" id="list-done"></ul>
+ </div>
+</section>
+
+<section class="band" id="sources">
+ <div class="wrap">
+  <h2>Sources</h2>
+  <ul class="plain srcs" id="srcs"></ul>
+  <p><b>Gaps worth a note:</b> a measured comparison of one agent vs. several on the same task in your own repo; how to set a good spend limit for a solo developer; merging parallel branches in practice.</p>
+  <p><a href="04-tdd.html">← Lesson 4: TDD</a> · <a href="index.html">Course index</a> · <a href="06-verification.html">Lesson 6: Verification →</a></p>
+  <footer>Source links open your local notes when this file is opened from the repo.</footer>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const before=[
+ ["Write the run contract.","Goal as an outcome, scope and non-goals, a measurable stop condition, evidence, when to escalate, and a budget.","u"],
+ ["Set autonomy by the checks you have.","Ask how fast you'd know it's wrong, how cleanly you can undo it, and what would prove it right.","u"],
+ ["Sort the work.","Isolated work can go to background agents. Work where the judgement is the work stays with you, one at a time.","t"],
+ ["One writer per checkout.","Give each writing agent its own worktree or branch and split tasks along file boundaries. Parallelise read-only work freely.","c, d"],
+ ["Set guardrails.","A turn or spend limit. For scheduled runs, cap at three to five times a normal run's cost.","m, a"],
+ ["Pick the effort level.","Medium for well-scoped work, low for mechanical changes. Make sure the agent has a check it can run.","p, w"],
+ ["Pilot first.","Run new or batch work on a few files, fix the prompt, and watch the first runs before leaving it alone.","m"]
+];
+const done=[
+ ["Steered early.","You watched the first minute and corrected as soon as it went off course.","m"],
+ ["Restarted after two failed corrections.","No third or fourth attempt in the same session. A fresh session with a better prompt.","m"],
+ ["Wrote down repeats.","Anything you corrected twice is now a line in CLAUDE.md; a repeated workflow is a skill.","m, q"],
+ ["Evidence, not a summary.","The agent showed checks it ran, independent of its own \"done\" message. Lesson 6 covers this in depth.","u"],
+ ["You can answer for it.","You can say what changed, why it was safe, and what happens if you're wrong.","o"],
+ ["Agents matched your review rate.","You didn't start more than you could review properly.","t"],
+ ["Cost looks normal.","The session cost is near your usual level; if not, read where the loop repeated.","p"]
+];
+const srcs=[
+ ["l","Loop engineering","Addy Osmani, Jun 2026","../notes/X/AddyOsmani/2026-06-08-loop-engineering.md"],
+ ["o","Own the outer loop","Addy Osmani, Jul 2026","../notes/X/AddyOsmani/2026-07-08-own-the-outer-loop.md"],
+ ["u","Agentic autonomy levels","Addy Osmani, Jul 2026","../notes/X/AddyOsmani/2026-07-03-agentic-autonomy-levels.md"],
+ ["t","The orchestration tax","Addy Osmani, May 2026","../notes/X/AddyOsmani/2026-05-28-the-orchestration-tax.md"],
+ ["f","Software factories, light and dark","Addy Osmani, Jul 2026","../notes/X/AddyOsmani/2026-07-21-software-factories-light-and-dark.md"],
+ ["n","Do you need a software factory?","Addy Osmani, Aug 2026","../notes/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md"],
+ ["m","Your coding agents made you a manager","Addy Osmani, Nov 2026","../notes/X/AddyOsmani/2026-11-08-your-coding-agents-made-you-a-manager.md"],
+ ["g","A practical guide to shipping with Claude Code","Addy Osmani, Nov 2026","../notes/X/AddyOsmani/2026-11-25-a-practical-guide-to-shipping-with-claude-code.md"],
+ ["a","Building effective agent automations","Anthropic, Oct 2026","../notes/claude/blog/2026-10-08-building-effective-agent-automations.md"],
+ ["c","Claude Code in the cloud","Anthropic, Oct 2026","../notes/claude/blog/2026-10-06-claude-code-in-the-cloud.md"],
+ ["x","The chaos loop behind the Claude Docs launch","Anthropic, Nov 2026","../notes/claude/blog/2026-11-17-chaos-loop-claude-docs-launch.md"],
+ ["k","Safely scaling multi-agent teams with Fable 5.2","Anthropic, Nov 2026","../notes/claude/blog/2026-11-09-safely-scaling-multi-agent-teams-with-fable-5-2.md"],
+ ["e","Spending your effort","Anthropic, Sep 2026","../notes/claude/blog/2026-09-25-spending-your-effort.md"],
+ ["p","What a task costs on Opus 5.5","Anthropic, Sep 2026","../notes/claude/blog/2026-09-25-what-a-task-costs-on-opus-5-5.md"],
+ ["w","Which Claude model should you build with?","Anthropic, Nov 2026","../notes/claude/blog/2026-11-09-which-claude-model-should-you-build-with.md"],
+ ["q","Auto memory (crash course notes)","Your notes","../notes/notes_for_crash_course/09-auto-memory.md"],
+ ["d","The multi-agent architecture that actually ships","Luke Alvoeiro, Factory","../notes/youtube/The Multi-Agent Architecture That Actually Ships — Luke Alvoeiro, Factory.md"],
+ ["z","How to build a software factory that improves itself","Zach Lloyd, Warp","../notes/youtube/How to Build a Software Factory That Improves Itself - Zach Lloyd, Warp.md"],
+ ["s","The true cost of AI coding","Scott Tolinski, Syntax","../notes/youtube/The True Cost of AI Coding — Scott Tolinski, Syntax.md"],
+ ["i","Multi-agent systems: when more agents help or hurt","Stanford CS329Z, Michael Ryan","../notes/Stanford_AI/06 - Multi-Agent Systems - When More Agents Help or Hurt - Stanford CS329Z Lecture 8 with Michael Ryan.md"],
+ ["r","讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab","third-party summary, in Chinese","../notes/X/Lauren/lauren-tan-let-ai-work.pdf"]
+];
+const KEY="ai101-l5-checks-v1";
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const render=(el,items,pre)=>{el.innerHTML=items.map((c,i)=>`<li><label><input type="checkbox" data-k="${pre}${i}"${saved[pre+i]?" checked":""}><span><b>${c[0]}</b> ${c[1]} <span class="src">[${c[2]}]</span></span></label></li>`).join("")};
+render(document.getElementById("list-before"),before,"b");
+render(document.getElementById("list-done"),done,"d");
+const boxes=()=>document.querySelectorAll("#checklist input[type=checkbox]");
+const count=document.getElementById("count");
+const tally=()=>{const all=boxes();let n=0;all.forEach(b=>{if(b.checked)n++});count.textContent=`${n} of ${all.length} ticked`};
+const save=()=>{const s={};boxes().forEach(b=>{if(b.checked)s[b.dataset.k]=1});try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}tally()};
+document.getElementById("checklist").addEventListener("change",save);
+document.getElementById("reset").addEventListener("click",()=>{boxes().forEach(b=>b.checked=false);save()});
+tally();
+document.getElementById("srcs").innerHTML=srcs.map(s=>`<li id="src-${s[0]}"><b>[${s[0]}]</b> <a href="${encodeURI(s[3])}">${s[1]}</a>, ${s[2]}<span class="path">${s[3]}</span>${s[4]?`<span class="path">${s[4]}</span>`:""}</li>`).join("");
+document.querySelectorAll(".src").forEach(el=>{if(/^\[[a-z0-9, ]+\]$/.test(el.textContent))el.innerHTML=el.textContent.replace(/[a-z0-9]+/g,k=>`<a href="#src-${k}">${k}</a>`)});
+document.querySelectorAll(".copy").forEach(btn=>btn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(btn.previousElementSibling.textContent);btn.textContent="Copied"}catch(e){btn.textContent="Select and copy"}setTimeout(()=>btn.textContent="Copy prompt",2000)}));
+}
+</script>
+</body>
+</html>

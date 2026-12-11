@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 101 Verification</title>
+<meta name="claude:search" content="Lesson 6 of an AI 101 course on building software with coding agents: verification, or evidence before claims. Verification vs validation, the path a change takes from cheap checks to a real run and evidence, a tickable done-checklist, why each practice matters, a toolbox of check types (end-to-end, property, differential, independent suites, repeated runs, formal) with examples, worked examples (flaky TtlCache race, Python-to-Rust shadow traffic, effort levels), keeping verifiers honest, pitfalls, a debugging loop, where sources disagree, Claude Code setup with a verify skill template, and a short exercise. Styled like a precision instrument: aluminium ground, black type, orange pointer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning reference, calm and exact
+   IDEA an inspection gauge: a change travels a fixed scale of gates before it may be called done
+   PICTURE the verification track: change → cheap checks → real run → evidence → done, with a return loop to debugging on failure
+   COLOUR aluminium ground, black ink, orange pointer for what matters; night #141517
+   TYPE Geist 500/700 for titles, Geist for text, Geist Mono for paths and commands
+   LAYOUT laptop: title and TL;DR across the top, track full width beneath; phone: track turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#0c0d0e,#ececee);--mute:light-dark(#55585e,#a3a6ad);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--acc2:light-dark(#b33700,#ff7a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.alt{background:var(--card)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-weight:700;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+h2{font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:0 0 14px}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:0 0 16px;font-size:14px;line-height:1.5}
+pre code{overflow-wrap:normal;font-size:1em}
+blockquote{margin:0 0 14px;padding:10px 16px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0;font-style:italic;max-width:52ch}
+a{color:var(--acc2)}
+.top{border-top:6px solid var(--ink)}
+.kicker{color:var(--mute);margin:0 0 6px}
+.tldr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:0 0 22px;padding:0;list-style:none}
+.tldr li{border-top:2px solid var(--ink);padding-top:10px}
+.tldr b{display:block;font-size:18px;margin-bottom:4px}
+.vv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}
+.vv div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.vv b{color:var(--acc2)}
+/* the track */
+.track{background:var(--ink);color:var(--bg)}
+.gauge{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin-top:8px}
+.gauge::before{content:"";position:absolute;left:10%;right:10%;top:23px;height:2px;background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.st{position:relative;text-align:center;padding:0 6px}
+.dot{width:48px;height:48px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;border:2px solid var(--bg);background:var(--ink);font-weight:700;position:relative}
+.st.done .dot{background:var(--acc);border-color:var(--acc);color:#000}
+.st b{display:block;font-size:17px}
+.st span{display:block;font-size:14px;opacity:.75}
+.loop{margin:26px 10% 0;border:2px dashed var(--acc);border-top:0;border-radius:0 0 14px 14px;padding:14px 18px 12px;text-align:center;font-size:15px}
+.loop b{color:light-dark(var(--acc),#b33700)}
+.trackcap{margin:22px 0 0;font-size:15px;opacity:.8;max-width:none}
+/* nav */
+.nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500}
+.nav a:hover,.nav a:focus-visible{background:var(--card);outline:2px solid var(--acc);outline-offset:-2px}
+/* checklist */
+.check{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+.check label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;cursor:pointer;min-height:44px}
+.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
+.check input:checked+span{color:var(--mute)}
+.check input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.phase{font-weight:500;color:var(--mute);margin:0 0 8px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:500;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.prompt button:focus-visible{outline-color:var(--bg)}
+.count{color:var(--mute)}
+.src{color:var(--mute);font-size:14px;white-space:nowrap}
+.jump{margin:18px 0 0}
+/* grids and cards */
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
+.why h3{margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cards>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.alt .cards>div{background:var(--bg)}
+.cards h3{margin-top:0}
+.cards .n{color:var(--acc2);font-weight:700;margin-right:6px}
+.result{font-family:"Geist Mono",ui-monospace,monospace;font-size:14px;background:var(--acc);color:#000;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:8px;margin:8px 0 14px}
+.alt table{background:var(--bg)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+.note{border-left:4px solid var(--acc);background:var(--card);padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 16px}
+ol.steps{padding-left:0;list-style:none;counter-reset:s;margin:0}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);font-weight:700;font-size:26px;line-height:1;color:var(--acc2)}
+.diff{display:grid;gap:14px}
+.diff div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.diff p{margin:0 0 8px}
+.def{font-weight:500}
+.prompts{display:grid;gap:10px}
+.prompt{display:flex;gap:12px;align-items:flex-start;background:var(--ink);color:var(--bg);padding:16px 18px;border-radius:8px;flex-wrap:wrap}
+.prompt p{margin:0;flex:1 1 300px}
+.prompt button{background:var(--acc);border-color:var(--acc);color:#000}
+ul.plain{padding-left:20px}
+ul.plain li{margin-bottom:10px}
+.srcs li{margin-bottom:10px}
+.path{display:block;color:var(--mute);font-size:13px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.tldr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.tldr,.why,.cards,.vv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .gauge{grid-template-columns:minmax(0,1fr);gap:18px}
+ .gauge::before{left:23px;right:auto;top:24px;bottom:24px;width:2px;height:auto}
+ .st{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;text-align:left;align-items:center;padding:0}
+ .dot{margin:0}
+ .loop{margin:20px 0 0;border-top:2px dashed var(--acc);border-radius:10px}
+ table{font-size:13px}th,td{padding:6px 4px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 8px}.stack td::before{content:attr(data-l) ": ";font-weight:700}
+}
+@media(prefers-reduced-motion:no-preference){.st.done .dot{animation:pulse 2.4s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 25%,transparent)}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <p class="kicker"><a href="index.html" style="color:inherit">← Course index</a> · AI 101 · Lesson 6</p>
+  <h1>Verification: evidence before claims</h1>
+  <ul class="tldr">
+   <li><b>Seen, not assumed</b>A change isn't done until something has run it and you've seen the evidence: screenshots, a test run, the app driving the real flow. "Looks right" is not evidence.</li>
+   <li><b>Cheap and automatic</b>A <code>verify</code> skill that boots and exercises your app, plus tests, build and lint before anything leaves your machine.</li>
+   <li><b>Honest checks</b>A change must never be able to edit the check that judges it, and every bug that slips through becomes a new check.</li>
+   <li><b>Fail into a loop</b>When verification fails: reproduce → hypothesise → test the hypothesis → fix → keep the reproduction as a test.</li>
+  </ul>
+  <div class="vv">
+   <div><b>Verification</b>: did we build it right? Tests pass, the flow works. <em>This lesson.</em></div>
+   <div><b>Validation</b>: did we build the right thing? Is it worth shipping, or should it be killed? Addy's goal is "10x <em>validated</em> production". <em><a href="08-shipping-and-validation.html">Lesson 8</a>.</em> <span class="src">[v]</span></div>
+  </div>
+ <p class="jump"><a href="#checklist">This lesson ends with a checklist you can tick off ↓</a></p>
+ </div>
+</header>
+
+<section class="band track" aria-label="The path a change takes">
+ <div class="wrap">
+  <div class="gauge">
+   <div class="st"><div class="dot">1</div><div><b>Change</b><span>agent edits code</span></div></div>
+   <div class="st"><div class="dot">2</div><div><b>Cheap checks</b><span>tests · build · types · lint</span></div></div>
+   <div class="st"><div class="dot">3</div><div><b>Real run</b><span>app started, flow exercised</span></div></div>
+   <div class="st"><div class="dot">4</div><div><b>Evidence</b><span>steps + screenshots</span></div></div>
+   <div class="st done"><div class="dot">✓</div><div><b>Done</b><span>you review evidence, not diffs</span></div></div>
+  </div>
+  <div class="loop"><b>Any gate fails</b> → debugging loop → back to Change. Three failed fixes: stop and look yourself.</div>
+  <p class="trackcap">Your job moves from reading every line to defining what "done" looks like and checking the evidence. That is what lets you delegate.</p>
+ </div>
+</section>
+
+<nav class="nav" aria-label="Sections"><div class="wrap">
+ <a href="#why">Why</a><a href="#toolbox">Toolbox</a><a href="#examples">Worked examples</a><a href="#honest">Honest verifiers</a><a href="#pitfalls">Pitfalls &amp; debugging</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+<section class="band alt" id="why">
+ <div class="wrap">
+  <h2>Why it works</h2>
+  <div class="why">
+   <div><h3>Verification is what lets you delegate</h3><p>Without it you must check every line yourself, so you can only run one or two agents. With it you can run dozens. Anthropic reports a separate grader checking against a rubric raised task success by up to 10 points. <span class="src">[a]</span></p></div>
+   <div><h3>Generation got cheap; checking didn't</h3><p>"We moved the speed of generation faster than we moved the speed of control." At 2x speed you can still read everything; at 10x your verification is the ceiling. "You can skip rungs, but you can't skip the checks." <span class="src">[o] [v]</span></p></div>
+   <div><h3>Autonomy follows verification</h3><p>A payment-engine refactor with strong tests, reviewer agents and a clean rollback can run with <em>more</em> autonomy than a docs task with no source of truth to check against. <span class="src">[u]</span></p></div>
+   <div><h3>Run the change; tests alone aren't enough</h3><p>The agent and its tests can share one misunderstanding. Factory found tests written after the code "confirm decisions rather than catch bugs". End-to-end failures come with a screenshot, not "Error: Timeout after 30s". <span class="src">[a] [f] [l]</span></p></div>
+   <div><h3>Flaky or slow checks train bad habits</h3><p>A flaky test teaches the agent to re-run instead of fix. A slow one gets run less. A verify step nobody trusts gets ignored: make it fast and reliable first. <span class="src">[a] [b]</span></p></div>
+   <div><h3>Checks are your quality bar</h3><p>At agent volume nobody reads everything, so quality comes from the gates: types, tests, lint, mutation testing, complexity limits, security scans. They should push back throughout the loop, not once at the end. <span class="src">[q]</span></p></div>
+   <div><h3>Thinking time buys verification</h3><p>At low effort Claude edited code before reproducing the bug. At high effort it reproduced the crash first and checked its test failed on half-finished fixes. Plan and build at low effort, verify at high. <span class="src">[e] [p]</span></p></div>
+   <div><h3>A tool beats a ritual</h3><p>"Double-check your work" is legacy prompting: current models decide when to verify on their own, and the ritual just costs tokens. Give the agent a <em>real</em> check to run instead. <span class="src">[n]</span></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="toolbox">
+ <div class="wrap">
+  <h2>The toolbox: kinds of checks</h2>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Kind</th><th>Use when</th><th>Example from your notes</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Kind"><b>End-to-end run</b></td><td data-l="Use when">Always, if you pick only one</td><td data-l="Example">"user adds item → checks out → sees confirmation", driven in a real browser <span class="src">[a]</span></td></tr>
+    <tr><td data-l="Kind"><b>Property test</b></td><td data-l="Use when">Logic with edge cases</td><td data-l="Example">round-trip <code>decode(encode(x)) = x</code>; "balance never negative"; a migration run twice = once <span class="src">[a]</span></td></tr>
+    <tr><td data-l="Kind"><b>Differential test</b></td><td data-l="Use when">Rewrites and migrations</td><td data-l="Example">Python → Rust API rewrite checked against live shadow traffic <span class="src">[k]</span></td></tr>
+    <tr><td data-l="Kind"><b>Existing independent suite</b></td><td data-l="Use when">Anything with a spec or prior suite</td><td data-l="Example">Bun's AOT compiler run against Bun, WebKit and Test262 suites <span class="src">[j]</span></td></tr>
+    <tr><td data-l="Kind"><b>Repeated runs</b></td><td data-l="Use when">Flaky or racy behaviour</td><td data-l="Example">full suite run 40 times in a row, 0 failures <span class="src">[c]</span></td></tr>
+    <tr><td data-l="Kind"><b>Formal verification</b></td><td data-l="Use when">Critical flows and algorithms</td><td data-l="Example">TLA+ for cross-device notifications; Lean for a virtualised list that must never flicker <span class="src">[l]</span></td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>End-to-end: give the agent hands and eyes</h3>
+  <p>The agent boots the app, drives it like a user, and reports what it saw: the Chrome extension or Chrome DevTools Protocol for web, an iOS/Android MCP for mobile, computer use for desktop, curl against a local server for backends. <span class="src">[a]</span></p>
+  <ul class="plain">
+   <li><b>A feature map as rubric.</b> A user-facing list of features, with paths, selectors, shortcuts and expected results, tells the agent what to exercise and what "correct" looks like. <span class="src">[a] [l]</span></li>
+   <li><b>Named verification skills at Anthropic:</b> <code>signup-flow-driver</code> (signup → email verify → onboarding in a headless browser, asserting state at each step), <code>checkout-verifier</code> (Stripe test cards, checks the invoice lands in the right state), <code>tmux-cli-driver</code> (CLIs that need a real terminal). Verification skills had "the most measurable impact" on output quality, worth an engineer spending a week on. <span class="src">[s]</span></li>
+   <li><b>It takes time, and that's fine.</b> In Factory's Missions, most wall-clock time goes to a validator clicking through the app, not to writing code. Building a Slack clone, validation <em>never</em> passed on the first try. <span class="src">[f]</span></li>
+  </ul>
+
+  <h3>Property tests: let a library find the edge cases</h3>
+  <p>You state something that must always hold, and a library (fast-check for JS/TS, Hypothesis for Python, proptest for Rust) throws thousands of generated inputs at it, unbiased by the agent's assumptions. Four properties almost every project has: <b>round-trip</b>, <b>invariants</b> (balance ≥ 0), <b>idempotency</b> (twice = once), <b>equivalence</b> (fast version = simple correct version). <span class="src">[a]</span></p>
+  <pre><code>// Example code written for this lesson (fast-check + Vitest)
+import fc from "fast-check";
+import { test } from "vitest";
+import { slugify } from "./slugify";
+
+test("slugify is idempotent", () =&gt; {
+  fc.assert(fc.property(fc.string(), (s) =&gt; slugify(slugify(s)) === slugify(s)));
+});</code></pre>
+
+  <h3>Differential tests: the old system is the oracle</h3>
+  <p>Run old and new on the same inputs and diff the results. Use random inputs or a sample of real traffic, normalise noise like whitespace, and keep a list of differences you approved. <span class="src">[a]</span></p>
+  <ul class="plain">
+   <li><b>Anthropic's API rewrite.</b> A small team rewrote the core Python API in Rust in about 5–6 months. A thin Python front door served live traffic and <em>shadowed</em> it to Rust, comparing request payloads and output token counts. Because that check was automatic, engineers didn't deeply read about 80% of the agent's PRs; they dug into the ~20% where outputs differed. <span class="src">[k]</span></li>
+   <li><b>Bun's compiler.</b> The same programs under JIT, AOT and untyped AOT must behave identically, plus a fuzzer that generates TypeScript programs. <span class="src">[j]</span></li>
+  </ul>
+
+  <h3>Independent suites beat self-written tests</h3>
+  <p>Tests the agent didn't write can't share its blind spots. Jarred Sumner shipped a multi-million-line agent-written compiler mainly by running suites that already existed. He also checked that the tests <em>actually catch</em> real bugs, and posted hourly scorecards so regressions surface when many changes land at once. <span class="src">[j]</span></p>
+  <p>The flip side: a weak verifier gets <em>worse</em> with more attempts. With false-positive unit tests, the more tries an agent gets, the likelier it passes with wrong code. <span class="src">[z]</span></p>
+ </div>
+</section>
+
+<section class="band alt" id="examples">
+ <div class="wrap">
+  <h2>Worked examples</h2>
+  <div class="cards">
+   <div><h3><span class="n">1</span>A flaky test, proven fixed <span class="src">[c]</span></h3>
+    <blockquote>"npm test fails maybe one run in four. Find the flaky test, fix the root cause in the code (not the test), and prove it by running the suite at least 30 times in a row."</blockquote>
+    <p>Claude found a race in <code>TtlCache.get</code>: the value was stored only after the loader finished, so a second <code>get</code> during a load called the loader again. It cached the in-flight promise, dropped the entry when a load failed, and ran the suite 40 times: <span class="result">runs=40 fails=0</span></p></div>
+   <div><h3><span class="n">2</span>Docs checked by running them <span class="src">[c]</span></h3>
+    <blockquote>"docs/API.md is out of date with src/server.js. Rewrite it so every endpoint, parameter, default and response shape matches the code. Start the server and run each curl example to check it."</blockquote>
+    <p>The check is that every example actually returns what the docs say.</p></div>
+   <div><h3><span class="n">3</span>Effort changes how hard it checks <span class="src">[e]</span></h3>
+    <p>Asked for an HTML sanitiser, a <b>low-effort</b> run (~2 min) wrote a filter in one pass and tested it on one hand-written page.</p>
+    <p>A <b>high-effort</b> run (~33 min) reviewed its own draft adversarially, read the parser's source for bugs, checked clean documents came back unchanged, ran a standard XSS suite and wrote a random-document fuzzer.</p></div>
+   <div><h3><span class="n">4</span>An auth migration that logs everyone out <span class="src">[h]</span></h3>
+    <p>In a multi-hour session you can't review every line. Pass/fail checkpoints (tests, builds, screenshots) catch the regression mid-flight instead of at the end.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="honest">
+ <div class="wrap">
+  <h2>Keeping your verifiers honest</h2>
+  <p>How the Claude Code team stops checks from rotting or being gamed. <span class="src">[a]</span></p>
+  <div class="cards">
+   <div><h3>Changes can't modify their own checks</h3><p>Code Review reads <code>REVIEW.md</code> from the base branch, never from the PR. A review of an out-of-date commit means nothing, so reviews run per commit.</p></div>
+   <div><h3>Code owners write the checks</h3><p>…and tune them until they flag what the owner would flag. A check that pulls in a human says <em>why</em>.</p></div>
+   <div><h3>Diff-triggered checklists</h3><p>A 39-item reliability checklist, each item with a trigger readable from a diff. Example: when session storage changes, "does <code>--resume</code> still load old transcripts that lack the new field?" Only the 3–10 matching items run.</p></div>
+   <div><h3>New gates start in observe mode</h3><p>A commit gate for sessions that ran no <code>/verify</code> or <code>/code-review</code> goes off → observe (log what <em>would</em> be blocked) → enforce. Every commit is stamped with how it was verified, including "none".</p></div>
+   <div><h3>Review the reviewers</h3><p>Track reverts, changes rejected before merge, and a size-matched set of changes that stayed clean. Stop tuning when the next gain would be overfitting the eval.</p></div>
+   <div><h3>Misses become rules, with proof</h3><p>A candidate rule must appear in ≥2 PRs and be visible from a diff; three agents try to disprove it, then a human approves. Or replay three bug finders on an incident PR: if two find it, the bug is detectable.</p></div>
+   <div><h3>Flaky tests</h3><p>No skipping, sleeps or retry-until-green. If the root cause can't be found, delete the test and write down why.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="pitfalls">
+ <div class="wrap">
+  <h2>Pitfalls</h2>
+  <ul class="plain">
+   <li><b>Green-check surrender.</b> "Is there evidence for my conclusion?" quietly becomes "did the check turn green?" A test written with the same mistake as the feature passes, and a green check proves only one property. <span class="src">[t]</span></li>
+   <li><b>Being the agent's test suite.</b> Taking "looks done" as confirmation means you do all the validation. Give the agent a mechanism with a definite pass/fail and ask for the result as proof. <span class="src">[m]</span></li>
+   <li><b>Code ratification.</b> Approving a large diff because tests are green and names look reasonable is not review. <span class="src">[m]</span></li>
+   <li><b>Autonomy as status.</b> Running agents "hotter" than your checks support. <span class="src">[u]</span></li>
+  </ul>
+
+  <h3 id="debug">When verification fails: the debugging loop</h3>
+  <p>Before you ask, write two or three sentences on what you think the problem is, then use the agent's answer to test your theory. <span class="src">[d]</span> Keep that guess out of the prompt: "change line 40, it's probably a missing BOM" narrows the agent's search to your idea. Give it the symptoms and compare its answer with your note. <span class="src">[r]</span></p>
+  <ol class="steps">
+   <li><div><b>Reproduce first.</b> Build a feedback loop that shows the bug and goes red on demand: a failing test, a script, a curl command. Shrink it until the smallest case still fails.</div></li>
+   <li><div><b>Read the actual errors and logs</b>, the full output, not the agent's summary of them.</div></li>
+   <li><div><b>Find the root cause before any fix</b>, with several competing explanations. One context window favours its first idea, so for hard bugs have separate agents form theories from different evidence (logs, code, data) and other agents try to knock them down. <span class="src">[w]</span> Instrument (logs, prints) to test them; don't guess-and-edit.</div></li>
+   <li><div><b>Fix once, at the cause</b>, in the code and not the test. Rerun the reproduction, keep it as a regression test and remove the temporary logging. For a flaky bug, prove it by running the suite at least 30 times in a row. <span class="src">[c]</span></div></li>
+  </ol>
+  <p class="note">The steps match Matt Pocock's <code>diagnosing-bugs</code> and Superpowers' <code>systematic-debugging</code> skills.</p>
+ </div>
+</section>
+
+<section class="band" id="differ">
+ <div class="wrap">
+  <h2>Where sources differ</h2>
+  <div class="diff">
+   <div><p><b>E2E first vs. unit tests first.</b> Anthropic: if you pick one kind, pick end-to-end. TDD skills (lesson 4) grow fast unit and integration tests one at a time.</p><p class="def">Default (Anthropic): use TDD to build the change and an end-to-end run to prove it. They aren't rivals.</p></div>
+   <div><p><b>Rules in markdown vs. enforced checks.</b> Anthropic turns misses into lines in <code>CLAUDE.md</code>/<code>REVIEW.md</code>. Lauren Tan calls prose rules unenforceable because they go stale, and prefers lint rules and executable checks. <span class="src">[l]</span></p><p class="def">Default (Anthropic): write the rule where it's cheapest now; move a rule that keeps getting broken into a hook or lint rule.</p></div>
+   <div><p><b>One reviewer vs. many.</b> Anthropic tunes one reviewer over several rounds. The dynamic-workflows post and Factory use separate verifiers, Factory even from a different model provider to avoid shared blind spots. <span class="src">[w] [f]</span></p><p class="def">Default: one tuned reviewer; add independent verifiers for rules it keeps missing. Lesson 7 goes deeper.</p></div>
+   <div><p><b>Read the code vs. trust the checks.</b> Anthropic's Rust rewrite left ~80% of PRs unread because shadow traffic verified them. Addy: once the stakes go up, <em>something</em> has to read the code; if it isn't you on every diff, it has to be the constraints. <span class="src">[k] [q]</span></p><p class="def">Default (Addy): skip reading only where an automatic check covers the behaviour; read the rest.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="claude-code">
+ <div class="wrap">
+  <h2>In Claude Code</h2>
+  <ul class="plain">
+   <li><b>The single most useful line in <code>CLAUDE.md</code></b> is the exact command that verifies a change. <span class="src">[m]</span></li>
+   <li><b><code>verify</code> skill.</b> Put it in <code>.claude/skills/verify/SKILL.md</code>, as close to the code as you can. Template from the notes <span class="src">[g]</span>, then have Claude run it several times and fix anything flaky:</li>
+  </ul>
+  <pre><code>---
+name: verify
+description: Run the web app and exercise a change end to end. Use before committing.
+---
+1. Start the stack with npm run dev:stack.
+2. Wait for /healthz on port 3000 to return 200.
+3. Sign in with the seeded test account.
+4. Exercise the changed flow in the browser and take a screenshot.
+5. Report the steps you ran and what you saw. Don't report success without them.</code></pre>
+  <ul class="plain">
+   <li><b>Browser verification:</b> the Claude in Chrome extension; for mobile, an iOS/Android MCP.</li>
+   <li><b>Enforce cheap checks:</b> a hook that runs tests when Claude finishes, or <code>/goal</code> with a passing test suite. <span class="src">[a]</span></li>
+   <li><b>Evidence in the PR.</b> Matt Pocock's <code>PR</code> skill attaches screenshots and scores "merge danger" by blast radius and one-way vs. two-way doors. <span class="src">[p]</span></li>
+   <li><b>Heavy proof in the cloud.</b> <code>claude --cloud</code> sessions don't tie up your machine, so ask for more: run the suite 200 times, bisect across 50 commits. <span class="src">[c]</span></li>
+   <li><b>Fresh-context review.</b> A separate Claude session (not the author) plus verification agents review every PR; human review is tiered by risk: 0 people for docs, 1 for normal changes, 2 for risky ones. <span class="src">[h]</span></li>
+   <li><b>Skills you have installed:</b> <code>superpowers:verification-before-completion</code>, <code>agent-skills:browser-testing-with-devtools</code>, <code>mattpocock-skills:diagnosing-bugs</code>, <code>superpowers:systematic-debugging</code>.</li>
+  </ul>
+  <h3>Prompts to copy</h3>
+  <div class="prompts">
+   <div class="prompt"><p>Before you say it's done: run the app, exercise the flow you changed, and show me the steps you ran and a screenshot. If a check fails three times, stop and tell me.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>Fix the root cause in the code, not the test, and prove it by running the suite 30 times in a row.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>Run the auth tests after, and continue until they pass.</p><button type="button" class="copy">Copy prompt</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="exercise" style="background:var(--ink);color:var(--bg)">
+ <div class="wrap">
+  <h2>Quick exercise · Cadence, about 15 min</h2>
+  <ol>
+   <li>Ask Claude to write <code>.claude/skills/verify/SKILL.md</code> for Cadence. It should run <code>npm run db:migrate; npm run db:seed; npm run dev</code>, open <code>http://localhost:5173</code>, visit one course page, screenshot it and report the steps it ran.</li>
+   <li>Run it twice. If it ever fails, fix the skill until it is reliable.</li>
+   <li><b>Stretch:</b> find one function in Cadence with a property (a formatter, a sort, a progress calculation) and ask Claude for a fast-check property test for it. Break the function on purpose and confirm the test goes red.</li>
+  </ol>
+ </div>
+</section>
+
+<section class="band alt" id="checklist">
+ <div class="wrap">
+  <div class="row"><h2>Checklist</h2><span><span class="count" id="count"></span> <button type="button" id="reset">Clear ticks</button></span></div>
+  <p class="phase">Before you start</p>
+  <ul class="check" id="list-before"></ul>
+  <p class="phase">Before you call a change done</p>
+  <ul class="check" id="list-done"></ul>
+ </div>
+</section>
+
+<section class="band" id="sources">
+ <div class="wrap">
+  <h2>Sources</h2>
+  <ul class="plain srcs" id="srcs"></ul>
+  <p><b>Gaps worth a note:</b> security verification (scans, secrets); mutation testing in practice (only named in [q]); a worked property-testing tutorial.</p>
+  <p><a href="05-implementation-loop.html">← Lesson 5: The implementation loop</a> · <a href="index.html">Course index</a> · <a href="07-code-review.html">Lesson 7: Code review →</a></p>
+  <footer>Source links open your local notes when this file is opened from the repo.</footer>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const before=[
+ ["Define \"done\" up front.","Name the command, test or screenshot that proves the task is finished before the agent starts. Decided afterwards, you'll rationalise any outcome.","t, c"]
+];
+const done=[
+ ["Run the real thing.","The agent started the app and exercised the changed flow end to end, for example in the browser via the Chrome extension.","a"],
+ ["Read the evidence before the summary.","Look at the command the agent ran and its output first, then its \"done\" message. \"Done ✅\" with no steps does not count.","t, b"],
+ ["Cheap checks first.","Tests, build, type check and lint pass locally before a PR.","a"],
+ ["The test would have caught the bug.","For a fix, the new test fails without the fix and passes with it.","e"],
+ ["No gaming.","The change didn't edit, skip or loosen the test or rule that judges it. No sleeps or retries added to make a flaky test pass.","a"],
+ ["Three strikes.","If a check still fails after 3 fix attempts, stop and look yourself. The approach is probably wrong.","a, g"],
+ ["Turn a miss into a rule.","If a bug got through, add a check, hook or line in CLAUDE.md/REVIEW.md so it can't happen twice. Prune old rules too.","a"]
+];
+const srcs=[
+ ["a","How the Claude Code team thinks about verification","Anthropic, Nov 2026","../notes/claude/blog/2026-11-16-how-the-claude-code-team-thinks-about-verification.md","Same article in your Addy notes: ../notes/X/AddyOsmani/2026-11-17-how-the-claude-code-team-thinks-about-verification.md"],
+ ["b","The work after you open a PR","Anthropic, Nov 2026","../notes/claude/blog/2026-11-24-the-work-after-you-open-a-pr.md"],
+ ["g","A practical guide to shipping with Claude Code","Addy Osmani, Nov 2026","../notes/X/AddyOsmani/2026-11-25-a-practical-guide-to-shipping-with-claude-code.md"],
+ ["c","Claude Code in the cloud","Anthropic, Oct 2026","../notes/claude/blog/2026-10-06-claude-code-in-the-cloud.md"],
+ ["s","Lessons from building Claude Code: how we use skills","Anthropic, Jun 2026","../notes/claude/blog/2026-06-03-lessons-from-building-claude-code-how-we-use-skills.md"],
+ ["e","Spending your effort","Anthropic, Sep 2026","../notes/claude/blog/2026-09-25-spending-your-effort.md"],
+ ["w","A harness for every task: dynamic workflows","Anthropic, Jun 2026","../notes/claude/blog/2026-06-02-a-harness-for-every-task-dynamic-workflows-in-claude-code.md"],
+ ["q","Agentic code quality","Addy Osmani, Aug 2026","../notes/X/AddyOsmani/2026-08-12-agentic-code-quality.md"],
+ ["t","Critical thinking when agents do the work","Addy Osmani, Nov 2026","../notes/X/AddyOsmani/2026-11-03-critical-thinking-when-agents-do-the-work.md"],
+ ["m","Your coding agents made you a manager","Addy Osmani, Nov 2026","../notes/X/AddyOsmani/2026-11-08-your-coding-agents-made-you-a-manager.md"],
+ ["v","Your ambition is your agent's bottleneck","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-02-your-ambition-is-your-agents-bottleneck.md"],
+ ["u","Agentic autonomy levels","Addy Osmani, Jul 2026","../notes/X/AddyOsmani/2026-07-03-agentic-autonomy-levels.md"],
+ ["o","Own the outer loop","Addy Osmani, Jul 2026","../notes/X/AddyOsmani/2026-07-08-own-the-outer-loop.md"],
+ ["l","All code is slop (except mine)","Lauren Tan","../notes/youtube/All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI.md"],
+ ["j","How to ship millions of lines of agent-written code","Jarred Sumner","../notes/youtube/How to Ship Millions of Lines of Agent-Written Code — Jarred Sumner, Anthropic.md"],
+ ["k","How Anthropic builds software in 2026","Katelyn Lesse","../notes/youtube/How Anthropic builds software in 2026 with Katelyn Lesse.md"],
+ ["f","The multi-agent architecture that actually ships","Luke Alvoeiro, Factory","../notes/youtube/The Multi-Agent Architecture That Actually Ships — Luke Alvoeiro, Factory.md"],
+ ["h","Rethinking Claude Code best practices","Lydia Hallie","../notes/youtube/Rethinking Claude Code Best Practices — Lydia Hallie, Anthropic.md"],
+ ["p","How to actually code with AI","Matt Pocock","../notes/youtube/How to Actually Code with AI (ft. Matt Pocock)_v2.md"],
+ ["n","Your old prompts are making Claude worse","Lance Martin","../notes/youtube/Your Old Prompts Are Making Claude Worse - Lance Martin, Anthropic.md"],
+ ["z","Building and evaluating AI agents","Sayash Kapoor","../notes/youtube/Building and evaluating AI Agents — Sayash Kapoor, AI Snake Oil.md"],
+ ["d","Don't outsource the learning","Addy Osmani, May 2026","../notes/X/AddyOsmani/2026-05-17-dont-outsource-the-learning.md"],
+ ["r","讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab","third-party summary, in Chinese","../notes/X/Lauren/lauren-tan-let-ai-work.pdf"]
+];
+const KEY="ai101-l6-checks-v2";
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const render=(el,items,pre)=>{el.innerHTML=items.map((c,i)=>`<li><label><input type="checkbox" data-k="${pre}${i}"${saved[pre+i]?" checked":""}><span><b>${c[0]}</b> ${c[1]} <span class="src">[${c[2]}]</span></span></label></li>`).join("")};
+render(document.getElementById("list-before"),before,"b");
+render(document.getElementById("list-done"),done,"d");
+const boxes=()=>document.querySelectorAll("#checklist input[type=checkbox]");
+const count=document.getElementById("count");
+const tally=()=>{const all=boxes();let n=0;all.forEach(b=>{if(b.checked)n++});count.textContent=`${n} of ${all.length} ticked`};
+const save=()=>{const s={};boxes().forEach(b=>{if(b.checked)s[b.dataset.k]=1});try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}tally()};
+document.getElementById("checklist").addEventListener("change",save);
+document.getElementById("reset").addEventListener("click",()=>{boxes().forEach(b=>b.checked=false);save()});
+tally();
+document.getElementById("srcs").innerHTML=srcs.map(s=>`<li id="src-${s[0]}"><b>[${s[0]}]</b> <a href="${encodeURI(s[3])}">${s[1]}</a>, ${s[2]}<span class="path">${s[3]}</span>${s[4]?`<span class="path">${s[4]}</span>`:""}</li>`).join("");
+document.querySelectorAll(".src").forEach(el=>{if(/^\[[a-z0-9, ]+\]$/.test(el.textContent))el.innerHTML=el.textContent.replace(/[a-z0-9]+/g,k=>`<a href="#src-${k}">${k}</a>`)});
+document.querySelectorAll(".copy").forEach(btn=>btn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(btn.previousElementSibling.textContent);btn.textContent="Copied"}catch(e){btn.textContent="Select and copy"}setTimeout(()=>btn.textContent="Copy prompt",2000)}));
+}
+</script>
+</body>
+</html>

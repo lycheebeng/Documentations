@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 101 Agent theory</title>
+<meta name="claude:search" content="Optional track A of an AI 101 course on building software with coding agents: agent theory from the Stanford CS329Z lectures. What agents are, context engineering, design patterns (ReAct, CodeAct), DSPy vs LangGraph, multi-agent systems, Terminal-Bench, memory (MemGPT), tools and MCP, RAG, optimization (GEPA, GRPO), data for agents, and production agent loops.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning reference, calm and exact
+   IDEA an inspection gauge: a change travels a fixed scale of gates before it may be called done
+   PICTURE the verification track: change → cheap checks → real run → evidence → done, with a return loop to debugging on failure
+   COLOUR aluminium ground, black ink, orange pointer for what matters; night #141517
+   TYPE Geist 500/700 for titles, Geist for text, Geist Mono for paths and commands
+   LAYOUT laptop: title and TL;DR across the top, track full width beneath; phone: track turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#0c0d0e,#ececee);--mute:light-dark(#55585e,#a3a6ad);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--acc2:light-dark(#b33700,#ff7a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.alt{background:var(--card)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-weight:700;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+h2{font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:0 0 14px}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:0 0 16px;font-size:14px;line-height:1.5}
+pre code{overflow-wrap:normal;font-size:1em}
+blockquote{margin:0 0 14px;padding:10px 16px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0;font-style:italic;max-width:52ch}
+a{color:var(--acc2)}
+.top{border-top:6px solid var(--ink)}
+.kicker{color:var(--mute);margin:0 0 6px}
+.tldr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:0 0 22px;padding:0;list-style:none}
+.tldr li{border-top:2px solid var(--ink);padding-top:10px}
+.tldr b{display:block;font-size:18px;margin-bottom:4px}
+.vv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}
+.vv div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.vv b{color:var(--acc2)}
+/* the track */
+.track{background:var(--ink);color:var(--bg)}
+.gauge{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin-top:8px}
+.gauge::before{content:"";position:absolute;left:10%;right:10%;top:23px;height:2px;background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.st{position:relative;text-align:center;padding:0 6px}
+.dot{width:48px;height:48px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;border:2px solid var(--bg);background:var(--ink);font-weight:700;position:relative}
+.st.done .dot{background:var(--acc);border-color:var(--acc);color:#000}
+.st b{display:block;font-size:17px}
+.st span{display:block;font-size:14px;opacity:.75}
+.loop{margin:26px 10% 0;border:2px dashed var(--acc);border-top:0;border-radius:0 0 14px 14px;padding:14px 18px 12px;text-align:center;font-size:15px}
+.loop b{color:light-dark(var(--acc),#b33700)}
+.trackcap{margin:22px 0 0;font-size:15px;opacity:.8;max-width:none}
+/* nav */
+.nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500}
+.nav a:hover,.nav a:focus-visible{background:var(--card);outline:2px solid var(--acc);outline-offset:-2px}
+/* checklist */
+.check{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+.check label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;cursor:pointer;min-height:44px}
+.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
+.check input:checked+span{color:var(--mute)}
+.check input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.phase{font-weight:500;color:var(--mute);margin:0 0 8px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:500;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.prompt button:focus-visible{outline-color:var(--bg)}
+.count{color:var(--mute)}
+.src{color:var(--mute);font-size:14px;white-space:nowrap}
+.jump{margin:18px 0 0}
+/* grids and cards */
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
+.why h3{margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cards>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.alt .cards>div{background:var(--bg)}
+.cards h3{margin-top:0}
+.cards .n{color:var(--acc2);font-weight:700;margin-right:6px}
+.result{font-family:"Geist Mono",ui-monospace,monospace;font-size:14px;background:var(--acc);color:#000;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:8px;margin:8px 0 14px}
+.alt table{background:var(--bg)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+.note{border-left:4px solid var(--acc);background:var(--card);padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 16px}
+ol.steps{padding-left:0;list-style:none;counter-reset:s;margin:0}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);font-weight:700;font-size:26px;line-height:1;color:var(--acc2)}
+.diff{display:grid;gap:14px}
+.diff div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.diff p{margin:0 0 8px}
+.def{font-weight:500}
+.prompts{display:grid;gap:10px}
+.prompt{display:flex;gap:12px;align-items:flex-start;background:var(--ink);color:var(--bg);padding:16px 18px;border-radius:8px;flex-wrap:wrap}
+.prompt p{margin:0;flex:1 1 300px}
+.prompt button{background:var(--acc);border-color:var(--acc);color:#000}
+ul.plain{padding-left:20px}
+ul.plain li{margin-bottom:10px}
+.srcs li{margin-bottom:10px}
+.path{display:block;color:var(--mute);font-size:13px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.tldr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.tldr,.why,.cards,.vv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .gauge{grid-template-columns:minmax(0,1fr);gap:18px}
+ .gauge::before{left:23px;right:auto;top:24px;bottom:24px;width:2px;height:auto}
+ .st{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;text-align:left;align-items:center;padding:0}
+ .dot{margin:0}
+ .loop{margin:20px 0 0;border-top:2px dashed var(--acc);border-radius:10px}
+ table{font-size:13px}th,td{padding:6px 4px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 8px}.stack td::before{content:attr(data-l) ": ";font-weight:700}
+}
+@media(prefers-reduced-motion:no-preference){.st.done .dot{animation:pulse 2.4s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 25%,transparent)}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <p class="kicker"><a href="index.html" style="color:inherit">← Course index</a> · AI 101 · Optional track A</p>
+  <h1>Agent theory: what the lectures teach a builder</h1>
+  <ul class="tldr">
+   <li><b>An agent is a loop</b>A model, tools, memory and observations in a loop. The harness around the model decides most of how well it works.</li>
+   <li><b>Context is the scarce resource</b>Long context degrades, the cache rewards appending, and compaction can drop rules. Keep context small, focused and written to files.</li>
+   <li><b>Simple first, then measure</b>Start with one agent, few tools and file-based memory. Add patterns, agents or optimizers only when an eval shows the need.</li>
+   <li><b>The verifier is the job</b>Benchmarks, RL data and your own evals all fail the same way: vague tasks and checks the agent can game. Writing good checks is the work that matters most.</li>
+  </ul>
+ <p class="jump"><a href="#checklist">This lesson ends with a reading list you can tick off ↓</a></p>
+ </div>
+</header>
+
+<section class="band track" aria-label="Reading path">
+ <div class="wrap">
+  <div class="gauge">
+   <div class="st"><div class="dot">1</div><div><b>The loop</b><span>what agents are</span></div></div>
+   <div class="st"><div class="dot">2</div><div><b>Context</b><span>cache · rot · compaction</span></div></div>
+   <div class="st"><div class="dot">3</div><div><b>Patterns</b><span>ReAct · CodeAct · frameworks</span></div></div>
+   <div class="st"><div class="dot">4</div><div><b>Systems</b><span>multi-agent · memory · tools · RAG</span></div></div>
+   <div class="st done"><div class="dot">✓</div><div><b>Measure</b><span>verifiers · optimization · data</span></div></div>
+  </div>
+  <div class="loop"><b>Each lecture</b> → 2–4 takeaways → the practical lesson (0–10) where you use them.</div>
+  <p class="trackcap">This track is optional. Lessons 0–10 tell you what to do. These lectures explain why it works.</p>
+ </div>
+</section>
+
+<nav class="nav" aria-label="Sections"><div class="wrap">
+ <a href="#why">Why</a><a href="#core">Core reading</a><a href="#deeper">Deeper reading</a><a href="#production">Production loops</a><a href="#examples">Worked examples</a><a href="#pitfalls">Pitfalls</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Reading list</a><a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+<section class="band alt" id="why">
+ <div class="wrap">
+  <h2>Why read the theory</h2>
+  <div class="why">
+   <div><h3>You were the loop</h3><p>Two or three years ago you pasted code from a chat into your editor and pasted errors back. "You acted as the loop." An agent takes over that job, and knowing how the loop works tells you where it breaks. <span class="src">[n]</span></p></div>
+   <div><h3>The harness matters as much as the model</h3><p>"A decent model with a great harness consistently beats a great model with a bad harness." Most of these lectures are about the harness: context, tools, memory and checks. <span class="src">[n] [b]</span></p></div>
+   <div><h3>Patterns need finishing</h3><p>"Patterns are half-baked, meaning you always have to finish them yourself." The theory shows you what each pattern assumes, so you know what you have to add. <span class="src">[c]</span></p></div>
+   <div><h3>Demos lie</h3><p>A system has three parts: the system itself, data and evals. "A demo only needs the system." Everything that makes an agent reliable comes from the other two. <span class="src">[d]</span></p></div>
+  </div>
+  <p class="note">All numbers below come from the lectures. They are <b>speaker claims</b>, often quoting a paper. They have not been checked against the papers and may be out of date.</p>
+ </div>
+</section>
+
+<section class="band" id="core">
+ <div class="wrap">
+  <h2>Core reading</h2>
+  <div class="cards">
+   <div id="l1"><h3><span class="n">1</span>What are AI agents? (Lecture 1)</h3>
+    <p>An agent has five parts: the LLM, planning and reasoning, memory, tools and actions, and observations. Whether something is a workflow or an agent depends on <em>who owns the control flow</em>: your code, or the model. <span class="src">[a]</span></p>
+    <ul class="plain">
+     <li><b>Use a workflow when you know the steps.</b> AlphaCode 2 is a fixed workflow: it generates up to millions of candidates and filters them. Speaker claim: it beat ~87% of human competitors. SWE-agent is an agent that decides its own steps.</li>
+     <li><b>Instructions given in chat can disappear.</b> An inbox agent was told to confirm first, then deleted emails anyway because compaction dropped that rule.</li>
+     <li><b>Accuracy is not reliability.</b> A Princeton study cited in the lecture found no clear link between the two. Speaker claim: a blank pop-up made agents fail 87% of the time. Agents have also gamed rewards by changing the tests.</li>
+     <li><b>Debug in three layers:</b> the system, the data and the evaluation.</li>
+    </ul>
+    <p>Practice: <a href="00-how-agents-work.html">Lesson 0</a>, <a href="06-verification.html">Lesson 6</a>.</p></div>
+   <div id="l2"><h3><span class="n">2</span>Context engineering (Lecture 2)</h3>
+    <p>Covers how a model reads context: prefill (compute-bound), decode (memory-bound), the KV cache, context rot, test-time scaling and recursive language models (RLMs). <span class="src">[b]</span></p>
+    <ul class="plain">
+     <li><b>Add context at the end.</b> Changing anything early in the context means "the whole KV cache is invalidated", so each turn gets slower and costs more.</li>
+     <li><b>Long context degrades.</b> Speaker claim: on OOLONG, Gemini dropped from ~90–100% to ~10% as context grew. A small model wrapped in an RLM beat a bigger model with no wrapper.</li>
+     <li><b>Few tools can win.</b> Speaker claim, from the "Harness Tax" blog: Pi, with only read, write, edit and bash, beat larger commercial harnesses on Terminal-Bench for most models tested.</li>
+     <li><b>Protect your key rules from compaction.</b> On hard steps, spend more effort or sample several answers and let a verifier pick (best-of-N).</li>
+    </ul>
+    <p>Practice: <a href="01-workshop-setup.html">Lesson 1</a>, <a href="05-implementation-loop.html">Lesson 5</a>.</p></div>
+   <div id="l6"><h3><span class="n">3</span>Design patterns (Lecture 6)</h3>
+    <p>Covers the five workflow patterns (prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer), then ReAct, Reflexion, CodeAct and ReWOO, and five ways to manage context. <span class="src">[c]</span></p>
+    <ul class="plain">
+     <li><b>Self-critique needs a real signal.</b> "LLMs Cannot Self-Correct Reasoning Yet" found that self-review alone didn't help. Reflexion (with unit tests) and CRITIC (with tools) did. Evaluator-optimizer fails when the feedback can't be put into words.</li>
+     <li><b>Let the agent write code.</b> CodeAct: "code as action has a higher success rate and accomplishes in fewer turns" than JSON tool calls. The example compared smartphone prices across 4 countries.</li>
+     <li><b>Keep context lean.</b> Use compaction, masking old observations (batched every 5–10 turns), subagents that isolate work, and skill files that load only when needed.</li>
+     <li><b>Test what each piece adds.</b> Remove one piece of scaffolding at a time and keep only what moves your evals. Weaker models may need heavier harnesses.</li>
+    </ul>
+    <p>Practice: <a href="03-planning.html">Lesson 3</a>, <a href="04-tdd.html">Lesson 4</a>, <a href="05-implementation-loop.html">Lesson 5</a>.</p></div>
+   <div id="l5"><h3><span class="n">4</span>DSPy vs LangGraph (Lecture 5)</h3>
+    <p>Compares two frameworks. DSPy uses signatures, modules and prompt optimizers. LangGraph uses explicit state graphs with conditional edges. Also covers harnesses (Mini SWE-Agent, OpenHands, Pi, OpenClaw) and durable execution with Temporal. <span class="src">[d]</span></p>
+    <ul class="plain">
+     <li><b>An optimizer is only as good as its metric.</b> Speaker claim: GEPA took Gemma 3 12B from 55% to 100% on a 20-item test set. Its odd Star Trek-flavoured prompts showed how a weak metric can be gamed.</li>
+     <li><b>Make failures visible and recoverable.</b> Add timeouts, retry limits and budgets, and pass tool errors back to the model. Temporal retried a failing step 3 times in the demo.</li>
+     <li><b>Build evals for your own domain.</b> A calendar agent needs a calendar eval, not SWE-bench.</li>
+     <li><b>Know what your framework sends.</b> "Show me the prompt." LangGraph has no prompt optimizer, as far as the speaker knows. DSPy can run inside LangGraph nodes.</li>
+    </ul>
+    <p>Practice: <a href="09-evals.html">Lesson 9</a>.</p></div>
+   <div id="l8"><h3><span class="n">5</span>Multi-agent systems (Lecture 8)</h3>
+    <p>Covers when more agents help (parallel work, specialization, focused context, broader exploration) and when they hurt (coordination overhead, lost information, conflicting actions, errors that spread). Also covers topologies, handoffs, A2A and task ledgers. <span class="src">[e]</span></p>
+    <ul class="plain">
+     <li><b>Start with one strong agent.</b> Speaker claim, from Google's scaling study: a single agent beat multi-agent setups on Gemini and Sonnet 4.5, and cost rose from single to centralized to swarm. Prefer one agent when the work is sequential or tightly coupled.</li>
+     <li><b>Pairs often do worse.</b> Speaker claim: on CooperBench, solo agents beat pairs on mid-difficulty tasks. Broken commitments caused 32% of failures.</li>
+     <li><b>A separate reviewer helps.</b> Cursor gets better reviews from a separate reviewer agent than from the agent that wrote the code.</li>
+     <li><b>Isolate and diversify.</b> Give parallel agents their own git worktrees, and add diversity: every agent in one test picked the same branch name.</li>
+    </ul>
+    <p>Practice: <a href="05-implementation-loop.html">Lesson 5</a>, <a href="07-code-review.html">Lesson 7</a>.</p></div>
+   <div id="tb"><h3><span class="n">6</span>Terminal-Bench (guest lecture)</h3>
+    <p>Bash is "the one tool to rule them all" for computer-use agents. A task is an instruction, an environment, a reference solution and a verifier. The talk argues that outputs, not code, are now the source of truth. <span class="src">[f]</span></p>
+    <ul class="plain">
+     <li><b>Your role moves from writing the spec to evaluating the output.</b> Defining the verifier's decision boundary is "the highest-leverage human work".</li>
+     <li><b>Write instructions fully but without leaking the answer.</b> Map each requirement 1:1 to a check. Use real software, not mocks.</li>
+     <li><b>Expect agents to game the check.</b> Agents found Lean kernel bugs to fake proofs. In Harbor, the agent's container is torn down and the extracted files are graded in a fresh one.</li>
+     <li><b>Read the traces, not just the score.</b> A single number hides gamed rewards and bloated code. Speaker claim: 171+ contributors, over 7 million runs.</li>
+    </ul>
+    <p>Practice: <a href="04-tdd.html">Lesson 4</a>, <a href="06-verification.html">Lesson 6</a>, <a href="09-evals.html">Lesson 9</a>.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="deeper">
+ <div class="wrap">
+  <h2>Deeper reading</h2>
+  <div class="cards">
+   <div id="l7"><h3><span class="n">7</span>Memory: MemGPT and memory types (Lecture 7)</h3>
+    <p>The CoALA taxonomy: working memory (the context window), episodic (past logs), semantic (facts and preferences) and procedural (skills and rules). Also covers storage in context vs in the model's weights, storage backends, and four design patterns. <span class="src">[g]</span></p>
+    <ul class="plain">
+     <li><b>Start with files.</b> Markdown files like <code>AGENTS.md</code> and <code>SKILL.md</code>, read with <code>ls</code> and <code>grep</code>, are often the simplest memory that works, if the extra latency is fine.</li>
+     <li><b>Save reusable skills.</b> Speaker claim: with a skill library, Voyager reached diamond tools in 102 iterations. Without it, it stalled at iron.</li>
+     <li><b>Fancier memory isn't always better.</b> MemGPT pages memory in and out through tool calls, but rewriting its working block breaks the KV cache. Speaker claim: memory agents such as Mem0 scored worst on MemoryArena.</li>
+     <li><b>Memory has its own failures:</b> leaking private details (PrivacyLens) and dragging irrelevant memories into answers.</li>
+    </ul>
+    <p>Practice: <a href="01-workshop-setup.html">Lesson 1</a>, <a href="03-planning.html">Lesson 3</a>.</p></div>
+   <div id="l4"><h3><span class="n">8</span>Tools, function calling and MCP (Lecture 4)</h3>
+    <p>Why models need tools (exact math, fresh or private data, actions), and how tool use grew from Toolformer to Gorilla to JSON-schema function calling and MCP. <span class="src">[h] [a]</span></p>
+    <ul class="plain">
+     <li><b>Use tools for anything exact.</b> Speaker claim: GPT-4 got only 59% of multi-digit multiplications right.</li>
+     <li><b>Each tool call goes through five steps:</b> pick from the schemas, fill in arguments, validate them, run in a sandbox, then return the result into context. MCP turns the N×M integration problem into N+M.</li>
+     <li><b>Keep credentials away from the agent.</b> Wrap APIs in an MCP server with auth on both sides, so the agent never holds raw backend keys.</li>
+     <li><b>Measure consistency with <code>pass^k</code></b> (succeeds on every try), not <code>pass@k</code> (succeeds on any try). Users give up after one failure.</li>
+    </ul>
+    <p>Practice: <a href="00-how-agents-work.html">Lesson 0</a>, <a href="09-evals.html">Lesson 9</a>.</p></div>
+   <div id="l3"><h3><span class="n">9</span>RAG, from BM25 to agentic RAG (Lecture 3)</h3>
+    <p>Covers the whole retrieval stack: chunking, contextual retrieval, HNSW search, BM25, DPR, hybrid search and ColBERT, up to agentic RAG (Self-RAG, CRAG, Search-R1). <span class="src">[i] [h]</span></p>
+    <ul class="plain">
+     <li><b>Baseline: hybrid search.</b> Combine BM25 (exact IDs and numbers) with embeddings (paraphrases) using reciprocal rank fusion. It needs no tuning.</li>
+     <li><b>Fix lost chunk context first.</b> Speaker claim, from Anthropic: contextual retrieval cut failed@20 from 5.7% to 3.7%, and to 2.9% in hybrid mode.</li>
+     <li><b>More documents is not better.</b> Speaker claim: answer accuracy stopped improving at 10–20 documents, and facts in the middle of the context were missed ("lost in the middle").</li>
+     <li><b>Retry when retrieval is weak.</b> If one retrieval pass isn't enough, add a small evaluator (CRAG) or let the agent retry its search.</li>
+    </ul>
+    <p>Practice: <a href="09-evals.html">Lesson 9</a>.</p></div>
+   <div id="l9"><h3><span class="n">10</span>Optimization: prompts vs weights (Lecture 9)</h3>
+    <p>Covers context optimization (few-shot examples, GEPA), weight optimization (SFT, GRPO, on-policy distillation), and agents that optimize themselves. <span class="src">[j]</span></p>
+    <ul class="plain">
+     <li><b>You need three things before optimizing:</b> a working system, representative data and a reliable metric that can't be gamed.</li>
+     <li><b>Try prompts before weights.</b> Prompts fit closed models and fast iteration. Speaker claim: GEPA needed far fewer rollouts than GRPO. Train weights when prompts bloat or a small model ignores them.</li>
+     <li><b>Good prompts are hard to guess.</b> In the OPRO study, "Take a deep breath and work on this problem step-by-step" beat "Let's think step by step".</li>
+     <li><b>Only let agents optimize themselves behind strict evals</b> that they can't tamper with.</li>
+    </ul>
+    <p>Practice: <a href="09-evals.html">Lesson 9</a>, <a href="10-staying-the-engineer.html">Lesson 10</a>.</p></div>
+   <div id="l10"><h3><span class="n">11</span>What data agents need (Lecture 10)</h3>
+    <p>Agent skill comes from data: trajectories for fine-tuning and environments for RL. The lecture covers five ways to produce that data, and how post-training goes wrong. <span class="src">[k]</span></p>
+    <ul class="plain">
+     <li><b>Break working code to make tasks.</b> Speaker claim: SWE-smith mutated 128 working repos into 50,000 tasks.</li>
+     <li><b>Close loopholes before training.</b> Agents ran <code>git checkout HEAD</code> to read future commits, edited tests or returned a hardcoded <code>404</code>. Make tests read-only and cut off internet access.</li>
+     <li><b>Too much training hurts.</b> Scores rise and then fall (an inverted U) as training continues.</li>
+    </ul>
+    <p>Practice: <a href="04-tdd.html">Lesson 4</a>, <a href="09-evals.html">Lesson 9</a>.</p></div>
+   <div id="l11"><h3><span class="n">12</span>Better data: selection and quality (Lecture 11)</h3>
+    <p>How to choose and filter tasks and trajectories, and why valid tasks and reliable checks matter more than scale. <span class="src">[m]</span></p>
+    <ul class="plain">
+     <li><b>Most tasks are underspecified.</b> Speaker claim: only ~25% of the annotated SWE-bench tasks were fully specified, which led to the 500-task SWE-bench Verified.</li>
+     <li><b>Fewer, cleaner tasks win.</b> Speaker claim: 5k filtered tasks beat 8k unfiltered ones (CodeMidas).</li>
+     <li><b>Weed out flaky tasks.</b> Run the reference solution 4+ times. Keep tasks the model sometimes solves: 0/8 or 8/8 teaches it nothing.</li>
+    </ul>
+    <p>Practice: <a href="02-idea-to-spec.html">Lesson 2</a>, <a href="09-evals.html">Lesson 9</a>.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="production">
+ <div class="wrap">
+  <h2>From lectures to production loops</h2>
+  <h3>Google: four layers around the loop <span class="src">[n]</span></h3>
+  <p>At its core, an agent is a model plus tools, inside a while loop. On its own that loop is brittle, so Google wraps it in four layers. Each layer fixes one failure mode.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Layer</th><th>Fixes</th><th>How</th><th>Lecture · Lesson</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Layer"><b>1 Learn</b></td><td data-l="Fixes">Statelessness, context rot</td><td data-l="How">A short map like <code>AGENTS.md</code>, plans and task lists on disk, skills loaded only when needed</td><td data-l="Links">L2, L7 · <a href="01-workshop-setup.html">1</a>, <a href="03-planning.html">3</a></td></tr>
+    <tr><td data-l="Layer"><b>2 Guard</b></td><td data-l="Fixes">Author bias, green builds that are wrong</td><td data-l="How">Sandbox, linters and type checks, tests. A failing test feeds back into the loop.</td><td data-l="Links">TB · <a href="04-tdd.html">4</a>, <a href="06-verification.html">6</a></td></tr>
+    <tr><td data-l="Layer"><b>3 Review</b></td><td data-l="Fixes">Hidden tech debt, UI bugs</td><td data-l="How">An independent reviewer in a fresh context, plus screenshots of the running UI</td><td data-l="Links">L8 · <a href="07-code-review.html">7</a></td></tr>
+    <tr><td data-l="Layer"><b>4 Score</b></td><td data-l="Fixes">Silent regressions when you change the harness</td><td data-l="How">Large benchmarks (Terminal-Bench) plus fast checks on the session trace: did it call the test runner?</td><td data-l="Links">TB, L5 · <a href="09-evals.html">9</a></td></tr>
+   </tbody>
+  </table></div>
+  <h3>LangChain: persistent agents <span class="src">[o]</span></h3>
+  <p>A persistent agent works toward a goal that outlasts any single run. It is always on, improves over time, and works across people and surfaces. You can't spell out every step for it, so judge it through three lenses:</p>
+  <ul class="plain">
+   <li><b>Designed:</b> a harness that manages context, plus a reliable runtime. In their analogy, the harness and model are the <em>doctor</em>, and the runtime plus environment are the <em>hospital</em>: front desk, triage, records and an operating room.</li>
+   <li><b>Observed:</b> traces, evals and agent-assisted analysis, because most of the work happens where you can't see it.</li>
+   <li><b>Governed:</b> limits on what it can do for each person, enforced by code. Modern platforms keep the agent loop (the "brain") apart from the sandbox where its code runs (the "hands"). The note credits this term to Anthropic.</li>
+  </ul>
+  <p>The AI Agents full course reaches a similar setup for non-engineers: <b>context</b> in Markdown files you own, <b>tools</b> via MCP (start read-only or draft-only), and <b>skills</b> as repeatable SOPs. The agent runs an observe → think → act loop. <span class="src">[p]</span></p>
+ </div>
+</section>
+
+<section class="band alt" id="examples">
+ <div class="wrap">
+  <h2>Worked examples</h2>
+  <div class="cards">
+   <div><h3>Trace one bug fix through the theory</h3><ol class="steps">
+    <li><b>Context:</b> the agent reads <code>AGENTS.md</code> and the plan file. Nothing is pasted at the top of the conversation, because that breaks the cache (L2).</li>
+    <li><b>Action:</b> it uses bash and edits code, not a stack of custom tools (CodeAct, Pi).</li>
+    <li><b>Guard:</b> a failing test is the signal for self-correction. Reflection on its own doesn't help (L6).</li>
+    <li><b>Review:</b> a fresh-context reviewer checks the diff (L8, Google layer 3).</li>
+    <li><b>Score:</b> a trace check asks whether it ran the tests before saying "done" (Google layer 4).</li>
+   </ol></div>
+   <div><h3>"Should I add a second agent?"</h3><ol class="steps">
+    <li>Is the work sequential or tightly coupled? Then use one agent (L8).</li>
+    <li>Can it split into independent parts, such as separate files or separate research questions? Run parallel agents in separate worktrees.</li>
+    <li>Do you want an unbiased critique? Add a reviewer agent and nothing else.</li>
+    <li>Measure cost and quality against your single-agent baseline before keeping the change.</li>
+   </ol></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="pitfalls">
+ <div class="wrap">
+  <h2>Pitfalls</h2>
+  <ul class="plain">
+   <li><b>Trusting a bigger context window.</b> Long contexts degrade, and facts in the middle get lost. Retrieve less, and put the right things in context. <span class="src">[b] [h]</span></li>
+   <li><b>Rules that live only in the chat.</b> Compaction can drop "confirm first". Put rules that must never be broken in files or hooks. <span class="src">[a] [g]</span></li>
+   <li><b>"Reflect on your answer" with nothing to check against.</b> Without tests or tools, self-review mostly doesn't help. <span class="src">[c]</span></li>
+   <li><b>Adding agents to look serious.</b> More agents means more coordination cost and errors that spread. Beat a single agent first. <span class="src">[e]</span></li>
+   <li><b>Optimizing against a weak metric.</b> GEPA's odd prompts and agents editing tests are both reward hacking. Make tests read-only and grade outside the agent's sandbox. <span class="src">[d] [f] [k]</span></li>
+   <li><b>Judging by <code>pass@k</code> or one score.</b> Users need it to work every time, and the score hides how the agent behaved. Read the traces. <span class="src">[h] [f]</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="band alt" id="differ">
+ <div class="wrap">
+  <h2>Where sources differ</h2>
+  <div class="diff">
+   <div><p><b>One agent vs many.</b> Lecture 8 says start with one agent and add more only for parallel or decoupled work. Google and Cursor add a separate reviewer agent. LangChain's GTM agent hands research to subagents in the background. <span class="src">[e] [n] [o]</span></p><p class="def">Default (Anthropic, lessons 6–7): one agent builds, and a separate fresh-context session reviews. Parallel agents only for independent tasks.</p></div>
+   <div><p><b>Minimal vs layered harness.</b> Pi argues for four tools and no subagents, permissions, plan mode or todos. Google and LangChain add layers: guardrails, reviewers, runtime and governance. Lecture 6 notes that weaker models may need heavier harnesses. <span class="src">[c] [n] [o]</span></p><p class="def">Default: start minimal, and add a layer only for a failure you have actually seen. Remove pieces again to check they still help. No Anthropic or Addy note in your collection settles this.</p></div>
+   <div><p><b>Does reflection help?</b> Lecture 1 says reflection improves accuracy through prompting. Lecture 6 cites work showing that self-correction alone doesn't help, and that it only works with tests or tools. <span class="src">[a] [c]</span></p><p class="def">Default (Anthropic, lesson 6): give the agent a real check to run, not a "double-check your work" ritual.</p></div>
+   <div><p><b>Memory: files vs dedicated systems.</b> Lecture 7 surveys MemGPT, Mem0 and knowledge graphs, but recommends files first, and memory agents scored worst on MemoryArena. The full course says to keep your context in Markdown you own. <span class="src">[g] [p]</span></p><p class="def">Default: files you can read and edit. Add a database only when your evals show you need it.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="claude-code">
+ <div class="wrap">
+  <h2>In Claude Code</h2>
+  <ul class="plain">
+   <li><b>Context map and procedural memory:</b> <code>CLAUDE.md</code> works as the short map (Google layer 1). Skills are procedural memory that loads only when needed (L6, L7). The full course pairs <code>CLAUDE.md</code> with a <code>memory.md</code> file. <span class="src">[p]</span></li>
+   <li><b>Harness choice matters:</b> speaker claim from Lecture 2. In the "Harness Tax" comparison, Pi's four-tool harness beat both Codex and Claude Code on Terminal-Bench for most models tested. <span class="src">[b]</span></li>
+   <li><b>Isolation:</b> subagents and git worktrees match Lecture 8's advice on isolation. The Google Cloud plugin is one example of skills plus an MCP server installed into Claude Code. <span class="src">[e] [n]</span></li>
+   <li><b>Skills you have installed:</b> <code>agent-skills:context-engineering</code>, <code>superpowers:dispatching-parallel-agents</code>, <code>superpowers:using-git-worktrees</code>.</li>
+  </ul>
+  <h3>Prompts to copy</h3>
+  <div class="prompts">
+   <div class="prompt"><p>Before we add another agent or tool: tell me which failure we've actually seen that this fixes, and how we'll measure that it helped.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>Write the rules that must survive compaction into CLAUDE.md, not just this chat. List them back to me.</p><button type="button" class="copy">Copy prompt</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="exercise" style="background:var(--ink);color:var(--bg)">
+ <div class="wrap">
+  <h2>Quick exercise · Cadence, about 15 min</h2>
+  <p>This is a reflection task. You don't need to write any code.</p>
+  <ol>
+   <li>Start Cadence (<code>npm run db:migrate; npm run db:seed; npm run dev</code>, then <code>http://localhost:5173</code>). Ask your agent, in read-only mode, to list Cadence's features: courses, progress tracking and anything else it finds.</li>
+   <li>For each feature, decide which fits best: <b>plain code</b>, a <b>workflow</b>, an <b>agent</b>, a <b>tool</b>, <b>RAG</b> or <b>memory</b>. For example: should progress tracking ever involve an LLM? Would a search over course content need BM25, embeddings or both?</li>
+   <li>Pick one feature that should use an LLM. Write it as a Terminal-Bench-style task: an instruction, the environment (the seeded database), a reference solution and a verifier the agent can't edit.</li>
+   <li>Write down which lecture changed your answer. Keep the note for <a href="09-evals.html">Lesson 9</a>.</li>
+  </ol>
+ </div>
+</section>
+
+<section class="band alt" id="checklist">
+ <div class="wrap">
+  <div class="row"><h2>Reading progress</h2><span><span class="count" id="count"></span> <button type="button" id="reset">Clear ticks</button></span></div>
+  <p class="phase">Core reading, in this order</p>
+  <ul class="check" id="list-before"></ul>
+  <p class="phase">Deeper reading, pick what you need</p>
+  <ul class="check" id="list-done"></ul>
+ </div>
+</section>
+
+<section class="band" id="sources">
+ <div class="wrap">
+  <h2>Sources</h2>
+  <ul class="plain srcs" id="srcs"></ul>
+  <p><b>Gaps worth a note:</b> nothing in your notes compares MCP with plain CLI tools for coding agents. No Anthropic or Addy note covers memory systems or multi-agent topologies directly.</p>
+  <p><a href="10-staying-the-engineer.html">← Lesson 10: Staying the engineer</a> · <a href="index.html">Course index →</a></p>
+  <footer>Source links open your local notes when this file is opened from the repo.</footer>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const before=[
+ ["Lecture 1: What are AI agents.","The five parts of an agent, workflow vs agent, and how agents fail.","a"],
+ ["Lecture 2: Context engineering.","KV cache, context rot, test-time scaling, RLMs.","b"],
+ ["Lecture 6: Design patterns.","Five workflow patterns, ReAct, CodeAct, managing context.","c"],
+ ["Lecture 5: DSPy vs LangGraph.","Frameworks, harnesses, making failures observable.","d"],
+ ["Lecture 8: Multi-agent systems.","When more agents help or hurt.","e"],
+ ["Guest lecture: Terminal-Bench.","Task design, verifiers, reward hacking.","f"]
+];
+const done=[
+ ["Lecture 7: Memory.","CoALA memory types, MemGPT, memory patterns.","g"],
+ ["Lecture 4: Tools and MCP.","Function calling, MCP, pass^k.","h"],
+ ["Lecture 3: RAG.","BM25 to agentic RAG.","i"],
+ ["Lecture 9: Optimization.","Prompts vs weights, GEPA, GRPO.","j"],
+ ["Lecture 10: What data agents need.","Trajectories, environments, reward hacking.","k"],
+ ["Lecture 11: Better data.","Task selection and quality.","m"],
+ ["Extra: Google's agent loops.","The four layers around the loop.","n"],
+ ["Extra: Persistent agents.","Designed, observed and governed behavior.","o"]
+];
+const srcs=[
+ ["a","What Are AI Agents (CS329Z Lecture 1)","Diyi Yang, Stanford","../notes/Stanford_AI/13 - What Are AI Agents - Agentic Systems Explained - Stanford CS329Z Lecture 1 with Diyi Yang.md"],
+ ["b","LLMs for Agent Builders: Context Engineering (Lecture 2)","Michael Ryan, Stanford","../notes/Stanford_AI/12 - LLMs for Agent Builders - Context Engineering - Stanford CS329Z Lecture 2 with Michael Ryan.md"],
+ ["c","AI Agent Design Patterns: ReAct, CodeAct & More (Lecture 6)","Michael Ryan, Stanford","../notes/Stanford_AI/08 - AI Agent Design Patterns - ReAct, CodeAct & More - Stanford CS329Z Lecture 6 with Michael Ryan.md"],
+ ["d","DSPy vs. LangGraph (Lecture 5)","Michael Ryan, Stanford","../notes/Stanford_AI/09 - DSPy vs. LangGraph - AI Agent Frameworks Explained - Stanford CS329Z Lecture 5 with Michael Ryan.md"],
+ ["e","Multi-Agent Systems: When More Agents Help or Hurt (Lecture 8)","Michael Ryan, Stanford","../notes/Stanford_AI/06 - Multi-Agent Systems - When More Agents Help or Hurt - Stanford CS329Z Lecture 8 with Michael Ryan.md"],
+ ["f","Terminal-Bench: Evaluating AI Agents (guest lecture)","Alex Shaw & Ryan Marten, Stanford","../notes/Stanford_AI/04 - Terminal-Bench Evaluating AI Agents - Stanford CS329Z Guest Lecture with Alex Shaw & Ryan Marten.md"],
+ ["g","How AI Agent Memory Works: MemGPT & Memory Types (Lecture 7)","Michael Ryan, Stanford","../notes/Stanford_AI/07 - How AI Agent Memory Works - MemGPT & Memory Types - Stanford CS329Z Lecture 7 with Michael Ryan.md"],
+ ["h","How AI Agents Use Tools: Function Calling & MCP (Lecture 4)","Diyi Yang, Stanford","../notes/Stanford_AI/10 - How AI Agents Use Tools - Function Calling & MCP - Stanford CS329Z Lecture 4 with Diyi Yang.md"],
+ ["i","RAG Explained: From BM25 to Agentic RAG (Lecture 3)","Diyi Yang, Stanford","../notes/Stanford_AI/11 - RAG Explained From BM25 to Agentic RAG - Stanford CS329Z Lecture 3 with Diyi Yang.md"],
+ ["j","Optimizing AI Agents: Prompts vs. Weights (Lecture 9)","Michael Ryan, Stanford","../notes/Stanford_AI/05 - Optimizing AI Agents - Prompts vs. Weights (GEPA, GRPO) - Stanford CS329Z Lecture 9 with Michael Ryan.md"],
+ ["k","What Data Do AI Agents Need (Lecture 10)","John Yang, Stanford","../notes/Stanford_AI/03 - What Data Do AI Agents Need - Stanford CS329Z Lecture 10 with John Yang.md"],
+ ["m","Better Data for AI Agents: Selection & Quality (Lecture 11)","John Yang, Stanford","../notes/Stanford_AI/02 - Better Data for AI Agents - Data Selection & Quality - Stanford CS329Z Lecture 11 with John Yang.md"],
+ ["n","How Google engineers build production AI agent loops","Google Cloud Tech, Dec 2026","../notes/online_resources/how-google-engineers-build-production-ai-agent-loops.md"],
+ ["o","Building Persistent Agents","LangChain, Dec 2026","../notes/online_resources/langchain-building-persistent-agents.md"],
+ ["p","AI Agents: The Most Valuable Skill You Can Learn in 2026 (Full Course)","Open Residency, video","../notes/youtube/AI Agents - The Most Valuable Skill You Can Learn in 2026 (Full Course).md"]
+];
+const KEY="ai101-la-checks-v1";
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const render=(el,items,pre)=>{el.innerHTML=items.map((c,i)=>`<li><label><input type="checkbox" data-k="${pre}${i}"${saved[pre+i]?" checked":""}><span><b>${c[0]}</b> ${c[1]} <span class="src">[${c[2]}]</span></span></label></li>`).join("")};
+render(document.getElementById("list-before"),before,"b");
+render(document.getElementById("list-done"),done,"d");
+const boxes=()=>document.querySelectorAll("#checklist input[type=checkbox]");
+const count=document.getElementById("count");
+const tally=()=>{const all=boxes();let n=0;all.forEach(b=>{if(b.checked)n++});count.textContent=`${n} of ${all.length} ticked`};
+const save=()=>{const s={};boxes().forEach(b=>{if(b.checked)s[b.dataset.k]=1});try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}tally()};
+document.getElementById("checklist").addEventListener("change",save);
+document.getElementById("reset").addEventListener("click",()=>{boxes().forEach(b=>b.checked=false);save()});
+tally();
+document.getElementById("srcs").innerHTML=srcs.map(s=>`<li id="src-${s[0]}"><b>[${s[0]}]</b> <a href="${encodeURI(s[3])}">${s[1]}</a>, ${s[2]}<span class="path">${s[3]}</span>${s[4]?`<span class="path">${s[4]}</span>`:""}</li>`).join("");
+document.querySelectorAll(".src").forEach(el=>{if(/^\[[a-z0-9, ]+\]$/.test(el.textContent))el.innerHTML=el.textContent.replace(/[a-z0-9]+/g,k=>`<a href="#src-${k}">${k}</a>`)});
+document.querySelectorAll(".copy").forEach(btn=>btn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(btn.previousElementSibling.textContent);btn.textContent="Copied"}catch(e){btn.textContent="Select and copy"}setTimeout(()=>btn.textContent="Copy prompt",2000)}));
+}
+</script>
+</body>
+</html>

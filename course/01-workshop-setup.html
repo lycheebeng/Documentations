@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 101 Setting up the workshop</title>
+<meta name="claude:search" content="Lesson 1 of an AI 101 course on building software with coding agents: setting up the workshop. Lean CLAUDE.md and AGENTS.md rules files, skills and progressive disclosure, installing skill plugins, hooks with exit code 2 as deterministic gates, permissions, subagents, auto memory vs napkin vs claude-mem, maintaining pointers, the ratchet from structure to machine check to test to rule, Armin Ronacher workshop before factory, and a skill packs map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning reference, calm and exact
+   IDEA an inspection gauge: a change travels a fixed scale of gates before it may be called done
+   PICTURE the verification track: change → cheap checks → real run → evidence → done, with a return loop to debugging on failure
+   COLOUR aluminium ground, black ink, orange pointer for what matters; night #141517
+   TYPE Geist 500/700 for titles, Geist for text, Geist Mono for paths and commands
+   LAYOUT laptop: title and TL;DR across the top, track full width beneath; phone: track turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#0c0d0e,#ececee);--mute:light-dark(#55585e,#a3a6ad);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--acc2:light-dark(#b33700,#ff7a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.alt{background:var(--card)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-weight:700;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+h2{font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:0 0 14px}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:0 0 16px;font-size:14px;line-height:1.5}
+pre code{overflow-wrap:normal;font-size:1em}
+blockquote{margin:0 0 14px;padding:10px 16px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0;font-style:italic;max-width:52ch}
+a{color:var(--acc2)}
+.top{border-top:6px solid var(--ink)}
+.kicker{color:var(--mute);margin:0 0 6px}
+.tldr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:0 0 22px;padding:0;list-style:none}
+.tldr li{border-top:2px solid var(--ink);padding-top:10px}
+.tldr b{display:block;font-size:18px;margin-bottom:4px}
+.vv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}
+.vv div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.vv b{color:var(--acc2)}
+/* the track */
+.track{background:var(--ink);color:var(--bg)}
+.gauge{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin-top:8px}
+.gauge::before{content:"";position:absolute;left:10%;right:10%;top:23px;height:2px;background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.st{position:relative;text-align:center;padding:0 6px}
+.dot{width:48px;height:48px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;border:2px solid var(--bg);background:var(--ink);font-weight:700;position:relative}
+.st.done .dot{background:var(--acc);border-color:var(--acc);color:#000}
+.st b{display:block;font-size:17px}
+.st span{display:block;font-size:14px;opacity:.75}
+.loop{margin:26px 10% 0;border:2px dashed var(--acc);border-top:0;border-radius:0 0 14px 14px;padding:14px 18px 12px;text-align:center;font-size:15px}
+.loop b{color:light-dark(var(--acc),#b33700)}
+.trackcap{margin:22px 0 0;font-size:15px;opacity:.8;max-width:none}
+/* nav */
+.nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500}
+.nav a:hover,.nav a:focus-visible{background:var(--card);outline:2px solid var(--acc);outline-offset:-2px}
+/* checklist */
+.check{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+.check label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;cursor:pointer;min-height:44px}
+.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
+.check input:checked+span{color:var(--mute)}
+.check input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.phase{font-weight:500;color:var(--mute);margin:0 0 8px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:500;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.prompt button:focus-visible{outline-color:var(--bg)}
+.count{color:var(--mute)}
+.src{color:var(--mute);font-size:14px;white-space:nowrap}
+.jump{margin:18px 0 0}
+/* grids and cards */
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
+.why h3{margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cards>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.alt .cards>div{background:var(--bg)}
+.cards h3{margin-top:0}
+.cards .n{color:var(--acc2);font-weight:700;margin-right:6px}
+.result{font-family:"Geist Mono",ui-monospace,monospace;font-size:14px;background:var(--acc);color:#000;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:8px;margin:8px 0 14px}
+.alt table{background:var(--bg)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+.note{border-left:4px solid var(--acc);background:var(--card);padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 16px}
+ol.steps{padding-left:0;list-style:none;counter-reset:s;margin:0}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);font-weight:700;font-size:26px;line-height:1;color:var(--acc2)}
+.diff{display:grid;gap:14px}
+.diff div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.diff p{margin:0 0 8px}
+.def{font-weight:500}
+.prompts{display:grid;gap:10px}
+.prompt{display:flex;gap:12px;align-items:flex-start;background:var(--ink);color:var(--bg);padding:16px 18px;border-radius:8px;flex-wrap:wrap}
+.prompt p{margin:0;flex:1 1 300px}
+.prompt button{background:var(--acc);border-color:var(--acc);color:#000}
+ul.plain{padding-left:20px}
+ul.plain li{margin-bottom:10px}
+.srcs li{margin-bottom:10px}
+.path{display:block;color:var(--mute);font-size:13px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.tldr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.tldr,.why,.cards,.vv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .gauge{grid-template-columns:minmax(0,1fr);gap:18px}
+ .gauge::before{left:23px;right:auto;top:24px;bottom:24px;width:2px;height:auto}
+ .st{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;text-align:left;align-items:center;padding:0}
+ .dot{margin:0}
+ .loop{margin:20px 0 0;border-top:2px dashed var(--acc);border-radius:10px}
+ table{font-size:13px}th,td{padding:6px 4px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 8px}.stack td::before{content:attr(data-l) ": ";font-weight:700}
+}
+@media(prefers-reduced-motion:no-preference){.st.done .dot{animation:pulse 2.4s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 25%,transparent)}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <p class="kicker"><a href="index.html" style="color:inherit">← Course index</a> · AI 101 · Lesson 1</p>
+  <h1>Setting up the workshop</h1>
+  <ul class="tldr">
+   <li><b>Harness over model</b>"A decent model with a great harness consistently beats a great model with a bad harness." Most bad agent output is a setup problem you can fix.</li>
+   <li><b>Lean rules file</b>Keep the always-loaded file short: what the repo is, the command that verifies a change, and gotchas the agent can't see by looking. Move the rest behind pointers.</li>
+   <li><b>Right layer for each job</b>Facts go in the rules file, procedures in skills, side tasks in subagents. Anything that must never happen goes in a hook or permission, not in prose.</li>
+   <li><b>The ratchet</b>Every real mistake becomes a fix in the strongest layer you can afford: structure → machine check → test → rule. Delete a fix once a model no longer needs it.</li>
+  </ul>
+ <p class="jump"><a href="#checklist">This lesson ends with a checklist you can tick off ↓</a></p>
+ </div>
+</header>
+
+<section class="band track" aria-label="The layers of the workshop">
+ <div class="wrap">
+  <div class="gauge">
+   <div class="st"><div class="dot">1</div><div><b>Rules file</b><span>short, owned, always loaded</span></div></div>
+   <div class="st"><div class="dot">2</div><div><b>Skills</b><span>procedures, loaded on demand</span></div></div>
+   <div class="st"><div class="dot">3</div><div><b>Hooks &amp; permissions</b><span>enforced, not requested</span></div></div>
+   <div class="st"><div class="dot">4</div><div><b>Subagents &amp; memory</b><span>isolation and what carries over</span></div></div>
+   <div class="st done"><div class="dot">✓</div><div><b>Workshop</b><span>mistakes stop repeating</span></div></div>
+  </div>
+  <div class="loop"><b>The agent makes a mistake</b> → push the fix down a layer: structure → machine check → test → rule. Then try again.</div>
+  <p class="trackcap">Lower in the list is softer. A rule is a request the model can ignore; a lint rule, test or hook is a requirement. Build the workshop by hand, one observed failure at a time, before you try to automate the factory.</p>
+ </div>
+</section>
+
+<nav class="nav" aria-label="Sections"><div class="wrap">
+ <a href="#why">Why</a><a href="#rules">Rules files</a><a href="#skills">Skills</a><a href="#hooks">Hooks &amp; permissions</a><a href="#subagents">Subagents &amp; memory</a><a href="#ratchet">The ratchet</a><a href="#workshop">Workshop first</a><a href="#packs">Skill packs</a><a href="#examples">Worked examples</a><a href="#pitfalls">Pitfalls</a><a href="#differ">Where sources differ</a><a href="#claude-code">In Claude Code</a><a href="#exercise">Exercise</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+<section class="band alt" id="why">
+ <div class="wrap">
+  <h2>Why it works</h2>
+  <div class="why">
+   <div><h3>The harness is where your leverage is</h3><p>"Agent = Model + Harness. If you're not the model, you're the harness." You can't change the model, but you control everything around it: the rules file, tools, hooks and checks. HumanLayer: "It's not a model problem. It's a configuration problem." <span class="src">[h]</span></p></div>
+   <div><h3>Every always-loaded line costs every turn</h3><p>The rules file and every skill description are sent on every turn. Noise takes attention away from the lines that matter, so a shorter file steers <em>better</em>, not just cheaper. <span class="src">[w] [s]</span></p></div>
+   <div><h3>Prompts are requests; hooks are requirements</h3><p>Rules files and skills are requests the model can weigh and choose to act on. Hooks, deny rules and managed settings are always enforced. Under pressure, in a long session or after a prompt injection, a model "can fail to follow a prompted rule". <span class="src">[m] [s]</span></p></div>
+   <div><h3>Newer models need less telling</h3><p>Anthropic removed over 80% of its coding agent's system prompt for the newest models "with no measurable loss" on coding evals. Old emphatic rules (<code>important!</code>, "never do this") caused more tool calls and worse results. <span class="src">[c] [y]</span></p></div>
+   <div><h3>The codebase is the biggest prompt</h3><p>Agents copy what they see. Workarounds and anti-patterns spread "like weeds", so structure and checks built into the code steer more than any prose. <span class="src">[l]</span></p></div>
+   <div><h3>A good workshop compounds</h3><p>Armin Ronacher's Pi harness kept the same tools for a year. As models improved, his P90 task length went from about 2.5 to 14+ minutes, while his prompts stayed at about 120–190 a day. <span class="src">[r]</span></p></div>
+   <div><h3>Your attention is the bottleneck</h3><p>Armin started 141 repos in a year but regularly maintains only 10–15. Setup that saves you a correction saves the scarcest thing you have. <span class="src">[r]</span></p></div>
+   <div><h3>Mistakes are inputs</h3><p>"Every line in a good system prompt should trace back to a specific, historical failure." A workshop grows from what actually went wrong, not from a list of best practices. <span class="src">[h]</span></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="rules">
+ <div class="wrap">
+  <h2>Rules files: CLAUDE.md and AGENTS.md</h2>
+  <p>The rules file is the one document the agent reads at the start of every session. Treat it as "a pilot's checklist, not a style guide". <span class="src">[h]</span> Think of it as an overview of the codebase, or "an index pointing to other files". <span class="src">[s]</span></p>
+
+  <h3>What belongs in it</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Put in</th><th>Example from your notes</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Put in"><b>The verify command</b></td><td data-l="Example">The command that runs your checks is "the single most useful line" in the file. <span class="src">[m]</span></td></tr>
+    <tr><td data-l="Put in"><b>Gotchas the agent can't see</b></td><td data-l="Example">"keep types in one monolithic file and nowhere else"; an unreferenced legacy service. <span class="src">[c] [y]</span></td></tr>
+    <tr><td data-l="Put in"><b>Facts it needs all the time</b></td><td data-l="Example">Build commands, monorepo layout, team conventions. <span class="src">[s]</span></td></tr>
+    <tr><td data-l="Put in"><b>Pointers</b></td><td data-l="Example">"see docs/testing.md when writing tests": one line that says what the material is and when to load it. <span class="src">[w]</span></td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>What doesn't</h3>
+  <ul class="plain">
+   <li><b>"Every time X, always do Y."</b> If it must happen reliably, like formatting after every edit, use a hook. "The model choosing to run a formatter is different from the formatter running automatically." <span class="src">[s]</span></li>
+   <li><b>"Never do this."</b> Use a hook or permission. A prose rule is followed most of the time, which isn't enough for things that must not happen. <span class="src">[s]</span></li>
+   <li><b>A 30-line procedure.</b> A deployment runbook or review checklist belongs in a skill, whose body loads only when used. <span class="src">[s]</span></li>
+   <li><b>The obvious.</b> Anything the agent can learn from the file system, <code>package.json</code> or <code>--help</code>. A copy goes stale; point to the source instead. <span class="src">[c] [w]</span></li>
+   <li><b>Personal preferences.</b> They go in your user-level file, not the shared project file. <span class="src">[s]</span></li>
+  </ul>
+
+  <h3>Keep it lean</h3>
+  <p>A shared rules file grows like any unowned config: "every team appends its own instructions and nothing gets deleted." Anthropic's advice: keep it under 200 lines, give it an owner, and review changes to it like code. <span class="src">[s]</span> Your note on the Trip Hub project goes further: pick the 4 to 6 rules you care about most, because long instruction files get diluted. <span class="src">[u]</span></p>
+  <p>Every line must pass three tests. If it fails one, delete it or replace it with a pointer. <span class="src">[w]</span></p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Test</th><th>Question</th><th>Fails when</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Test"><b>Single source of truth</b></td><td data-l="Question">Is this stated in one place only?</td><td data-l="Fails when">The same rule is in two files, or it repeats what config already says. One copy gets updated, the other doesn't.</td></tr>
+    <tr><td data-l="Test"><b>Sediment</b></td><td data-l="Question">Is this still true and still relevant?</td><td data-l="Fails when">An old command, a renamed folder, a removed feature.</td></tr>
+    <tr><td data-l="Test"><b>No-op</b></td><td data-l="Question">Does it change behaviour compared with the default?</td><td data-l="Fails when">"Be helpful", "write clean code", "be thorough".</td></tr>
+   </tbody>
+  </table></div>
+  <p>Settle a no-op argument by running the task with and without the line, not by debating it. <span class="src">[w]</span></p>
+
+  <h3>Give judgment, not rules</h3>
+  <p>Anthropic's old system prompt said: <em>"default to writing no comments. Never write multi-paragraph docstrings…"</em> The new one says: <em>"Write code that reads like the surrounding code: match its comment density, naming, and idiom."</em> One sentence of judgment replaced a list of rules. <span class="src">[c]</span> Also say what you want rather than what you don't: "Don't do X" puts X in the agent's mind. Keep prohibitions for real guardrails. <span class="src">[w]</span></p>
+
+  <h3>Path-scoped rules</h3>
+  <p>A rule that applies only to some files can load only when those files are touched. Anthropic's example: a rule scoped to <code>src/api/**</code> and <code>**/*.handler.ts</code> that says "All API handlers must validate input with Zod before processing." "Migrations are append-only" is another good fit. An API rule with no path scope is just more always-loaded text. <span class="src">[s]</span></p>
+
+  <h3>Keep pointers true</h3>
+  <p>A broken pointer is worse than none: the agent trusts it and looks in the wrong place. Matt Pocock calls a router that points at a stale skill "a router that lies". His repo stays accurate in three layers: maintenance rules tied to events in the hub file ("whenever you add, rename, remove a skill… update <code>ask-matt</code>"), scripts and CI that check what they can, and a human reviewing pointer changes in the diff. His <code>AGENTS.md</code> contains only "CLAUDE.md", so there is one file and no drifting copy. <span class="src">[p]</span></p>
+ </div>
+</section>
+
+<section class="band alt" id="skills">
+ <div class="wrap">
+  <h2>Skills: procedures on demand</h2>
+  <p>A skill is a folder of instructions, scripts and resources, not "just a markdown file". Only its name and description load at the start. The body loads when the skill is used, and files inside it load only when the body points to them. That is <b>progressive disclosure</b>. <span class="src">[k] [s]</span></p>
+
+  <h3>When a skill is the right tool</h3>
+  <ul class="plain">
+   <li><b>A repeatable procedure</b> you want followed the same way each time: a runbook, a review checklist, a scaffold. <span class="src">[s]</span></li>
+   <li><b>Knowledge that changes the default.</b> "A skill that restates what Claude would do by default adds context without adding value." <span class="src">[k]</span></li>
+   <li><b>Not</b> for side tasks you want kept out of your context (use a subagent), and not for things that must happen every time (use a hook). <span class="src">[s]</span></li>
+  </ul>
+  <p>Anthropic sorted hundreds of internal skills into nine categories, including library reference, product verification, data analysis, scaffolding, code review, CI/CD, runbooks and infrastructure ops. The best skills fit cleanly into one; those that straddle several confuse the agent. Verification skills had the most measurable impact (lesson 6). <span class="src">[k]</span></p>
+
+  <h3>Writing one</h3>
+  <div class="cards">
+   <div><h3><span class="n">1</span>The description is a trigger</h3><p>The agent scans descriptions to decide whether a skill applies, so write for the model, not a human.</p><p>Weak: <em>"A comprehensive tool for monitoring pull request status across the development lifecycle."</em><br>Better: <em>"Monitors a PR until it merges. Trigger on 'babysit', 'watch CI', 'make sure this lands'."</em> <span class="src">[k]</span></p></div>
+   <div><h3><span class="n">2</span>Grow a gotchas section</h3><p>"The highest-signal content in any skill is the Gotchas section." Example: "The <code>subscriptions</code> table is append-only. The row you want is the one with the highest version, not the most recent <code>created_at</code>." <span class="src">[k]</span></p></div>
+   <div><h3><span class="n">3</span>Hub and spokes</h3><p>A queue-debugging skill keeps a symptom-to-file table in <code>SKILL.md</code> and the detail in <code>stuck-jobs.md</code>, <code>dead-letters.md</code>, <code>retry-storms.md</code>. A pending job sends the agent to <code>stuck-jobs.md</code> only. <span class="src">[k]</span></p></div>
+   <div><h3><span class="n">4</span>Don't railroad</h3><p>Instead of six numbered git commands: "Cherry-pick the commit onto a clean branch. Resolve conflicts preserving intent. If it can't land cleanly, explain why." State the goal and constraints, not every step. <span class="src">[k]</span></p></div>
+   <div><h3><span class="n">5</span>Give it code</h3><p>Ship helper scripts with the gotchas in their docstrings, so the agent spends turns composing them instead of rebuilding boilerplate. <span class="src">[k]</span></p></div>
+   <div><h3><span class="n">6</span>Plan the setup</h3><p>A standup skill reads a <code>config.json</code>; if it's missing, the skill asks for the Slack channel and saves the answer. <span class="src">[k]</span></p></div>
+  </div>
+  <p>Start small: "Most of our best skills began as a few lines and a single gotcha, then got better because people kept adding to them." <span class="src">[k]</span></p>
+
+  <h3>Who triggers it</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th></th><th>Model-invoked</th><th>User-invoked</th></tr></thead>
+   <tbody>
+    <tr><td data-l=""><b>Trigger</b></td><td data-l="Model-invoked">A situation the agent can notice ("a bug is reported")</td><td data-l="User-invoked">Your decision about timing ("hand off now")</td></tr>
+    <tr><td data-l=""><b>Cost</b></td><td data-l="Model-invoked">Description loaded every turn</td><td data-l="User-invoked">No context cost, but you must remember it</td></tr>
+    <tr><td data-l=""><b>Examples</b></td><td data-l="Model-invoked"><code>tdd</code>, <code>diagnosing-bugs</code>, <code>writing-for-agents</code></td><td data-l="User-invoked"><code>handoff</code></td></tr>
+   </tbody>
+  </table></div>
+  <p>A model-invoked skill that never fires usually has a weak description: sharpen the trigger words first. Too many model-invoked skills crowd the context and misfire. <span class="src">[w]</span></p>
+
+  <h3>Making sure the right skill runs</h3>
+  <p>On the Trip Hub project, tasks 9–12 were built without a single one of the installed workflow skills. "A workflow that is only 'available' is not 'applied'." There are three levers, from least to most reliable: <span class="src">[u]</span></p>
+  <ol class="steps">
+   <li><div><b>Trust the description match.</b> The agent may also skip a skill it thinks doesn't apply.</div></li>
+   <li><div><b>Name the skill in your message</b>, especially at checkpoints: "Use <code>code-review-and-quality</code> on the last 4 commits."</div></li>
+   <li><div><b>Put a rule in the always-loaded file.</b> "Before a phase checkpoint or a push, run <code>code-review-and-quality</code> on the changes."</div></li>
+  </ol>
+
+  <h3>Installing plugins</h3>
+  <p>Shared skills usually arrive as plugins from a marketplace (a GitHub repo with a manifest). In Copilot CLI, from your note: <span class="src">[i]</span></p>
+  <pre><code>copilot plugin marketplace add mattpocock/skills
+copilot plugin install mattpocock-skills@mattpocock
+copilot plugin marketplace add addyosmani/agent-skills
+copilot plugin install agent-skills@addy-agent-skills</code></pre>
+  <p>Updating replaces the plugin folder, so edits you made inside it are lost. Keep your own changes somewhere else. <span class="src">[i]</span> For a team, checking skills into the repo works at small scale, but every checked-in skill adds a little context. A marketplace lets people choose what to install. <span class="src">[k]</span></p>
+ </div>
+</section>
+
+<section class="band" id="hooks">
+ <div class="wrap">
+  <h2>Hooks and permissions: deterministic gates</h2>
+  <p>A hook is a script the harness runs at a fixed point: before a tool call, after an edit, when the agent says it's finished. It runs whether or not the model remembers. A blocking hook can stop a tool call or send the agent back to fix something, and its error message goes back into the agent's context. <span class="src">[s] [y]</span></p>
+  <ul class="plain">
+   <li><b>Use hooks for anything that must happen every time:</b> run the linter after each edit, targeted tests when a task completes, the full suite before finishing. <span class="src">[y]</span></li>
+   <li><b>Success is silent; failure is verbose.</b> If the typecheck passes the agent hears nothing. If it fails, the error goes straight back into the loop. <span class="src">[h]</span></li>
+   <li><b>The blocking code matters.</b> A hook that returns an ordinary failure may still let the agent mark the task done. Use the code that blocks (details in <a href="#claude-code">In Claude Code</a>). <span class="src">[y]</span></li>
+   <li><b>On-demand hooks.</b> Some guards are useful only sometimes. <code>/careful</code> blocks <code>rm -rf</code>, <code>DROP TABLE</code>, force-push and <code>kubectl delete</code> while you touch prod. "Having it always on would drive you insane." <code>/freeze</code> blocks edits outside one directory while you debug. <span class="src">[k]</span></li>
+  </ul>
+
+  <h3>What to block: "can I take it back?"</h3>
+  <p>Lydia Hallie's test: "If Claude gets this wrong once, can I take it back?" A code edit can be reverted, so leave it to the model. Discarding uncommitted work or reading secrets like <code>.env</code> and SSH keys into a transcript can't, so block it with a deny rule. <span class="src">[y]</span></p>
+  <p>Model judgment alone isn't enough here. In the study she cites, an automatic safety classifier blocked 89% of clearly dangerous commands, so about 1 in 10 still got through. Humans approving prompts caught only about 14%. Deny rules are checked before the classifier sees the call. <span class="src">[y]</span></p>
+  <p class="note">Permissions don't cover child processes. <code>npm test</code> looks safe, but a compromised dependency it runs can still read <code>.env</code>. An OS-level sandbox or a disposable cloud machine closes that gap. <span class="src">[y]</span></p>
+
+  <h3>Fewer, sharper tools</h3>
+  <p>"Ten highly focused tools will always outperform fifty overlapping ones." Unverified tool servers can also inject bad instructions into your agent. Install what you can name a job for. <span class="src">[h]</span></p>
+ </div>
+</section>
+
+<section class="band alt" id="subagents">
+ <div class="wrap">
+  <h2>Subagents and memory</h2>
+  <h3>Subagents: isolation for side tasks</h3>
+  <p>A subagent runs in its own context window. Only its final message comes back, so its search results and logs never fill your main session. Use one for side work like a deep search, log analysis or a dependency audit. Use a skill instead when you want to see and steer each step in the main thread. <span class="src">[s]</span></p>
+  <ul class="plain">
+   <li><b>Put them on smaller models</b> for work where a mistake is cheap to spot: finding files, running tests, reading logs. Keep code edits and judgment calls on the main model. <span class="src">[b]</span></li>
+   <li><b>Split planner and executor</b> when the agent gets lost in a 40-step task. <span class="src">[h]</span></li>
+   <li><b>Use them as a context boundary.</b> If later steps tempt the agent to rush the current one, hide them behind a subagent or a handoff. <span class="src">[w]</span></li>
+  </ul>
+
+  <h3>Memory: what carries over between sessions</h3>
+  <p>Agents start each session fresh. Your options for carrying lessons forward differ in <em>who writes them</em> and <em>who reviews them</em>.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Option</th><th>Written by</th><th>How it works</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Option"><b>Rules file</b></td><td data-l="Written by">You, reviewed in git</td><td data-l="How it works">Add a line when the agent makes the same mistake twice or you repeat the same correction. <span class="src">[n]</span></td></tr>
+    <tr><td data-l="Option"><b>Auto memory</b></td><td data-l="Written by">The agent, unreviewed</td><td data-l="How it works">An index loaded every session plus topic files read on demand. Local to one machine. <span class="src">[n] [m]</span></td></tr>
+    <tr><td data-l="Option"><b>napkin</b></td><td data-l="Written by">The agent, in the repo</td><td data-l="How it works">A per-repo runbook in <code>.claude/napkin.md</code> of its own mistakes and your corrections, read every session and curated to the top 10 per category. <span class="src">[x]</span></td></tr>
+    <tr><td data-l="Option"><b>claude-mem</b></td><td data-l="Written by">Hooks, automatically</td><td data-l="How it works">Hooks capture what happened, compress it into a local database, and inject relevant parts into the next session. Searchable with <code>mem-search</code>. <span class="src">[z]</span></td></tr>
+   </tbody>
+  </table></div>
+  <p>napkin keeps a small, curated, readable file; claude-mem keeps a large searchable store with no curation step. The first is easier to review, the second captures more without effort.</p>
+  <p><b>The real risk of auto memory is steering, not tokens.</b> The few hundred tokens are cheap. The problems are a second source of truth that can conflict with your rules file, sediment nobody reviews, behaviour shaped by a file you may not know exists, and notes a teammate or CI never sees. <span class="src">[n]</span> Addy: "Agents don't have experience, just a notebook." Lessons the whole team needs must be written down where the team will see them. <span class="src">[m]</span> If you keep it on, audit and prune it regularly. <span class="src">[n]</span></p>
+ </div>
+</section>
+
+<section class="band" id="ratchet">
+ <div class="wrap">
+  <h2>The ratchet: every mistake moves down a layer</h2>
+  <p>When the agent makes a mistake, don't just correct it in chat. Ask: where is the strongest place this fix can live? Lauren Tan's "inverse pyramid" orders the layers from most to least reliable: <span class="src">[l]</span></p>
+  <ol class="steps">
+   <li><div><b>Structure.</b> Code, API design and directory layout that make the mistake impossible. Example: <code>useEffect</code> banned in product code, allowed only inside framework APIs.</div></li>
+   <li><div><b>Machine check.</b> Lint rules, types, compilers. Example: explicit <code>electron-main</code> and <code>electron-renderer</code> directories plus a dependency-graph lint rule that forbids cross-imports. Write lint messages that tell the agent to fix the root cause.</div></li>
+   <li><div><b>Test.</b> Tests, runtime checks and formal verification that catch the behaviour (lessons 4 and 6).</div></li>
+   <li><div><b>Rule.</b> A small layer of prose in the rules file or a skill, kept for judgment calls that can't be checked.</div></li>
+  </ol>
+  <p>Addy calls this the Ratchet. If an agent's PR with a commented-out test gets merged, that is an input. The rules file gets "Never comment out tests; delete or fix them.", a pre-commit hook flags <code>.skip(</code> in the diff, and the reviewer subagent learns to block commented-out tests. One failure, three layers. <span class="src">[h]</span></p>
+
+  <h3>Mistake → layer</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Failure</th><th>Fix</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Failure">Agent ignores a convention</td><td data-l="Fix">A line in the rules file <span class="src">[h]</span></td></tr>
+    <tr><td data-l="Failure">Agent runs a destructive command</td><td data-l="Fix">A hook that blocks it <span class="src">[h]</span></td></tr>
+    <tr><td data-l="Failure">Agent gets lost in a 40-step task</td><td data-l="Fix">A planner/executor split <span class="src">[h]</span></td></tr>
+    <tr><td data-l="Failure">Agent declares broken code finished</td><td data-l="Fix">Type-check back-pressure in the loop <span class="src">[h]</span></td></tr>
+    <tr><td data-l="Failure">Agent keeps justifying hacks in comments</td><td data-l="Fix">Ban ~99% of code comments; refuse comments as an escape hatch <span class="src">[l]</span></td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>The ratchet turns both ways</h3>
+  <p>Add a constraint only after a real failure. Remove it once a capable model makes it redundant: "Harnesses don't shrink, they move." <span class="src">[h]</span> "If you cannot name the specific behavior a component exists to deliver, it should be removed." <span class="src">[h]</span> Lydia Hallie suggests running a prompt audit after model upgrades to find rules and skills that no longer earn their place. <span class="src">[y]</span></p>
+ </div>
+</section>
+
+<section class="band alt" id="workshop">
+ <div class="wrap">
+  <h2>Build the workshop before the factory</h2>
+  <p>Armin Ronacher's argument: before you build a fully automated software factory, build an atelier, a workshop with craft and human oversight. <span class="src">[r]</span></p>
+  <ul class="plain">
+   <li><b>Human attention doesn't scale.</b> Starting projects is now easy; maintaining them isn't. A friend automated an open-source repo with agents and eventually turned it off because he had stopped caring.</li>
+   <li><b>Push back on shortcuts.</b> Agents are rewarded for finishing the goal, which can produce a "Simpson car" of bolted-on features with exploding internal complexity.</li>
+   <li><b>Keep your understanding.</b> At about 70% completion, before verification, he asks the agent for a short executive summary as a typeset HTML page, so he understands the change without reading every line.</li>
+   <li><b>Moderate speed</b> to stay within what you can still comprehend.</li>
+  </ul>
+  <p>Lauren Tan reaches the same point from the other side: fix the inner loop first, because "automating a sloppy inner loop only produces expensive slop". <span class="src">[l]</span> Lesson 10 returns to keeping your own judgment.</p>
+ </div>
+</section>
+
+<section class="band" id="packs">
+ <div class="wrap">
+  <h2>Skill packs map</h2>
+  <p>Ready-made packs from your <code>github_repositories</code> notes, grouped by the job each skill does. You don't need all of them. Pick one per job and see whether it beats your own prompt.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Job</th><th>Skills to look at</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Job"><b>Guardrails and gates</b></td><td data-l="Skills">mattpocock <code>git-guardrails-claude-code</code> (blocks push, <code>reset --hard</code>, <code>clean</code>…); ECC <code>gateguard</code>, <code>delivery-gate</code>; gstack <code>careful</code>, <code>freeze</code> <span class="src">[q] [e] [t]</span></td></tr>
+    <tr><td data-l="Job"><b>Memory</b></td><td data-l="Skills">napkin; claude-mem; ECC <code>continuous-learning-v2</code> <span class="src">[x] [z] [e]</span></td></tr>
+    <tr><td data-l="Job"><b>Writing skills and rules files</b></td><td data-l="Skills">mattpocock <code>writing-for-agents</code>; superpowers <code>writing-skills</code>; anthropics <code>skill-creator</code> <span class="src">[w] [o] [g]</span></td></tr>
+    <tr><td data-l="Job"><b>Planning</b> (lesson 3)</td><td data-l="Skills">superpowers <code>writing-plans</code>; agent-skills <code>planning-and-task-breakdown</code> <span class="src">[o] [a]</span></td></tr>
+    <tr><td data-l="Job"><b>TDD</b> (lesson 4)</td><td data-l="Skills">superpowers / agent-skills <code>test-driven-development</code>; mattpocock <code>tdd</code> <span class="src">[o] [a] [q]</span></td></tr>
+    <tr><td data-l="Job"><b>Debugging</b></td><td data-l="Skills">mattpocock <code>diagnosing-bugs</code>; superpowers <code>systematic-debugging</code>; agent-skills <code>debugging-and-error-recovery</code> <span class="src">[q] [o] [a]</span></td></tr>
+    <tr><td data-l="Job"><b>Verification</b> (lesson 6)</td><td data-l="Skills">superpowers <code>verification-before-completion</code>; paperclip <code>create-verification-skill</code> (writes a project's <code>verify</code> skill); ECC <code>verification-loop</code>; caveman <code>verify-and-stop</code>; archify <code>test-value</code> (are these tests worth keeping?) <span class="src">[o] [pc] [e] [cv] [ar]</span></td></tr>
+    <tr><td data-l="Job"><b>Browser checks</b> (lesson 6)</td><td data-l="Skills">agent-skills <code>browser-testing-with-devtools</code>; anthropics <code>webapp-testing</code>; playwright <code>playwright-cli</code> and the <code>playwright-test-generator</code> agent <span class="src">[a] [g] [pw]</span></td></tr>
+    <tr><td data-l="Job"><b>Quality bar</b></td><td data-l="Skills">agent-skills <code>constraint-driven-development</code> (writes the bar down so agents can't quietly lower it) <span class="src">[a]</span></td></tr>
+    <tr><td data-l="Job"><b>Code review</b> (lesson 7)</td><td data-l="Skills">mattpocock <code>code-review</code>; agent-skills <code>code-review-and-quality</code>; Understand-Anything <code>understand-diff</code>; Cloudflare <code>security-audit</code> <span class="src">[q] [a] [ua] [sa]</span></td></tr>
+    <tr><td data-l="Job"><b>Shipping</b> (lesson 8)</td><td data-l="Skills">agent-skills <code>git-workflow-and-versioning</code>, <code>ci-cd-and-automation</code>, <code>shipping-and-launch</code>; mattpocock <code>pr</code>; superpowers <code>finishing-a-development-branch</code>; claude-mem <code>babysit</code> (watches a PR until it can merge); gstack <code>ship</code> <span class="src">[a] [q] [o] [z] [t]</span></td></tr>
+    <tr><td data-l="Job"><b>Validation and evals</b> (lessons 8–9)</td><td data-l="Skills">GSD <code>gsd-verify-work</code> (acceptance testing with the user), <code>gsd-eval-review</code>; ECC <code>eval-harness</code>; ai-agent-book <code>agent-evaluation</code>, <code>eval-dataset-design</code>; anthropics <code>claude-api</code> <span class="src">[gs] [e] [ab] [g]</span></td></tr>
+    <tr><td data-l="Job"><b>Minimal change</b></td><td data-l="Skills">ponytail; karpathy-guidelines <span class="src">[v] [d]</span></td></tr>
+    <tr><td data-l="Job"><b>Routing</b></td><td data-l="Skills">agent-skills <code>using-agent-skills</code>; superpowers <code>using-superpowers</code>; ECC <code>agent-sort</code> <span class="src">[u] [o] [e]</span></td></tr>
+   </tbody>
+  </table></div>
+  <p>Sizes vary a lot: superpowers has 15 skills, agent-skills 26 skills and 5 agents, mattpocock-skills 40, ECC 330 skills and 77 agents. <span class="src">[o] [a] [q] [e]</span> A big pack means many descriptions competing for the agent's attention every turn.</p>
+ </div>
+</section>
+
+<section class="band alt" id="examples">
+ <div class="wrap">
+  <h2>Worked examples</h2>
+  <div class="cards">
+   <div><h3><span class="n">1</span>One commented-out test, three fixes <span class="src">[h]</span></h3>
+    <p>An agent's PR with a commented-out test got merged. The fix went into three layers: a rules line ("Never comment out tests; delete or fix them."), a pre-commit hook that flags <code>.skip(</code>, and an update to the reviewer subagent. The hook is the part that can't be ignored.</p></div>
+   <div><h3><span class="n">2</span>Structure instead of review comments <span class="src">[l]</span></h3>
+    <p>Agents misused <code>useEffect</code> and crossed Electron thread boundaries. Lauren Tan's team banned <code>useEffect</code> in product code, named top-level directories <code>electron-main</code> and <code>electron-renderer</code>, and added a dependency-graph lint rule. Those checks replaced manual review. PRs went from ~3 a day to ~300 a day.</p></div>
+   <div><h3><span class="n">3</span>One hub file, maintained by the agent <span class="src">[p]</span></h3>
+    <p>Matt Pocock's skills repo: <code>CLAUDE.md</code> is short and points to <code>.agents/invocation.md</code> and <code>.agents/writing-docs.md</code>. <code>AGENTS.md</code> just says "CLAUDE.md". Rules tied to events ("every promoted skill must have a reference in README.md and an entry in plugin.json") tell the agent when to update which pointer, and CI checks versions.</p></div>
+   <div><h3><span class="n">4</span>Installed is not applied <span class="src">[u]</span></h3>
+    <p>On Trip Hub, a full workflow skill pack was installed but never used for tasks 9–12. The fix was a short "Skills to apply" block in the instruction file, including "Do not state a result as verified unless it was run. Write 'Not yet verified' otherwise." The note's advice: keep only 4 to 6 rules.</p></div>
+   <div><h3><span class="n">5</span>Memory leaking into the wrong repo <span class="src">[n]</span></h3>
+    <p>A VS Code Copilot user memory held notes from an AI course (OpenAI SDK, guardrails, Lab 4). They were loaded on every turn of an unrelated repo: always-loaded, irrelevant context. Fix: prune it, scope it, or turn user memory off.</p></div>
+   <div><h3><span class="n">6</span>A skill that grows from one gotcha <span class="src">[k]</span></h3>
+    <p>A <code>billing-lib</code> skill starts on day 1 with one gotcha ("proration rounds down"). By month 3 its Gotchas section has four, each added when the agent hit a new edge case. That's the ratchet inside a skill.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="pitfalls">
+ <div class="wrap">
+  <h2>Pitfalls</h2>
+  <ul class="plain">
+   <li><b>The unowned rules file.</b> Everyone appends, nobody deletes. Give it an owner and review it like code. <span class="src">[s]</span></li>
+   <li><b>Shouting.</b> <code>important!</code> and "never do this" in the rules file made newer models do worse, not better. <span class="src">[y]</span></li>
+   <li><b>Guardrails written as prose.</b> "Never force-push" in markdown is a request. Put it in a hook or deny rule. <span class="src">[s]</span></li>
+   <li><b>Stating the obvious.</b> Lines that repeat the file system or the model's defaults cost attention every turn and change nothing. <span class="src">[w] [k]</span></li>
+   <li><b>Railroading.</b> Step-by-step scripts in a reusable skill break when the situation differs. <span class="src">[k]</span></li>
+   <li><b>Weak descriptions.</b> A skill described for humans never fires. <span class="src">[k] [w]</span></li>
+   <li><b>Pack hoarding.</b> Fifty overlapping tools lose to ten focused ones, and each model-invoked skill adds a description to every turn. <span class="src">[h] [w]</span></li>
+   <li><b>A router that lies.</b> Renaming or removing a skill without updating the files that point to it. <span class="src">[p]</span></li>
+   <li><b>Unreviewed memory.</b> Stale or conflicting notes the agent wrote and nobody checked. <span class="src">[n]</span></li>
+   <li><b>Automating too early.</b> Outer-loop automation on top of a sloppy inner loop produces expensive slop. <span class="src">[l]</span></li>
+   <li><b>Editing installed packs in place.</b> The next update overwrites your changes. <span class="src">[i]</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="band alt" id="differ">
+ <div class="wrap">
+  <h2>Where sources differ</h2>
+  <div class="diff">
+   <div><p><b>Prose rules vs. enforcement.</b> Anthropic keeps facts and conventions in the rules file and turns misses into lines there. Lauren Tan rejects adding lines to AGENTS.md as inferior, because prose goes stale and can't be enforced; she converts every repeated correction into a lint rule, type or boundary. <span class="src">[s] [l]</span></p><p class="def">Default (Anthropic and Addy): facts in the rules file, must-nevers in hooks or permissions. A rule that keeps getting broken moves down to a check.</p></div>
+   <div><p><b>Judgment vs. explicit rules.</b> Anthropic now gives the model judgment ("match the surrounding code") instead of rules. Lauren Tan bans patterns outright. Addy: "In most cases, you want the agent to make the call"; use enforcement only for hard requirements. <span class="src">[c] [l] [m]</span></p><p class="def">Default (Anthropic and Addy): judgment first, then a hard gate once you've seen the agent get it wrong.</p></div>
+   <div><p><b>Auto memory on or off.</b> Anthropic replaced manual memory with automatic memory. Your note 09 argues for turning it off, or auditing it, because it is unreviewed steering. Addy: it is a per-machine notebook, so team lessons must be written down. <span class="src">[c] [n] [m]</span></p><p class="def">Default (Anthropic and Addy): it can stay on, but anything the team needs goes into the reviewed rules file. Audit what the agent saved.</p></div>
+   <div><p><b>Forced skills vs. selective install.</b> superpowers' <code>using-superpowers</code> requires a skill check before any response. Your note 12 and ECC's <code>agent-sort</code> pick only the pieces a repo needs. <span class="src">[o] [u] [e]</span></p><p class="def">Default (Addy): fewer, focused tools. Install what you can name a job for.</p></div>
+   <div><p><b>Router skill or not.</b> Your note 07 suggests a user-invoked router skill when you have too many skills to remember. Note 12 says you don't need a new one: <code>using-agent-skills</code> already routes, and the instruction file is the enforcer. <span class="src">[w] [u]</span></p><p class="def">Default: no new router until you actually forget skills; then keep it in sync like any pointer.</p></div>
+   <div><p><b>Minimal harness vs. big packs.</b> Armin's Pi kept the same small set of tools for a year. ECC ships 330 skills. <span class="src">[r] [e]</span></p><p class="def">Default (Addy): every component needs a named job, or it goes.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="claude-code">
+ <div class="wrap">
+  <h2>In Claude Code</h2>
+  <p>Claude Code has seven ways to steer it. Each differs in when it loads, whether it survives compaction, and how much it costs. <span class="src">[s]</span></p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Method</th><th>Loads</th><th>After compaction</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Method"><b>Root CLAUDE.md</b></td><td data-l="Loads">Session start</td><td data-l="After compaction">Re-read</td></tr>
+    <tr><td data-l="Method"><b>Subdirectory CLAUDE.md</b></td><td data-l="Loads">When Claude works in that directory</td><td data-l="After compaction">Reloads on demand</td></tr>
+    <tr><td data-l="Method"><b>Rules</b> (<code>paths:</code>)</td><td data-l="Loads">Start, or only when matching files are touched</td><td data-l="After compaction">Re-injected</td></tr>
+    <tr><td data-l="Method"><b>Skills</b></td><td data-l="Loads">Name + description at start; body when invoked</td><td data-l="After compaction">Re-injected up to a shared budget, oldest dropped first</td></tr>
+    <tr><td data-l="Method"><b>Subagents</b></td><td data-l="Loads">Name, description, tools at start; body when called</td><td data-l="After compaction">Only the final message ever returns</td></tr>
+    <tr><td data-l="Method"><b>Hooks</b></td><td data-l="Loads">On their event</td><td data-l="After compaction">Not in context, so unaffected</td></tr>
+    <tr><td data-l="Method"><b>Output styles / append</b></td><td data-l="Loads">Replace or extend the system prompt</td><td data-l="After compaction">Global</td></tr>
+   </tbody>
+  </table></div>
+  <ul class="plain">
+   <li><b>CLAUDE.md:</b> under 200 lines. In monorepos, give each team a subdirectory <code>CLAUDE.md</code>; developers can skip other teams' files with <code>claudeMdExcludes</code>. Org-wide policy can be deployed as a managed <code>CLAUDE.md</code> via MDM. <span class="src">[s]</span></li>
+   <li><b>Skills</b> live in <code>.claude/skills/&lt;name&gt;/SKILL.md</code>. Add <code>disable-model-invocation: true</code> for a skill only you should trigger. Persistent skill data can go in <code>${CLAUDE_PLUGIN_DATA}</code>. <span class="src">[k] [w]</span></li>
+   <li><b>Hooks</b> are registered in <code>settings.json</code>, managed settings, or skill/agent frontmatter. A <code>PreToolUse</code> hook can inspect any tool call and exit with code <b>2</b> to deny it. Lydia Hallie: exit code 1 still lets Claude mark the task done; "make sure that your scripts exit with a two exit code". <span class="src">[s] [y]</span></li>
+   <li><b>Permissions:</b> commit deny rules for irreversible actions (reading <code>.env</code> or keys, force-push). Auto mode can be configured in plain English with trusted repos, buckets and domains. Enable the sandbox so deny rules also apply to child processes. <span class="src">[y]</span></li>
+   <li><b>Subagents</b> are markdown files in <code>.claude/agents/</code>; they can nest up to five levels deep. <span class="src">[s]</span></li>
+   <li><b>Auto memory</b> replaced the old <code>#</code> hotkey. Toggle it in <code>/memory</code>, per project with <code>{ "autoMemoryEnabled": false }</code> in <code>.claude/settings.json</code>, or with <code>CLAUDE_CODE_DISABLE_AUTO_MEMORY=1</code>. See what's loaded with <code>/context all</code>. <span class="src">[c] [n]</span></li>
+   <li><b>Output styles:</b> check the built-in Proactive, Explanatory and Learning before writing your own. A custom style replaces the default prompt unless you set <code>keep-coding-instructions: true</code>. <span class="src">[s]</span></li>
+   <li><b>Prune after upgrades:</b> Lydia mentions a <code>doctor prompt audit</code> command for obsolete rules and skills. The note flags its exact syntax as unverified. <span class="src">[y]</span></li>
+  </ul>
+
+  <h3>Templates</h3>
+  <p>A path-scoped rule (from the steering article) <span class="src">[s]</span>:</p>
+  <pre><code>---
+paths:
+  - "src/api/**"
+  - "**/*.handler.ts"
+---
+All API handlers must validate input with Zod before processing.</code></pre>
+  <p>A subagent on a small model, saved as <code>.claude/agents/log-reader.md</code> <span class="src">[b]</span>:</p>
+  <pre><code>---
+name: log-reader
+description: Reads test output and logs, and reports each failing case. Use after a test run.
+tools: Read, Grep, Glob, Bash
+model: haiku
+---
+
+Read the logs you're given. For each failure, report the file, the test name and the first error line. Don't edit any files.</code></pre>
+  <p class="note">⚠️ <b>Not from your notes.</b> Your notes give the rule (PreToolUse, exit 2, stderr goes back to Claude) but not the config format. The shape below follows the Claude Code hooks docs; check it against <code>/hooks</code> before relying on it.</p>
+  <pre><code>// .claude/settings.json
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "node .claude/hooks/block-db-reset.js" }] }
+    ]
+  }
+}
+
+// .claude/hooks/block-db-reset.js — reads the tool call as JSON on stdin
+let s = ""; process.stdin.on("data", d =&gt; s += d).on("end", () =&gt; {
+  const cmd = JSON.parse(s).tool_input?.command ?? "";
+  if (/rm\s+-rf|drop\s+table|--force/i.test(cmd)) {
+    console.error("Blocked: destructive command. Ask the user first.");
+    process.exit(2); // 2 blocks; 1 would not
+  }
+});</code></pre>
+
+  <h3>Prompts to copy</h3>
+  <div class="prompts">
+   <div class="prompt"><p>Review CLAUDE.md line by line. For each line, say whether it is a duplicate of something in the repo, stale, or a no-op the model would do anyway. Propose deletions and pointers. Don't change anything yet.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>You just made this mistake: [describe it]. Propose the strongest fix in this order: a structural change that makes it impossible, a lint rule or type, a test, a hook, and only last a line in CLAUDE.md. Say which you recommend and why.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>Open my auto memory and list each saved note. For each, say whether it belongs in CLAUDE.md (team-wide and still true), should be deleted (stale or irrelevant), or can stay.</p><button type="button" class="copy">Copy prompt</button></div>
+  </div>
+  <ul class="plain">
+   <li><b>Skills you have installed for this:</b> <code>mattpocock-skills:writing-for-agents</code>, <code>superpowers:writing-skills</code>, <code>agent-skills:context-engineering</code>, and the <code>update-config</code> skill for hooks and permissions.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="band" id="exercise" style="background:var(--ink);color:var(--bg)">
+ <div class="wrap">
+  <h2>Quick exercise · Cadence, about 15 min</h2>
+  <ol>
+   <li><b>Rules file (5 min).</b> Ask the agent to draft a <code>CLAUDE.md</code> for Cadence in under 30 lines: one sentence on what the app is (courses and progress tracking), how to run it (<code>npm run db:migrate; npm run db:seed; npm run dev</code>, then <code>http://localhost:5173</code>), the command that verifies a change, and only gotchas it can't see by reading the code. Then run the three pruning tests on every line and delete what fails.</li>
+   <li><b>One path-scoped rule (3 min).</b> Scope a rule to Cadence's migrations folder: "Migrations are append-only. Add a new migration instead of editing an old one."</li>
+   <li><b>One hook (5 min).</b> Add a <code>PreToolUse</code> hook that blocks reading <code>.env</code> or a destructive database command. Test it: ask the agent to do the blocked thing and confirm it is stopped and told why.</li>
+   <li><b>One ratchet turn (2 min).</b> Recall one mistake an agent made in Cadence. Write which layer its fix belongs in, and why not a lower one.</li>
+   <li><b>Stretch:</b> write a small skill for "add a new course" with a trigger-style description and one Gotchas line. Start a fresh session, ask for a new course without naming the skill, and see whether it fires.</li>
+  </ol>
+ </div>
+</section>
+
+<section class="band alt" id="checklist">
+ <div class="wrap">
+  <div class="row"><h2>Checklist</h2><span><span class="count" id="count"></span> <button type="button" id="reset">Clear ticks</button></span></div>
+  <p class="phase">Before you start</p>
+  <ul class="check" id="list-before"></ul>
+  <p class="phase">Before you call the setup done</p>
+  <ul class="check" id="list-done"></ul>
+ </div>
+</section>
+
+<section class="band" id="sources">
+ <div class="wrap">
+  <h2>Sources</h2>
+  <ul class="plain srcs" id="srcs"></ul>
+  <p><b>Gaps worth a note:</b> the exact hook config format (taken from Claude Code docs, not your notes); Lauren Tan's Chinese PDF (<code>notes/X/Lauren/lauren-tan-let-ai-work.pdf</code>) was not used, because its claims couldn't be checked here; a measured comparison of napkin vs. claude-mem.</p>
+  <p><a href="00-how-agents-work.html">← Lesson 0: How coding agents work</a> · <a href="index.html">Course index</a> · <a href="02-idea-to-spec.html">Lesson 2: From idea to spec →</a></p>
+  <footer>Source links open your local notes when this file is opened from the repo.</footer>
+ </div>
+</section>
+</main>
+<script>
+{
+const before=[
+ ["Write down the verify command.","Know the one command that tells you a change works (tests, types, lint). It is the most useful line in the rules file.","m"],
+ ["Sort what you want into layers.","For each instruction ask: is it a fact (rules file), a procedure (skill), a side task (subagent) or a must-never (hook or permission)?","s"],
+ ["Start small.","A rules file of a few lines and a skill of a few lines plus one gotcha. Grow them from real failures.","k, h"],
+ ["Install packs selectively.","Pick the skills you can name a job for, not a whole pack.","u, e"]
+];
+const done=[
+ ["Rules file is short and owned.","Under 200 lines, one owner, changes reviewed like code.","s"],
+ ["Every line passes the three tests.","Single source of truth, not sediment, not a no-op.","w"],
+ ["Every line traces to a failure.","If you can't name what a line or tool is for, remove it.","h"],
+ ["Pointers resolve.","Every file or skill the rules file points to exists and says what the pointer claims.","p"],
+ ["Skill descriptions are triggers.","Each says when to use it, in words the agent will see in the task.","k, w"],
+ ["Irreversible actions are blocked and tested.","A deny rule or blocking hook exists, and you watched it stop the agent.","s, y"],
+ ["Hooks are silent on success.","Only failures put text into the agent's context.","h"],
+ ["Memory is audited.","You know what auto memory holds; team lessons live in the reviewed rules file.","n, m"],
+ ["Repeated mistakes moved down a layer.","A mistake seen twice became a structure change, lint rule, test or hook where possible.","h, l"]
+];
+const srcs=[
+ ["s","Steering Claude Code: skills, hooks, rules, subagents and more","Anthropic, Jun 2026","../notes/claude/article/2026-06-18-steering-claude-code-skills-hooks-rules-subagents-and-more.md"],
+ ["k","Lessons from building Claude Code: how we use skills","Thariq Shihipar, Jun 2026","../notes/claude/blog/2026-06-03-lessons-from-building-claude-code-how-we-use-skills.md"],
+ ["c","The new rules of context engineering for Claude 5 generation models","Thariq Shihipar, Jul 2026","../notes/claude/blog/2026-07-24-the-new-rules-of-context-engineering-for-claude-5-generation-models.md"],
+ ["b","Which Claude model should you build with?","Anthropic, Nov 2026","../notes/claude/blog/2026-11-09-which-claude-model-should-you-build-with.md"],
+ ["h","Agent harness engineering","Addy Osmani, May 2026","../notes/X/AddyOsmani/2026-05-09-agent-harness-engineering.md"],
+ ["m","Your coding agents made you a manager","Addy Osmani, Nov 2026","../notes/X/AddyOsmani/2026-11-08-your-coding-agents-made-you-a-manager.md"],
+ ["y","Rethinking Claude Code best practices","Lydia Hallie","../notes/youtube/Rethinking Claude Code Best Practices — Lydia Hallie, Anthropic.md"],
+ ["r","Build the workshop before the software factory","Armin Ronacher","../notes/youtube/Build the Workshop Before the Software Factory — Armin Ronacher, Earendil.md"],
+ ["l","All code is slop (except mine)","Lauren Tan","../notes/youtube/All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI.md"],
+ ["i","Installing skill plugins","Crash course notes","../notes/notes_for_crash_course/05-installing-skill-plugins.md"],
+ ["w","Writing for agents (skill)","Crash course notes","../notes/notes_for_crash_course/07-writing-for-agents-skill.md"],
+ ["p","Maintaining pointers","Crash course notes","../notes/notes_for_crash_course/08-maintaining-pointers.md"],
+ ["n","Auto memory","Crash course notes","../notes/notes_for_crash_course/09-auto-memory.md"],
+ ["u","When to use skills","Crash course notes","../notes/notes_for_crash_course/12-when-to-use-skills.md"],
+ ["x","napkin","Repo note","../github_repositories/coding-like-engineer/napkin.md"],
+ ["z","claude-mem","Repo note","../github_repositories/save-tokens/claude-mem.md"],
+ ["e","Everything Claude Code (ECC)","Repo note","../github_repositories/coding-like-engineer/ECC.md"],
+ ["o","superpowers","Repo note","../github_repositories/coding-like-engineer/superpowers.md"],
+ ["q","mattpocock/skills","Repo note","../github_repositories/coding-like-engineer/mattpocock-skills.md"],
+ ["a","agent-skills","Repo note","../github_repositories/coding-like-engineer/agent-skills.md"],
+ ["t","gstack","Repo note","../github_repositories/save-tokens/gstack.md"],
+ ["g","anthropics/skills","Repo note","../github_repositories/coding-like-engineer/anthropics-skills.md"],
+ ["v","ponytail","Repo note","../github_repositories/coding-like-engineer/ponytail.md"],
+ ["d","andrej-karpathy-skills","Repo note","../github_repositories/coding-like-engineer/andrej-karpathy-skills.md"],
+ ["pc","paperclip","Repo note","../github_repositories/coding-like-engineer/paperclip.md"],
+ ["cv","caveman","Repo note","../github_repositories/save-tokens/caveman.md"],
+ ["ar","archify","Repo note","../github_repositories/uiux-diagram-design/archify.md"],
+ ["pw","playwright","Repo note","../github_repositories/uiux-diagram-design/playwright.md"],
+ ["ua","Understand-Anything","Repo note","../github_repositories/research-and-understanding/Understand-Anything.md"],
+ ["sa","security-audit-skill (Cloudflare)","Repo note","../github_repositories/coding-like-engineer/security-audit-skill.md"],
+ ["gs","gsd-core","Repo note","../github_repositories/save-tokens/gsd-core.md"],
+ ["ab","ai-agent-book","Repo note","../github_repositories/ai-learning/ai-agent-book.md"]
+];
+const KEY="ai101-l1-checks-v1";
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const render=(el,items,pre)=>{el.innerHTML=items.map((c,i)=>`<li><label><input type="checkbox" data-k="${pre}${i}"${saved[pre+i]?" checked":""}><span><b>${c[0]}</b> ${c[1]} <span class="src">[${c[2]}]</span></span></label></li>`).join("")};
+render(document.getElementById("list-before"),before,"b");
+render(document.getElementById("list-done"),done,"d");
+const boxes=()=>document.querySelectorAll("#checklist input[type=checkbox]");
+const count=document.getElementById("count");
+const tally=()=>{const all=boxes();let n=0;all.forEach(b=>{if(b.checked)n++});count.textContent=`${n} of ${all.length} ticked`};
+const save=()=>{const s={};boxes().forEach(b=>{if(b.checked)s[b.dataset.k]=1});try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}tally()};
+document.getElementById("checklist").addEventListener("change",save);
+document.getElementById("reset").addEventListener("click",()=>{boxes().forEach(b=>b.checked=false);save()});
+tally();
+document.getElementById("srcs").innerHTML=srcs.map(s=>`<li id="src-${s[0]}"><b>[${s[0]}]</b> <a href="${encodeURI(s[3])}">${s[1]}</a>, ${s[2]}<span class="path">${s[3]}</span>${s[4]?`<span class="path">${s[4]}</span>`:""}</li>`).join("");
+document.querySelectorAll(".src").forEach(el=>{if(/^\[[a-z0-9, ]+\]$/.test(el.textContent))el.innerHTML=el.textContent.replace(/[a-z0-9]+/g,k=>`<a href="#src-${k}">${k}</a>`)});
+document.querySelectorAll(".copy").forEach(btn=>btn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(btn.previousElementSibling.textContent);btn.textContent="Copied"}catch(e){btn.textContent="Select and copy"}setTimeout(()=>btn.textContent="Copy prompt",2000)}));
+}
+</script>
+</body>
+</html>
