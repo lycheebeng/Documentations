@@ -9,7 +9,7 @@ Skill counts exclude translated copies, tests and per-tool duplicates. Where a r
 | List | Repos | Skills | Agents |
 |---|---|---|---|
 | [Writing & video editing](writing-videoediting/README.md) | 8 | 192 | 3 |
-| [Coding like an engineer](coding-like-engineer/README.md) | 14 | 539 | 88 |
+| [Coding like an engineer](coding-like-engineer/README.md) | 15 | 610 | 91 |
 | [UI/UX, diagrams & design](uiux-diagram-design/README.md) | 12 | 33 | 9 |
 | [Saving tokens & agent workflows](save-tokens/README.md) | 7 | 230 | 46 |
 | [Research & understanding](research-and-understanding/README.md) | 13 | 61 | 18 |
@@ -27,7 +27,8 @@ Skill counts exclude translated copies, tests and per-tool duplicates. Where a r
 | Agent keeps repeating the same mistakes in a repo | napkin |
 | End-to-end tests, driving a real browser | playwright (planner / generator / healer agents, `playwright-cli`) |
 | A hard bug | mattpocock `diagnosing-bugs`, superpowers `systematic-debugging`, code-review-graph `debug-issue` |
-| Reviewing a diff / PR | ponytail-review, agent-skills `code-reviewer` agent, gstack `/review`, code-review-graph `review-pr` |
+| Reviewing a diff / PR | ponytail-review, agent-skills `code-reviewer` agent, gstack `/review`, code-review-graph `review-pr`, pstack `interrogate` (adversarial multi-model) |
+| Rigorous verified work with playbooks (bug fix, perf, overnight runs) | pstack `/poteto-mode` (cursor/plugins) |
 | Auditing a whole repo | ponytail-audit; security: cloudflare `security-audit`, agent-skills `security-auditor` |
 | Stack-specific review or build error (Go, Rust, Kotlin...) | ECC `<lang>-reviewer` / `<lang>-build-resolver` agents |
 | Big multi-phase project, long sessions | GSD core (fresh-context phases), BMAD (role agents), gstack (team) |
@@ -96,6 +97,7 @@ flowchart LR
     coding_like_engineer_napkin["blader/napkin"]
     coding_like_engineer_first_principles_skill["danyuchn/first-principles-skill"]
     coding_like_engineer_paperclip["paperclipai/paperclip"]
+    coding_like_engineer_cursor_plugins["cursor/plugins (pstack)"]
     coding_like_engineer_orca["stablyai/orca"]
   end
   subgraph uiux_diagram_design["UI/UX, diagrams & design"]
