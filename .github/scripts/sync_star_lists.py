@@ -15,7 +15,7 @@ REPORT = NOTES / "sync-report.md"
 GH = shutil.which("gh") or r"C:\Program Files\GitHub CLI\gh.exe"
 CLAUDE = shutil.which("claude") or r"C:\Users\pc\AppData\Roaming\npm\claude.cmd"
 USER = "lycheebeng"
-MAX_SKILL_FILES = 40  # shortcut: frontmatter capped per repo, raise if huge repos need exact descriptions
+MAX_SKILL_FILES = 400  # shortcut: one API call per file, so capped; raise if a repo has more
 
 QUERY = """query { user(login:"%s") { lists(first:50) { nodes { slug items(first:100) { nodes {
   ... on Repository { nameWithOwner description stargazerCount url } } } } } } }""" % USER
@@ -30,6 +30,12 @@ def gh_file(repo, path):
         return base64.b64decode(json.loads(gh("api", f"repos/{repo}/contents/{path}"))["content"]).decode("utf-8", "replace")
     except subprocess.CalledProcessError:
         return ""
+
+
+def frontmatter(text):
+    """The '---' block at the top (name + description), else the file start."""
+    m = re.match(r"\s*---\r?\n(.*?)\r?\n---", text, re.S)
+    return (m.group(1) if m else text)[:800]
 
 
 def local_repos(folder):
@@ -51,7 +57,7 @@ def repo_bundle(repo):
     paths = [t["path"] for t in tree if t["type"] == "blob"]
     skills = [p for p in paths if p.endswith("SKILL.md")]
     agents = [p for p in paths if re.search(r"(^|/)agents/[^/]+\.md$", p)]
-    front = {p: gh_file(repo, p)[:1500] for p in (skills + agents)[:MAX_SKILL_FILES]}
+    front = {p: frontmatter(gh_file(repo, p)) for p in (skills + agents)[:MAX_SKILL_FILES]}
     readme = gh("api", f"repos/{repo}/readme", "--jq", ".content")
     return {
         "repo": repo, "url": meta["html_url"], "stars": meta["stargazers_count"],
