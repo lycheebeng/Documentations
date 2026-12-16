@@ -1,0 +1,15 @@
+[
+  {"id": "g1", "note": "notes/claude/blog/2026-11-16-how-the-claude-code-team-thinks-about-verification.md",
+   "must": [["end-to-end"], ["three rounds"], ["verify"], ["modify the check"], ["observe"], ["at least two prs"], ["flaky"]],
+   "max_grade": "B"},
+  {"id": "g2", "note": "notes/X/AddyOsmani/2026-11-25-a-practical-guide-to-shipping-with-claude-code.md",
+   "must": [["steps you ran"], ["3 times"], ["2 prs"], ["git hooks"]],
+   "max_grade": "B"},
+  {"id": "g3", "note": "notes/X/AddyOsmani/2026-08-12-agentic-code-quality.md",
+   "must": [["mutation testing"], ["back-pressure"]],
+   "must_not": ["sonar"], "max_grade": "B"},
+  {"id": "g4", "note": "notes/youtube/Rethinking Claude Code Best Practices — Lydia Hallie, Anthropic.md",
+   "must": [["exit with code 2"], ["89%"]],
+   "max_grade": "C"},
+  {"id": "g5", "note": "notes/X/AddyOsmani/2026-06-20-how-modern-browsers-work.md", "expect_status": "excluded"}
+]

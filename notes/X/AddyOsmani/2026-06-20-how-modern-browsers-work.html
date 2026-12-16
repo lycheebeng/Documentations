@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How modern browsers work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study summary of a long explainer, edited to be scanned and reused
+   IDEA same Swiss timetable card as the other blog summaries: one picture, then numbered sections
+   PICTURE the seven-step render pipeline; composite in red, the step off the main thread
+   COLOUR white ground, black ink, signal red for the fast path, one grey
+   TYPE Archivo wide 800 for titles + Archivo for text, monospace for code
+   LAYOUT title, numbers and takeaways left, pipeline right; phone stacks them */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818);--tint:light-dark(#fde8ec,#2a1015)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.big{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p,li{max-width:70ch}
+.lead{font-size:19px;margin:0 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.meta a{color:inherit}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin:20px 0 0}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+.stat{border-top:3px solid var(--ink);padding:10px 0}
+.stat .big{font-size:clamp(26px,3.4vw,34px);color:var(--red);display:block}
+.stat span{font-size:14px;color:var(--grey)}
+.first{list-style:none;padding:0;margin:18px 0 0;display:grid}
+.first li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border-top:3px solid var(--ink);padding:10px 0}
+.first .big{font-size:30px;color:var(--red)}
+/* ladder */
+.stack{border:2px solid var(--ink)}
+.stack .bar{padding:8px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.rung{display:grid;grid-template-columns:4.2em 9em minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.rung:last-child{border-bottom:0}
+.rung .n{padding:12px 0 12px 14px;font-weight:800;font-stretch:112%;font-size:22px}
+.rung .lab{padding:12px 10px;font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2;border-right:1px solid var(--rule)}
+.rung .txt{padding:12px 14px;font-size:15px}
+.rung.hot{background:var(--tint)}
+.rung.hot .lab,.rung.hot .n{color:var(--red)}
+@media(max-width:480px){.rung{grid-template-columns:4.2em minmax(0,1fr)}.rung .lab{border-right:0;padding-bottom:0}.rung .txt{grid-column:2;padding-top:4px}}
+.cap{font-size:14px;color:var(--grey);margin-top:10px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+section{border-top:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-bottom:18px}
+.shead .big{font-size:clamp(44px,6vw,72px);color:var(--red)}
+.shead p{margin:0;color:var(--grey)}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,48px)}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{border-top:2px solid var(--ink);padding:14px 0 22px}
+.tip p{margin:6px 0}
+.tip ul,.tip ol{margin:6px 0;padding-left:1.2em}
+.why{color:var(--grey);font-size:15px}
+.do{font-weight:600}
+blockquote{margin:6px 0 18px;padding:4px 0 4px 16px;border-left:4px solid var(--red);font-size:19px;font-weight:600;max-width:60ch}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink);font-size:14px}
+td:first-child{font-weight:800;font-stretch:112%;white-space:nowrap}
+.tbl{overflow-x:auto}
+tr.hot td{background:var(--tint)}
+tr.hot td:first-child{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);margin:8px 0 18px}
+.grid2 div{padding:14px;border:1px solid var(--rule)}
+.grid2 .hot{background:var(--tint)}
+.grid2 .hot b{color:var(--red)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+figure{margin:8px 0 18px}
+figure img{max-width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:14px;color:var(--grey);margin-top:6px}
+.prompt{border:2px solid var(--ink);margin:8px 0 18px}
+.prompt .head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.prompt pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--soft)}
+.copy{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:s;position:relative;border-top:2px solid var(--ink);padding:12px 0 12px 2.8em}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;font-weight:800;font-stretch:112%;font-size:24px;color:var(--red);line-height:1.1}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>A browser is a small operating system. Once you know the pipeline, the performance advice makes sense.</h1>
+<p class="lead">From URL to pixels, Chromium fetches, parses, styles, lays out, paints and composites. Each step runs in sandboxed processes. Know which step a change triggers and you know why it is slow or smooth.</p>
+<p class="meta">Summary of “How modern browsers work”, Addy Osmani, 20 Jun 2026. <a href="https://x.com/addyosmani/article/2068394292796871019">Original article</a> · <a href="2026-06-20-how-modern-browsers-work.md">Full note</a></p>
+<div class="stats" aria-label="Key numbers">
+<div class="stat"><b class="big">16.7 ms</b><span>per frame for 60 fps</span></div>
+<div class="stat"><b class="big">4 tiers</b><span>of JS execution in V8</span></div>
+<div class="stat"><b class="big">10–13%</b><span>more resources for site isolation</span></div>
+</div>
+<ol class="first" aria-label="Key takeaways">
+<li><span class="big">1</span><span><b>Animate only <code>transform</code> and <code>opacity</code>.</b> The compositor runs them without the main thread.</span></li>
+<li><span class="big">2</span><span><b>CSS in the head, scripts <code>defer</code>, <code>async</code> or modules,</b> so parsing never stalls.</span></li>
+<li><span class="big">3</span><span><b>Batch DOM reads and writes.</b> Reading layout right after a change forces a full recalculation.</span></li>
+</ol>
+</div>
+<div>
+<div class="stack" aria-label="Rendering pipeline">
+<div class="bar">Chromium's pipeline, URL to pixels</div>
+<div class="rung"><span class="n">1</span><div class="lab">Network</div><div class="txt">DNS, TLS, HTTP/2 or 3. Runs in its own process; the renderer never touches the network.</div></div>
+<div class="rung"><span class="n">2</span><div class="lab">Parse</div><div class="txt">HTML → DOM, CSS → CSSOM. Classic scripts pause the parser.</div></div>
+<div class="rung"><span class="n">3</span><div class="lab">Style</div><div class="txt">Match rules to every node: the computed style.</div></div>
+<div class="rung"><span class="n">4</span><div class="lab">Layout</div><div class="txt">Size and position of every box. Expensive to redo.</div></div>
+<div class="rung"><span class="n">5</span><div class="lab">Paint</div><div class="txt">A display list of draw commands in z-order.</div></div>
+<div class="rung"><span class="n">6</span><div class="lab">Layer &amp; raster</div><div class="txt">Split into layers, cut into tiles, rasterised by worker threads.</div></div>
+<div class="rung hot"><span class="n">7</span><div class="lab">Composite</div><div class="txt">The GPU process stacks the layers into a frame.</div></div>
+</div>
+<p class="cap">Composite is red because it runs on its own thread. Scrolling and transform or opacity animations stay smooth here even while JavaScript blocks the main thread. A change to an earlier step re-runs every step after it.</p>
+</div>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#net">1 Network</a><a href="#parse">2 Parsing</a><a href="#layout">3 Style &amp; layout</a><a href="#paint">4 Paint &amp; GPU</a><a href="#v8">5 V8</a><a href="#modules">6 Modules</a><a href="#process">7 Processes</a><a href="#security">8 Isolation</a><a href="#engines">9 Engines</a><a href="#do">10 What to do</a>
+</nav>
+
+<section class="band" id="net"><div class="wrap">
+<div class="shead"><span class="big">1</span><div><h2>Networking: latency is the enemy</h2><p>The browser process starts a navigation; the Network Service does the fetching.</p></div></div>
+<ol class="steps">
+<li><b>Parse the URL</b> (or decide it's a search), check blocklists.</li>
+<li><b>DNS lookup,</b> unless cached; maybe DNS over HTTPS.</li>
+<li><b>Connect:</b> TCP plus TLS handshake, or QUIC for HTTP/3.</li>
+<li><b>Send the request:</b> HTTP/2 and 3 multiplex everything on one connection; no more ~6-per-host limit.</li>
+<li><b>Read the response:</b> sniff MIME if needed; CORB and Safe Browsing block bad payloads.</li>
+<li><b>Follow redirects,</b> then commit: a renderer process (often started in advance) takes the byte stream.</li>
+</ol>
+<div class="tbl"><table>
+<thead><tr><th>Speed-up</th><th>What it does</th></tr></thead>
+<tbody>
+<tr class="hot"><td>Preload scanner</td><td>Reads ahead while the parser is blocked and fetches images, scripts and CSS in parallel. It can't see resources injected by JS, so those load one after another.</td></tr>
+<tr><td>Early Hints (103)</td><td>Sends preconnect and preload hints while the server is still thinking. Navigations only, no prefetch.</td></tr>
+<tr><td>Speculation Rules</td><td>JSON rules to prefetch or fully prerender likely next pages, JS included.</td></tr>
+<tr><td>Priorities</td><td>HTML and CSS first, images later. Steer with <code>rel=preload</code> and Fetch Priority.</td></tr>
+<tr><td>Hover and type</td><td>DNS prefetch and preconnect before you click; HTTP cache skips the trip.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="parse"><div class="wrap">
+<div class="shead"><span class="big">2</span><div><h2>Parsing: scripts stop the parser, CSS stops the first paint</h2><p>HTML parsing streams and fixes broken markup. A classic script stops it until the script is downloaded and run.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Script</th><th>Fetch</th><th>Runs</th></tr></thead>
+<tbody>
+<tr class="hot"><td>Classic</td><td>Blocks parsing</td><td>Immediately, because it might call <code>document.write</code>.</td></tr>
+<tr><td><code>async</code></td><td>In parallel</td><td>As soon as ready; order not guaranteed.</td></tr>
+<tr><td><code>defer</code></td><td>In parallel</td><td>After parsing, in source order.</td></tr>
+<tr><td><code>type="module"</code></td><td>In parallel</td><td>Deferred by default.</td></tr>
+</tbody></table></div>
+<p>CSS becomes the CSSOM; style resolution merges it with the DOM and the user-agent defaults into computed styles. First render waits for head CSS to avoid a flash of unstyled content, and a classic script after a stylesheet waits for that CSS too.</p>
+</div></section>
+
+<section class="band" id="layout"><div class="wrap">
+<div class="shead"><span class="big">3</span><div><h2>Style and layout: each stage builds on the last</h2><p>Change a class and you may re-run style, then layout, then paint.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Structure</th><th>Holds</th></tr></thead>
+<tbody>
+<tr><td>DOM</td><td>Structure and content.</td></tr>
+<tr><td>CSSOM</td><td>Parsed CSS rules.</td></tr>
+<tr><td>Computed style</td><td>The final properties for each node after cascade and inheritance.</td></tr>
+<tr class="hot"><td>Layout tree</td><td>Visible boxes only, with geometry. <code>display:none</code> has no box; <code>visibility:hidden</code> keeps its space; <code>::before</code> and <code>::after</code> get boxes.</td></tr>
+</tbody></table></div>
+<p class="do">Layout handles flow, flexbox, grid, floats, margin collapsing and line breaking from font measurements. It is costly. The engine re-lays out only the “dirty” parts, but a change high in the tree can redo the whole page. Don't read layout values straight after writing to the DOM.</p>
+</div></section>
+
+<section class="band" id="paint"><div class="wrap">
+<div class="shead"><span class="big">4</span><div><h2>Paint, composite, GPU</h2><p>Record draw commands, split into layers, rasterise tiles, let the GPU stack them.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Layers</h3><p>Video, canvas, transforms and <code>will-change</code> can get their own layer. A layer can move or fade without repainting the page. Too many cost memory.</p></div>
+<div class="tip"><h3>Tiles and threads</h3><p>The compositor thread splits layers into tiles; raster workers draw them with Skia (mostly on the CPU), and the results go to GPU memory. A compositor frame goes to the GPU process.</p></div>
+<div class="tip"><h3>Why a GPU process</h3><p>A crashing driver takes down only that process, which restarts. It is also a sandbox boundary for WebGL and canvas.</p></div>
+<div class="tip"><h3>Jank</h3><p>The target is one frame every 16.7 ms. A busy main thread drops frames; DevTools shows them. Use <code>requestAnimationFrame</code> to line updates up with frames.</p></div>
+</div>
+<blockquote>Animating height or background-color repaints every frame. Animating transform or opacity doesn't need the main thread at all.</blockquote>
+</div></section>
+
+<section class="band" id="v8"><div class="wrap">
+<div class="shead"><span class="big">5</span><div><h2>V8 spends compile effort only on hot code</h2><p>Start fast with bytecode, collect type feedback, compile harder as code heats up.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Tier</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td>Ignition</td><td>Bytecode interpreter (2016). Starts fast, gathers profiling data.</td></tr>
+<tr><td>Sparkplug</td><td>Baseline JIT (2021): quick machine code, no deep optimisation.</td></tr>
+<tr><td>Maglev</td><td>Mid-tier optimiser (2023) for warm code: about 10–100x faster to compile than TurboFan.</td></tr>
+<tr class="hot"><td>TurboFan</td><td>Top optimiser for hot code, using type feedback. Backend now Turboshaft; Turbolev will replace its front end.</td></tr>
+</tbody></table></div>
+<div class="tips">
+<div class="tip"><h3>Deoptimisation</h3><p>Optimised code assumes types. Pass a string where it always saw integers and V8 drops back a tier. Keep types predictable.</p></div>
+<div class="tip"><h3>Compile off the main thread</h3><p>Scripts stream-parse while downloading and mostly compile on background threads. Explicit Compile Hints (a magic comment) compile critical files eagerly: 17 of 20 test pages improved, 630 ms average.</p></div>
+<div class="tip"><h3>Orinoco GC</h3><p>Generational (fast scavenges of the young space), incremental, concurrent and parallel. Pauses are mostly invisible. Unused bytecode is flushed after several GCs.</p></div>
+<div class="tip"><h3>Not V8</h3><p>DOM, fetch and <code>alert</code> are browser APIs reached through generated bindings into C++.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="modules"><div class="wrap">
+<div class="shead"><span class="big">6</span><div><h2>Modules load as a graph</h2><p>Fetch the entry, find imports, fetch them all, then evaluate depth-first.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Static <code>import</code></h3><p>The whole graph loads before any code runs. If main imports util and util imports dep, they run dep → util → main. Each module runs once, in strict mode with its own scope. Cross-origin needs CORS.</p></div>
+<div class="tip"><h3>Dynamic <code>import()</code></h3><p>Returns a promise; loads code on demand. Works from classic scripts too. Use it for code splitting.</p></div>
+<div class="tip"><h3>Import maps</h3><p><code>&lt;script type="importmap"&gt;</code> maps bare names like <code>react</code> to URLs. In all three engines since 2023, so no build step is needed in development.</p></div>
+<div class="tip"><h3>Bundle or not</h3><p>Large production apps still often bundle; HTTP/2 and 3 make many small modules more viable.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="process"><div class="wrap">
+<div class="shead"><span class="big">7</span><div><h2>One process per job</h2><p>Chrome led in 2008; Firefox and Safari now look much the same.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Process</th><th>Job</th></tr></thead>
+<tbody>
+<tr><td>Browser</td><td>UI, navigation, coordinating everything, granting privileged access.</td></tr>
+<tr class="hot"><td>Renderer</td><td>Blink and V8 for one site. Sandboxed: no files, no direct network.</td></tr>
+<tr><td>GPU</td><td>All graphics API calls, isolated from driver crashes.</td></tr>
+<tr><td>Network</td><td>Requests and DNS, split out by “servicification”.</td></tr>
+<tr><td>Utility, extensions</td><td>Audio, image decoding; extensions kept away from pages.</td></tr>
+</tbody></table></div>
+<p><b>Why:</b> a crash kills one tab (“Aw, Snap”), exploits are trapped in a sandbox, heavy tabs don't freeze others, and closing a tab frees all its memory. <b>Cost:</b> memory. On low-RAM devices Chrome reuses same-site processes and merges services; Android caps at about 5–6 content processes. Processes talk over Mojo IPC with shared memory for big data.</p>
+</div></section>
+
+<section class="band" id="security"><div class="wrap">
+<div class="shead"><span class="big">8</span><div><h2>Site isolation and the sandbox</h2><p>After Spectre (2018), the only safe answer was: different sites never share a process.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Site isolation</h3><p>Every site, cross-site iframes included, gets its own process (OOPIF). One tab may span several processes; <code>postMessage</code> crosses them by IPC, invisibly to you. Default for 99% of desktop Chrome users.</p></div>
+<div class="tip"><h3>Sandbox</h3><p>Job objects on Windows, namespaces and seccomp on Linux. A renderer can compute and draw; files, camera and mic go through the browser process and its permission prompt.</p></div>
+</div>
+<blockquote>An attacker now needs two exploits: one to take the renderer, another to escape the sandbox.</blockquote>
+</div></section>
+
+<section class="band" id="engines"><div class="wrap">
+<div class="shead"><span class="big">9</span><div><h2>Chromium, Gecko, WebKit: same shape, different tricks</h2><p>All parse, style, lay out, paint and composite. The innovations differ.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Area</th><th>Chromium</th><th>Gecko (Firefox)</th><th>WebKit (Safari)</th></tr></thead>
+<tbody>
+<tr class="hot"><td>Style</td><td>Single-threaded C++</td><td>Stylo, Rust, parallel across cores</td><td>Single-threaded, JIT for selector matching</td></tr>
+<tr><td>Rendering</td><td>CPU raster, GPU composite</td><td>WebRender draws the display list on the GPU</td><td>Core Animation layers, early GPU compositing</td></tr>
+<tr><td>JS engine</td><td>V8: Ignition, Sparkplug, Maglev, TurboFan</td><td>SpiderMonkey: Baseline Interpreter, Baseline JIT, WarpMonkey</td><td>JavaScriptCore: LLInt, Baseline, DFG, FTL</td></tr>
+<tr><td>Processes</td><td>Many, per site</td><td>Pool of 8 content processes, plus Fission</td><td>WebContent per tab</td></tr>
+</tbody></table></div>
+<p class="why">Test in all three: CSS bugs, JIT heuristics and missing APIs differ. Igalia implemented CSS Grid in both Blink and WebKit.</p>
+</div></section>
+
+<section class="band" id="do"><div class="wrap">
+<div class="shead"><span class="big">10</span><div><h2>What to do with this</h2><p>Every best practice comes from a step in the pipeline.</p></div></div>
+<ol class="steps">
+<li><b>Network:</b> fewer round trips, smaller files, resource hints, good caching.</li>
+<li><b>HTML and CSS:</b> shallow DOM, simple selectors.</li>
+<li><b>DOM updates:</b> batch them; find forced layouts in the Performance panel.</li>
+<li><b>Animations:</b> <code>transform</code> and <code>opacity</code>, not layout properties.</li>
+<li><b>JavaScript:</b> break up long tasks; move heavy work to Web Workers; watch memory growth.</li>
+<li><b>Security:</b> use iframe <code>sandbox</code> and <code>rel=noopener</code>. Work with the isolation.</li>
+<li><b>DevTools:</b> the Performance and Network panels show what the browser actually did.</li>
+</ol>
+<p class="why">Further reading: <a href="https://browser.engineering/">Browser Engineering</a> (Panchekha &amp; Harrelson), Chrome's “<a href="https://developer.chrome.com/blog/inside-browser-part1">Inside look at modern web browser</a>”, the V8 blog and Mozilla Hacks. Illustrations in the original by Susie Lu.</p>
+</div></section>
+
+<script>
+document.querySelectorAll('.copy[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}
+ catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1600);
+}));
+</script>
+</body>
+</html>

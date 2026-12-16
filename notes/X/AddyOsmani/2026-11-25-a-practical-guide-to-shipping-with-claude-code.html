@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A practical guide to shipping with Claude Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study summary of a product guide, edited to be scanned and reused
+   IDEA same Swiss timetable card as the other blog summaries: one picture, then numbered sections
+   PICTURE the three Claude Ship agents; Approvals in red, since its approvals are real
+   COLOUR white ground, black ink, signal red for the risky part, one grey
+   TYPE Archivo wide 800 for titles + Archivo for text, monospace for commands and YAML
+   LAYOUT title, numbers and takeaways left, agents right; phone stacks them */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818);--tint:light-dark(#fde8ec,#2a1015)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.big{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p,li{max-width:70ch}
+.lead{font-size:19px;margin:0 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.meta a{color:inherit}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin:20px 0 0}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+.stat{border-top:3px solid var(--ink);padding:10px 0}
+.stat .big{font-size:clamp(26px,3.4vw,34px);color:var(--red);display:block}
+.stat span{font-size:14px;color:var(--grey)}
+.first{list-style:none;padding:0;margin:18px 0 0;display:grid}
+.first li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border-top:3px solid var(--ink);padding:10px 0}
+.first .big{font-size:30px;color:var(--red)}
+/* ladder */
+.stack{border:2px solid var(--ink)}
+.stack .bar{padding:8px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.rung{display:grid;grid-template-columns:4.2em 9em minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.rung:last-child{border-bottom:0}
+.rung .n{padding:12px 0 12px 14px;font-weight:800;font-stretch:112%;font-size:22px}
+.rung .lab{padding:12px 10px;font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2;border-right:1px solid var(--rule)}
+.rung .txt{padding:12px 14px;font-size:15px}
+.rung.hot{background:var(--tint)}
+.rung.hot .lab,.rung.hot .n{color:var(--red)}
+@media(max-width:480px){.rung{grid-template-columns:4.2em minmax(0,1fr)}.rung .lab{border-right:0;padding-bottom:0}.rung .txt{grid-column:2;padding-top:4px}}
+.cap{font-size:14px;color:var(--grey);margin-top:10px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+section{border-top:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-bottom:18px}
+.shead .big{font-size:clamp(44px,6vw,72px);color:var(--red)}
+.shead p{margin:0;color:var(--grey)}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,48px)}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{border-top:2px solid var(--ink);padding:14px 0 22px}
+.tip p{margin:6px 0}
+.tip ul,.tip ol{margin:6px 0;padding-left:1.2em}
+.why{color:var(--grey);font-size:15px}
+.do{font-weight:600}
+blockquote{margin:6px 0 18px;padding:4px 0 4px 16px;border-left:4px solid var(--red);font-size:19px;font-weight:600;max-width:60ch}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink);font-size:14px}
+td:first-child{font-weight:800;font-stretch:112%;white-space:nowrap}
+.tbl{overflow-x:auto}
+tr.hot td{background:var(--tint)}
+tr.hot td:first-child{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);margin:8px 0 18px}
+.grid2 div{padding:14px;border:1px solid var(--rule)}
+.grid2 .hot{background:var(--tint)}
+.grid2 .hot b{color:var(--red)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+figure{margin:8px 0 18px}
+figure img{max-width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:14px;color:var(--grey);margin-top:6px}
+.prompt{border:2px solid var(--ink);margin:8px 0 18px}
+.prompt .head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.prompt pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--soft)}
+.copy{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:s;position:relative;border-top:2px solid var(--ink);padding:12px 0 12px 2.8em}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;font-weight:800;font-stretch:112%;font-size:24px;color:var(--red);line-height:1.1}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>Agents can handle the chores after a PR. You still set the bar for merging.</h1>
+<p class="lead">Failing CI, six review comments, a merge conflict: small jobs that each pull you out of focus. Claude Ship gives them to three agents. Start alone with <code>/code-review</code> and <code>/ship</code>, write down the rules you keep repeating, then bring in the team in observe mode.</p>
+<p class="meta">Summary of “A practical guide to shipping with Claude Code”, Addy Osmani, 25 Nov 2026. <a href="https://x.com/addyosmani/article/2125492213903978917">Original article</a> · <a href="2026-11-25-a-practical-guide-to-shipping-with-claude-code.md">Full note</a></p>
+<div class="stats" aria-label="Key numbers">
+<div class="stat"><b class="big">7 days</b><span>max watch on a PR</span></div>
+<div class="stat"><b class="big">3 pushes</b><span>per issue, then it escalates to you</span></div>
+<div class="stat"><b class="big">2 PRs</b><span>before a repeat comment becomes a rule</span></div>
+</div>
+<ol class="first" aria-label="Key takeaways">
+<li><span class="big">1</span><span><b>Run <code>/code-review</code> before you push.</b> Note what it gets wrong and what it misses.</span></li>
+<li><span class="big">2</span><span><b>Try <code>/ship</code> only where you trust everyone who can land on the base branch.</b> Run <code>git status</code> first.</span></li>
+<li><span class="big">3</span><span><b>Turn your most repeated comment into a rule file</b> and commit it yourself.</span></li>
+</ol>
+</div>
+<div>
+<div class="stack" aria-label="The three agents of Claude Ship">
+<div class="bar">Claude Ship: find, fix, decide</div>
+<div class="rung"><span class="n">1</span><div class="lab">Code Review</div><div class="txt">Reviews from several angles, double-checks its findings, posts them. Generally available.</div></div>
+<div class="rung"><span class="n">2</span><div class="lab">PR Steward</div><div class="txt">Keeps the PR green: CI, conflicts, review comments. Never approves or merges. Beta.</div></div>
+<div class="rung hot"><span class="n">3</span><div class="lab">Claude Approvals</div><div class="txt">Applies a policy file in the repo, like a smarter CODEOWNERS. Can approve routine changes. Beta.</div></div>
+</div>
+<p class="cap">Approvals is red because Claude's approvals count as real GitHub approvals. If a ruleset needs only one, Claude's can be enough. Read your policy and your branch rules together.</p>
+</div>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#review">1 /code-review</a><a href="#ship">2 /ship</a><a href="#watch">3 The watch</a><a href="#steward">4 /steward</a><a href="#rules">5 Rule files</a><a href="#team">6 Team rollout</a><a href="#policy">7 First policy</a><a href="#enforce">8 Enforce</a><a href="#week">9 This week</a>
+</nav>
+
+<section class="band" id="review"><div class="wrap">
+<div class="shead"><span class="big">1</span><div><h2>Review your branch before you push</h2><p>A bug caught now doesn't come back later as a comment or a red check.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Command</th><th>Does</th></tr></thead>
+<tbody>
+<tr class="hot"><td><code>/code-review</code></td><td>Reviews branch commits and uncommitted changes for correctness bugs.</td></tr>
+<tr><td><code>/code-review high 1234</code></td><td>PR 1234 at high effort. Low gives only the surest findings; higher levels give more, some less certain. It remembers your last level.</td></tr>
+<tr><td><code>/code-review --fix</code></td><td>Applies findings to the working tree. <code>/rewind</code> may not catch these edits, so commit first.</td></tr>
+<tr><td><code>/code-review --comment 1234</code></td><td>Posts findings on the PR.</td></tr>
+<tr><td><code>/code-review ultra</code></td><td>Deeper review in the cloud. Needs a claude.ai login and may be billed apart from your plan.</td></tr>
+</tbody></table></div>
+<p class="why">Local review reads <code>CLAUDE.md</code> but not <code>REVIEW.md</code>. That matters when you write rules.</p>
+</div></section>
+
+<section class="band" id="ship"><div class="wrap">
+<div class="shead"><span class="big">2</span><div><h2><code>/ship</code> does the whole run</h2><p>Variants: <code>/ship high</code>, <code>/ship 41</code>, <code>/ship +my-lint-bot</code>, <code>/ship stop</code>.</p></div></div>
+<ol class="steps">
+<li><b>Commits pending changes</b> as if you ran <code>git add -A</code> (respects <code>.gitignore</code>), making a branch if needed. You can press Esc to stop it.</li>
+<li><b>Pushes and opens the PR</b> as you.</li>
+<li><b>Runs <code>/code-review</code></b> unless already reviewed, and fixes the findings it judges valid.</li>
+<li><b>Watches for up to seven days:</b> failing checks, conflicts, review comments. It exits on merge or close.</li>
+</ol>
+<div class="grid2">
+<div class="hot"><b>It won't commit:</b> files that look like secrets, or rule files: <code>CLAUDE.md</code>, <code>REVIEW.md</code>, <code>.claude/</code>, <code>.github/</code>. Commit those yourself.</div>
+<div><b>Public repos:</b> it commits nothing for you, and won't add pending changes to an existing PR.</div>
+</div>
+<p class="why">It reads comments from you, people with write access and the Claude GitHub App. A bot added with <code>+name</code> is treated as a claim to check against the code.</p>
+</div></section>
+
+<section class="band" id="watch"><div class="wrap">
+<div class="shead"><span class="big">3</span><div><h2>The watch runs as you, on your machine</h2><p>It uses your quota, stops if the laptop closes, and runs commands from the base branch.</p></div></div>
+<blockquote>Only run the watch locally on a repo where you trust everyone who can land changes on the base branch.</blockquote>
+<div class="tips">
+<div class="tip"><h3>Requirements</h3><ul><li><code>gh auth login</code>, and only a PR you opened.</li><li>Outside auto mode it stops at every prompt; it won't run in bypass mode. On Windows the watch doesn't start.</li><li>Keep the branch checked out. Do your next task in a separate worktree.</li><li>A PreToolUse or PermissionRequest hook on Bash in the repo settings blocks the watch.</li></ul></div>
+<div class="tip"><h3>What protects you, and what doesn't</h3><p>Claude is told never to merge. Unattended turns can't merge or force-push, and its commits skip rule files.</p><p class="do">But tests run with your credentials, typing during a turn lifts the limits, auto-merge can let a fix trigger a merge, and git hooks don't run. Put required checks in CI. Read <code>/ship terms</code> first.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="steward"><div class="wrap">
+<div class="shead"><span class="big">4</span><div><h2><code>/steward</code> sees an existing PR through</h2><p>The watch without the review. Not the same as PR Steward, the team service that runs as claude[bot].</p></div></div>
+<div class="grid2">
+<div class="hot"><b>Good fit:</b> red checks, or a PR stuck in a conflict loop.</div>
+<div><b>Bad fit:</b> a PR mid design debate. That's your debate to settle.</div>
+</div>
+<p>Claude makes small changes and escalates big ones: requests to redesign or widen scope, and security issues it can't fix. After 3 pushes on one issue it stops and reports what it tried. If a check keeps failing after three rounds, the approach is probably wrong.</p>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+<div class="shead"><span class="big">5</span><div><h2>Turn repeats into rule files</h2><p>Same comment from the same reviewer, setup Claude keeps working out, a flaky check: write them down.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Repeat</th><th>File</th><th>Read by</th></tr></thead>
+<tbody>
+<tr><td>Review comment</td><td><code>CLAUDE.md</code> or root <code>REVIEW.md</code></td><td>Local review reads CLAUDE.md; Code Review reads REVIEW.md from the default branch, not from the PR.</td></tr>
+<tr class="hot"><td>App setup</td><td><code>.claude/skills/verify/SKILL.md</code></td><td>Claude, before committing. Run it a few times and fix flakes: people ignore checks they don't trust.</td></tr>
+<tr><td>PR upkeep</td><td><code>.claude/skills/steward/SKILL.md</code></td><td>Local watch from your working dir; PR Steward from the default branch. Review edits like CI changes.</td></tr>
+</tbody></table></div>
+<p class="why">Team rule: a pattern must show up on at least 2 PRs before it becomes a rule, and a person approves the PR that adds it. Delete rules too.</p>
+<div class="prompt"><div class="head"><span>REVIEW.md</span><button type="button" class="copy" data-copy="r1">Copy</button></div>
+<pre id="r1"># Review instructions
+
+## What Important means here
+
+Wrong results, leaked data or anything that blocks a rollback.
+Style and naming are Nit at most.
+
+## Always check
+- Database queries are scoped to the caller's tenant.
+- New API routes have an integration test.
+
+## Keep it quiet
+- Report at most five Nits.
+- Skip generated files and lockfiles.
+- Behavior claims need a file and line.</pre></div>
+<div class="prompt"><div class="head"><span>verify skill (change the commands)</span><button type="button" class="copy" data-copy="r2">Copy</button></div>
+<pre id="r2">---
+name: verify
+description: Run the web app and exercise a change end to end. Use before committing.
+---
+
+1. Start the stack with npm run dev:stack.
+2. Wait for /healthz on port 3000 to return 200.
+3. Sign in with the seeded test account.
+4. Exercise the changed flow in the browser and take a screenshot.
+5. Report the steps you ran and what you saw. Don't report success without them.</pre></div>
+<div class="prompt"><div class="head"><span>steward skill</span><button type="button" class="copy" data-copy="r3">Copy</button></div>
+<pre id="r3">---
+name: steward
+description: House rules for looking after PRs in this repository
+user-invocable: false
+disable-model-invocation: true
+---
+
+- Regenerate the lockfile with npm install; don't edit it by hand.
+- `e2e-nightly` is flaky. Re-run it once before looking for a cause.
+- Run npm test and npm run lint before pushing a fix.
+- Leave comments about API design to the author.</pre></div>
+</div></section>
+
+<section class="band" id="team"><div class="wrap">
+<div class="shead"><span class="big">6</span><div><h2>Bringing it to the team</h2><p>Ask admins for one repo, a few volunteers and a time limit.</p></div></div>
+<ol class="steps">
+<li><b>Agree the budget</b> up front.</li>
+<li><b>Protect the default branch:</b> PR required, approval on the latest push, Claude GitHub App not on the bypass list.</li>
+<li><b>Enable Code Review</b> (an Owner does this).</li>
+<li><b>Enable PR Steward in Manual mode:</b> it starts on “@claude steward” or author opt-in; “@claude stop” stops it.</li>
+<li><b>Add an observe-mode approval policy.</b> Merging it turns Approvals on, so clear it with an Owner.</li>
+</ol>
+<p class="why">PR Steward acts on reviewer comments and can be fooled by them. Use it only with trusted collaborators, and check what it changes after comments from people you don't trust.</p>
+</div></section>
+
+<section class="band" id="policy"><div class="wrap">
+<div class="shead"><span class="big">7</span><div><h2>A first approval policy</h2><p><code>.claude/approvals.yml</code> on the default branch. <code>seats</code> is how many people must approve; the author can fill one.</p></div></div>
+<div class="prompt"><div class="head"><span>.claude/approvals.yml</span><button type="button" class="copy" data-copy="p1">Copy</button></div>
+<pre id="p1">version: 1
+mode: observe
+
+rules:
+- purpose: "A change takes two people."
+  paths: ["**"]
+  verdict: { claude: comments, seats: 2 }
+  advisory: [claude/code_review]
+
+- purpose: "A change to the review rules takes two people."
+  paths: ["**/.claude/**", "**/REVIEW.md", "**/CLAUDE.md", "**/CODEOWNERS", ".github/**"]
+  nested: inherit
+  verdict: { claude: comments, seats: 2 }</pre></div>
+<div class="tips">
+<div class="tip"><h3>Keep the <code>advisory</code> line</h3><p>Once a policy exists, Code Review only starts automatically on PRs matching a rule that names it. Drop the line and your automatic reviews stop. A policy that names Code Review can start billed reviews even if Code Review is off.</p></div>
+<div class="tip"><h3>Rules of thumb</h3><ul><li><code>claude: comments</code> means Claude won't approve.</li><li>When several rules match, the strictest wins.</li><li>Observe mode prints the outcome but doesn't approve.</li><li>After the watch merges the base, nobody sits in the author's seat, so comment “@claude approve”.</li></ul></div>
+</div>
+<div class="grid2">
+<div><b>Override:</b> <code>{ if: "claude/code_review = pass", verdict: { claude: approves, seats: 1 } }</code> shows where a passing review could lower the bar.</div>
+<div class="hot"><b>The catch:</b> text in a PR can sway Claude's review, and then the override lowers what that PR needs. It also starts billed reviews on every push, even in observe mode. Tell the budget owner.</div>
+</div>
+<p class="why">Custom classifiers (<code>.claude/classifiers/&lt;name&gt;/def.yml</code>) are billed per run, even in observe mode. Start with paths and the Code Review result.</p>
+</div></section>
+
+<section class="band" id="enforce"><div class="wrap">
+<div class="shead"><span class="big">8</span><div><h2>Watch observe mode, then lock it down</h2><p>Observe mode only helps if you read it. After a week or two, compare its calls with what your reviewers did.</p></div></div>
+<p>Pay most attention to PRs where Claude would have approved but a person wouldn't. Fix those before relaxing anything. With auto-merge and author-only conditions, PRs can merge with nobody acting: decide per path whether that's OK, and write it down.</p>
+<ol class="steps">
+<li><b>Pin human paths</b> with a rule that has no <code>if</code> or override. No classifier can lower it.</li>
+<li><b>Remove <code>mode: observe</code></b> and merge.</li>
+<li><b>About five minutes later,</b> comment “@claude approvals rerun” on open PRs to clear stale results (may re-bill classifiers).</li>
+<li><b>Make the Claude Approvals check required,</b> sourced from the Claude app. Until then, PRs merge whatever it says.</li>
+</ol>
+<div class="prompt"><div class="head"><span>Always-human rule</span><button type="button" class="copy" data-copy="e1">Copy</button></div>
+<pre id="e1">- purpose: "Auth, billing and CI take a person who isn't an author."
+  paths: ["src/auth/**", "src/billing/**", ".github/**"]
+  nested: inherit
+  verdict:
+    claude: comments
+    seats: [{ count: 1, from: [humans, "!pr/authors"] }]</pre></div>
+<p class="why">These tools can miss bugs and security problems. Keep your existing tests, scanners and reviewers.</p>
+</div></section>
+
+<section class="band" id="week"><div class="wrap">
+<div class="shead"><span class="big">9</span><div><h2>Things to try this week</h2><p>Whoever called the agent owns the change, as if they typed it.</p></div></div>
+<ol class="steps">
+<li><b>Today:</b> run <code>/code-review</code> on your branch. Note what it got wrong and missed.</li>
+<li><b>Next PR:</b> in a repo where you trust everyone who can merge, try <code>/ship</code> and stay nearby. Try <code>/steward</code> on an existing PR in another terminal and checkout.</li>
+<li><b>By Friday:</b> open a small PR adding your most repeated rule to <code>CLAUDE.md</code>, <code>REVIEW.md</code> or a skill. Commit it yourself. Share it with the sample observe-mode policy.</li>
+</ol>
+</div></section>
+
+<script>
+document.querySelectorAll('.copy[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}
+ catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1600);
+}));
+</script>
+</body>
+</html>

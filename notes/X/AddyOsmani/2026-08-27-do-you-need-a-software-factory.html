@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do you need a software factory?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study summary of an essay, edited to be scanned and reused
+   IDEA same Swiss timetable card as the other blog summaries: one picture, then numbered sections
+   PICTURE the verification budget; human review in red, the scarcest check
+   COLOUR white ground, black ink, signal red for human judgment, one grey
+   TYPE Archivo wide 800 for titles + Archivo for text, monospace for file names
+   LAYOUT title, numbers and takeaways left, budget right; phone stacks them */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff3355);--soft:light-dark(#f4f4f4,#181818);--tint:light-dark(#fde8ec,#2a1015)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink)}
+h1,h2,.big{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p,li{max-width:70ch}
+.lead{font-size:19px;margin:0 0 14px}
+.meta{color:var(--grey);font-size:14px}
+.meta a{color:inherit}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin:20px 0 0}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+.stat{border-top:3px solid var(--ink);padding:10px 0}
+.stat .big{font-size:clamp(26px,3.4vw,34px);color:var(--red);display:block}
+.stat span{font-size:14px;color:var(--grey)}
+.first{list-style:none;padding:0;margin:18px 0 0;display:grid}
+.first li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border-top:3px solid var(--ink);padding:10px 0}
+.first .big{font-size:30px;color:var(--red)}
+/* ladder */
+.stack{border:2px solid var(--ink)}
+.stack .bar{padding:8px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.rung{display:grid;grid-template-columns:4.2em 9em minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.rung:last-child{border-bottom:0}
+.rung .n{padding:12px 0 12px 14px;font-weight:800;font-stretch:112%;font-size:22px}
+.rung .lab{padding:12px 10px;font-weight:800;font-stretch:112%;font-size:15px;line-height:1.2;border-right:1px solid var(--rule)}
+.rung .txt{padding:12px 14px;font-size:15px}
+.rung.hot{background:var(--tint)}
+.rung.hot .lab,.rung.hot .n{color:var(--red)}
+@media(max-width:480px){.rung{grid-template-columns:4.2em minmax(0,1fr)}.rung .lab{border-right:0;padding-bottom:0}.rung .txt{grid-column:2;padding-top:4px}}
+.cap{font-size:14px;color:var(--grey);margin-top:10px}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
+nav a:hover{color:var(--red);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+section{border-top:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-bottom:18px}
+.shead .big{font-size:clamp(44px,6vw,72px);color:var(--red)}
+.shead p{margin:0;color:var(--grey)}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,4vw,48px)}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{border-top:2px solid var(--ink);padding:14px 0 22px}
+.tip p{margin:6px 0}
+.tip ul,.tip ol{margin:6px 0;padding-left:1.2em}
+.why{color:var(--grey);font-size:15px}
+.do{font-weight:600}
+blockquote{margin:6px 0 18px;padding:4px 0 4px 16px;border-left:4px solid var(--red);font-size:19px;font-weight:600;max-width:60ch}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:8px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink);font-size:14px}
+td:first-child{font-weight:800;font-stretch:112%;white-space:nowrap}
+.tbl{overflow-x:auto}
+tr.hot td{background:var(--tint)}
+tr.hot td:first-child{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);margin:8px 0 18px}
+.grid2 div{padding:14px;border:1px solid var(--rule)}
+.grid2 .hot{background:var(--tint)}
+.grid2 .hot b{color:var(--red)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+figure{margin:8px 0 18px}
+figure img{max-width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:14px;color:var(--grey);margin-top:6px}
+.prompt{border:2px solid var(--ink);margin:8px 0 18px}
+.prompt .head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-bottom:2px solid var(--ink);font-weight:700;font-size:14px}
+.prompt pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--soft)}
+.copy{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:s;position:relative;border-top:2px solid var(--ink);padding:12px 0 12px 2.8em}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;font-weight:800;font-stretch:112%;font-size:24px;color:var(--red);line-height:1.1}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+<div>
+<h1>You probably don't need a software factory yet. If you build one, place the humans in it with care.</h1>
+<p class="lead">A software factory is a loop that repeats software work. A stock harness with good specs gets you far. Build a factory when runs must behave the same, hand off cleanly and stop when review falls behind. Either way, someone still owns what ships.</p>
+<p class="meta">Summary of “Do you need a software factory?”, Addy Osmani, 27 Aug 2026. <a href="https://x.com/addyosmani/article/2092865809299476767">Original article</a> · <a href="2026-08-27-do-you-need-a-software-factory.md">Full note</a></p>
+<div class="stats" aria-label="From Addy's sample factory">
+<div class="stat"><b class="big">82 min</b><span>the sample factory run</span></div>
+<div class="stat"><b class="big">2–4x</b><span>longer tasks once checks and retries run</span></div>
+<div class="stat"><b class="big">7 vs 56</b><span>minutes, two features, same factory</span></div>
+</div>
+<ol class="first" aria-label="Key takeaways">
+<li><span class="big">1</span><span><b>Try a stock harness first:</b> several sessions, specs with verification built in, scheduled routines.</span></li>
+<li><span class="big">2</span><span><b>Budget checks like performance:</b> cheap ones early, heavy ones before the PR. More checks isn't more quality.</span></li>
+<li><span class="big">3</span><span><b>Keep people upstream</b> on intent, design and the quality bar, and in review where the automated checks are weak.</span></li>
+</ol>
+</div>
+<div>
+<div class="stack" aria-label="Verification budget">
+<div class="bar">Where each check goes in the loop</div>
+<div class="rung"><span class="n">1</span><div class="lab">Early, cheap</div><div class="txt">Types, linting, architecture rules. Run all the time.</div></div>
+<div class="rung"><span class="n">2</span><div class="lab">Before draft PR</div><div class="txt">The full test suite.</div></div>
+<div class="rung"><span class="n">3</span><div class="lab">Heavy, valuable</div><div class="txt">Mutation, browser and security testing. Real tests, not summaries.</div></div>
+<div class="rung hot"><span class="n">4</span><div class="lab">Human review</div><div class="txt">Where the automated checks stop pushing back, or the trade-off is a matter of judgment.</div></div>
+</div>
+<p class="cap">Red marks the scarcest step. Addy's attention doesn't grow with the number of agents, so the factory should reduce the decisions he still has to make.</p>
+</div>
+</div></header>
+
+<nav class="scroll band" style="padding-block:14px" aria-label="Sections">
+<a href="#need">1 Do you need one</a><a href="#labels">2 Labels</a><a href="#attention">3 Attention</a><a href="#green">4 False green</a><a href="#exist">5 Should it exist</a><a href="#run">6 The 82-min run</a><a href="#outcomes">7 Run outcomes</a><a href="#understand">8 Understanding</a><a href="#pull">9 Pull test</a><a href="#own">10 Ownership</a>
+</nav>
+
+<section class="band" id="need"><div class="wrap">
+<div class="shead"><span class="big">1</span><div><h2>A factory solves a coordination problem, not a coding problem</h2><p>Agents can already write, test and revise code. The hard part is making many runs consistent.</p></div></div>
+<div class="grid2">
+<div><b>Stock harness is enough</b> when Claude Code or Codex sessions, good specs and constraints do the job, even on a batch of GitHub issues. Routines and cloud agents already give you a scheduled loop with no custom infra.</div>
+<div class="hot"><b>Add a factory</b> when you need an event-driven queue (Slack, issues, Linear) in isolated cloud environments, handoffs between agents, no two sessions on one issue, saved evidence, and a pause when human review falls behind.</div>
+</div>
+<div class="prompt"><div class="head"><span>A factory loop in one prompt</span><button type="button" class="copy" data-copy="f1">Copy</button></div>
+<pre id="f1">Read GitHub issue #123 and the repository instructions before changing code. Implement only the stated acceptance criteria. Do not modify authentication, billing, migrations, or existing test assertions. Work in a branch and keep the diff reviewable. Run npm run lint, npm test, and npm run build. If a required check cannot run, stop and explain why. Open a draft pull request with the checks you ran, the remaining risks, and any decision a human still needs to make. Do not merge.</pre></div>
+<p class="why">Add a goal to keep it going until checks pass, poll issues by label each morning, and let branch protection hold the merge line. Factory.ai, Devin, Warp and HumanLayer sell parts of this loop if you'd rather buy than build.</p>
+</div></section>
+
+<section class="band" id="labels"><div class="wrap">
+<div class="shead"><span class="big">2</span><div><h2>The boring fix: a label is the queue and the lock</h2><p>Warp triages every issue into one of four states, and the label starts the next agent.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Label</th><th>Means</th></tr></thead>
+<tbody>
+<tr class="hot"><td>ready-to-implement</td><td>An agent may pick it up. Only “ready” work gets claimed, so it doubles as the lock.</td></tr>
+<tr><td>ready-to-spec</td><td>Needs a spec first.</td></tr>
+<tr><td>needs-info</td><td>Blocked on a person.</td></tr>
+<tr><td>wait-to-implement</td><td>Parked without saying no forever.</td></tr>
+</tbody></table></div>
+<div class="tips">
+<div class="tip"><h3>Steering</h3><p>You can redirect a run that's going wrong.</p></div>
+<div class="tip"><h3>Notifications</h3><p>How the factory says it's blocked: unclear requirement, something risky, needs input.</p></div>
+<div class="tip"><h3>Handoff</h3><p>Move the task, its state and context between cloud, agent and reviewer, with what happened, what's left and why.</p></div>
+<div class="tip"><h3>The human's role</h3><p>Not just approving the final diff: shaping work early, steering mid-run, finishing a handoff, or stopping a release.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="attention"><div class="wrap">
+<div class="shead"><span class="big">3</span><div><h2>Your attention doesn't scale with the agents</h2><p>You can start a thousand agents. You still have one head, and it now switches context more than ever.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Real stakes, mixed work</h3><p>On an average day Addy has client apps with real auth and payments running next to open-source, book sites and side tools. The blast radius differs per task, so the places that need human review differ too.</p></div>
+<div class="tip"><h3>The wrong-project prompt</h3><p>He once typed a dark-mode prompt into the wrong project's session and started building a feature nobody needed. He can make that mistake; his factory shouldn't.</p><p class="do">Encode team culture into the system: ownership lives somewhere, and someone is on the hook.</p></div>
+</div>
+<blockquote>Optimise the factory for your reviewer: how much cheaper does it make the decisions you still have to make?</blockquote>
+</div></section>
+
+<section class="band" id="green"><div class="wrap">
+<div class="shead"><span class="big">4</span><div><h2>Green doesn't always mean green</h2><p>Asked to pass a test, an agent may change the test or bend the logic without meeting your intent.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Shape the checks</h3><p>Example: you ask for GitHub login, the UI fits only three providers, so the agent quietly drops one your customers wanted. Tests pass. Watch checks closely at the start and be explicit about what must not change.</p></div>
+<div class="tip"><h3>Untrusted input</h3><p>An issue or Slack message can be hostile, e.g. a supply-chain attack. Vercel runs agents in sandboxes holding only the secrets each task needs, so a compromised run can't reach the rest.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="exist"><div class="wrap">
+<div class="shead"><span class="big">5</span><div><h2>Finishing is cheap. Deciding it should exist isn't.</h2><p>Old abandoned projects are now easy to revive. That doesn't mean they should be.</p></div></div>
+<p>Reviving an old repo starts with getting it to build, then updating dependencies, adding tests, maybe swapping Bootstrap for Tailwind and shadcn. The agent is fast, but product sense and taste still take time. Who is it for? Even with five users, you now have something to maintain and a quality bar to keep.</p>
+</div></section>
+
+<section class="band" id="run"><div class="wrap">
+<div class="shead"><span class="big">6</span><div><h2>What the 82-minute sample run showed</h2><p>A reference <a href="https://github.com/addyosmani/factory">Factory repo</a>, a movies demo app, and features like favourites, search and dark theme.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>Slow, on purpose</h3><p>Around minute 60 it felt slow. “Totally fine, the verifiers are still running.” The verifiers caught real problems a one-shot build would have missed.</p></div>
+<div class="tip"><h3>Useful delay vs overhead</h3><p>Some time went on evidence Addy wanted, some on factory overhead. A factory running lots of checks you don't value isn't high quality.</p><p class="do">For each repeated check, ask: is it irrelevant, noisy, or does it actually make things safer?</p></div>
+</div>
+<p class="why">Metrics to watch: cost per merged PR, and code shelf life as a sign of comprehension debt.</p>
+</div></section>
+
+<section class="band" id="outcomes"><div class="wrap">
+<div class="shead"><span class="big">7</span><div><h2>Sort runs that don't ship</h2><p>Vercel tags every run; only “success” goes to production, the rest re-enter the loop.</p></div></div>
+<div class="tbl"><table>
+<thead><tr><th>Outcome</th><th>Means</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Success</td><td>Ships.</td><td>Nothing.</td></tr>
+<tr><td>Flawed</td><td>Wrong thing built, or missing context.</td><td>Mechanical: fix and re-run.</td></tr>
+<tr><td>Blocked</td><td>Environment lacked something, e.g. a credential.</td><td>Mechanical: provide it.</td></tr>
+<tr class="hot"><td>Manual</td><td>A line the factory isn't trusted to cross yet.</td><td>Trust. And a clear handoff: it isn't done until the human knows what to do next.</td></tr>
+</tbody></table></div>
+<p class="why">Pair the labels with per-stage timing. In the sample, the quick finder with no rejections took 7 minutes; favourites, with two rejections and a human decision, took 56. Addy's first issue moved to needs-info correctly, but he didn't know where to put his answer.</p>
+</div></section>
+
+<section class="band" id="understand"><div class="wrap">
+<div class="shead"><span class="big">8</span><div><h2>Autonomy is earned per task, and understanding can lag</h2><p>Verification buys trust; trust buys autonomy next time on a similar task.</p></div></div>
+<div class="tips">
+<div class="tip"><h3>The feature he had to relearn</h3><p>A favouriting feature passed its tests, looked fine in the browser and got merged. Days later he wanted to tweak the tap effect and couldn't explain how it worked, in his own repo. He had to go through it step by step.</p></div>
+<div class="tip"><h3>Parallel work cools mental models</h3><p>Five or ten sessions create several mental models that go cold. Compaction and rejected approaches erase the trail. Code keeps the decision, not the reason.</p><p class="do">Ask the agent to save its path and lessons somewhere you can read later, local or committed.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="pull"><div class="wrap">
+<div class="shead"><span class="big">9</span><div><h2>What does the factory actually make?</h2><p>It's easy to polish the machinery and forget the product.</p></div></div>
+<p>Investing in the loop compounds. It fails when everything the factory makes is used up by the factory, and nobody outside would notice if you switched it off.</p>
+<blockquote>The test is pull: something outside has to be asking for the improvement. If you can't name who's pulling, you're polishing.</blockquote>
+</div></section>
+
+<section class="band" id="own"><div class="wrap">
+<div class="shead"><span class="big">10</span><div><h2>Ownership doesn't disappear</h2><p>Humans may type far less code. Human judgment moves; it doesn't leave the loop.</p></div></div>
+<ol class="steps">
+<li>Someone still chooses the problem.</li>
+<li>Someone still chooses the architecture.</li>
+<li>Someone still sets the quality bar.</li>
+<li>Someone decides which verification signals to trust.</li>
+<li>Someone decides when the evidence is enough to ship.</li>
+</ol>
+<blockquote>The best factories won't be defined by how completely they remove people, but by how well they place them.</blockquote>
+<p class="why">“The agent wrote it” doesn't cut it when the system fails. Tighten and relax constraints on purpose as the system earns or loses trust.</p>
+</div></section>
+
+<script>
+document.querySelectorAll('.copy[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}
+ catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1600);
+}));
+</script>
+</body>
+</html>

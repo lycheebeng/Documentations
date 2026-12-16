@@ -19,6 +19,7 @@ Skill counts exclude translated copies, tests and per-tool duplicates. Where a r
 
 | Situation | Reach for |
 |---|---|
+| Idea to shipped code, step by step (standard sequence) | [SOP checklist](SOP-build-workflow-checklist.md) / [SOP playbook](SOP-build-workflow-playbook.md) |
 | Starting a feature: clarify what to build | mattpocock `grill-me` / `to-spec`, superpowers `brainstorming`, agent-skills `/spec` |
 | Turning a spec into an ordered plan | superpowers `writing-plans`, agent-skills `/plan`, mattpocock `to-tickets` |
 | Writing code with tests first | superpowers / agent-skills / mattpocock `tdd` |
