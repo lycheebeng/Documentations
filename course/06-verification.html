@@ -169,6 +169,7 @@ footer{color:var(--mute);font-size:14px}
    <div><h3>Checks are your quality bar</h3><p>At agent volume nobody reads everything, so quality comes from the gates: types, tests, lint, mutation testing, complexity limits, security scans. They should push back throughout the loop, not once at the end. <span class="src">[q]</span></p></div>
    <div><h3>Thinking time buys verification</h3><p>At low effort Claude edited code before reproducing the bug. At high effort it reproduced the crash first and checked its test failed on half-finished fixes. Plan and build at low effort, verify at high. <span class="src">[e] [p]</span></p></div>
    <div><h3>A tool beats a ritual</h3><p>"Double-check your work" is legacy prompting: current models decide when to verify on their own, and the ritual just costs tokens. Give the agent a <em>real</em> check to run instead. <span class="src">[n]</span></p></div>
+   <div><h3>Proof comes in strengths</h3><p>From strongest to weakest: a deterministic result (tests exit 0, the build compiles), an observed one (the trace shows the test really ran), an independent reviewer in a separate context, and the agent's own word ("looks good"). A loop is only as strong as the weakest proof it accepts; if it takes the agent's word, it's a self-report loop however many steps it has. <span class="src">[y]</span></p></div>
   </div>
  </div>
 </section>
@@ -184,7 +185,7 @@ footer{color:var(--mute);font-size:14px}
     <tr><td data-l="Kind"><b>Differential test</b></td><td data-l="Use when">Rewrites and migrations</td><td data-l="Example">Python → Rust API rewrite checked against live shadow traffic <span class="src">[k]</span></td></tr>
     <tr><td data-l="Kind"><b>Existing independent suite</b></td><td data-l="Use when">Anything with a spec or prior suite</td><td data-l="Example">Bun's AOT compiler run against Bun, WebKit and Test262 suites <span class="src">[j]</span></td></tr>
     <tr><td data-l="Kind"><b>Repeated runs</b></td><td data-l="Use when">Flaky or racy behaviour</td><td data-l="Example">full suite run 40 times in a row, 0 failures <span class="src">[c]</span></td></tr>
-    <tr><td data-l="Kind"><b>Formal verification</b></td><td data-l="Use when">Critical flows and algorithms</td><td data-l="Example">TLA+ for cross-device notifications; Lean for a virtualised list that must never flicker <span class="src">[l]</span></td></tr>
+    <tr><td data-l="Kind"><b>Formal verification</b></td><td data-l="Use when">Critical flows and algorithms</td><td data-l="Example">TLA+ for cross-device notifications; Lean for a virtualised list that must never flicker <span class="src">[l]</span>; TLA+ catching a finish → restart race that lost a score <span class="src">[x]</span></td></tr>
    </tbody>
   </table></div>
 
@@ -195,6 +196,20 @@ footer{color:var(--mute);font-size:14px}
    <li><b>Named verification skills at Anthropic:</b> <code>signup-flow-driver</code> (signup → email verify → onboarding in a headless browser, asserting state at each step), <code>checkout-verifier</code> (Stripe test cards, checks the invoice lands in the right state), <code>tmux-cli-driver</code> (CLIs that need a real terminal). Verification skills had "the most measurable impact" on output quality, worth an engineer spending a week on. <span class="src">[s]</span></li>
    <li><b>It takes time, and that's fine.</b> In Factory's Missions, most wall-clock time goes to a validator clicking through the app, not to writing code. Building a Slack clone, validation <em>never</em> passed on the first try. <span class="src">[f]</span></li>
   </ul>
+
+  <h3>Build the app so the agent can drive it</h3>
+  <p>Addy calls this his one tip to keep. His snowboarding game has seeded randomness, a clock that can be stepped frame by frame and an autopilot, so Claude can put any rider anywhere on the mountain, skip straight to the hard section, and play headless: 36 runs, about an hour of play, in 10 seconds. <span class="src">[x]</span> A normal app needs the same thing in plainer form. Ask Claude to build it once, before the next feature, so every later session can use it: <span class="src">[fv]</span></p>
+  <ul class="plain">
+   <li><b>Seed script</b> with realistic data covering empty, full, error and permission states.</li>
+   <li><b>One-step reset</b> that wipes and re-seeds, e.g. <code>npm run db:reset</code>.</li>
+   <li><b>A test user per role</b> (admin, normal, suspended), with logins in the seed or <code>.env.example</code>, never in real config.</li>
+   <li><b>State shortcuts:</b> a dev-only page such as <code>/dev/states</code> that opens hard-to-reach screens (payment failed, session expired), switched off in production.</li>
+   <li><b>The run command in <code>CLAUDE.md</code></b>, e.g. "<code>npm run db:reset &amp;&amp; npm run dev</code>, log in as <code>admin@test.local</code>". This is how a new session finds out the rest exists.</li>
+  </ul>
+  <p>Once the agent can measure something, give it a goal. With <code>/goal</code> a second model checks after each turn and sends Claude back if the goal isn't met. That model sees only the conversation, so have Claude print the evidence, and say what must not change: the easiest way to meet "no rider wins by holding one key" is a race nobody can win. <span class="src">[x]</span></p>
+  <pre><code>/goal no rider can win the race by only holding the up arrow, and the
+autopilot still wins with all four. No edits to board handling or the test.
+Print the standings each round. Or stop after 25 turns.</code></pre>
 
   <h3>Property tests: let a library find the edge cases</h3>
   <p>You state something that must always hold, and a library (fast-check for JS/TS, Hypothesis for Python, proptest for Rust) throws thousands of generated inputs at it, unbiased by the agent's assumptions. Four properties almost every project has: <b>round-trip</b>, <b>invariants</b> (balance ≥ 0), <b>idempotency</b> (twice = once), <b>equivalence</b> (fast version = simple correct version). <span class="src">[a]</span></p>
@@ -217,6 +232,33 @@ test("slugify is idempotent", () =&gt; {
   <h3>Independent suites beat self-written tests</h3>
   <p>Tests the agent didn't write can't share its blind spots. Jarred Sumner shipped a multi-million-line agent-written compiler mainly by running suites that already existed. He also checked that the tests <em>actually catch</em> real bugs, and posted hourly scorecards so regressions surface when many changes land at once. <span class="src">[j]</span></p>
   <p>The flip side: a weak verifier gets <em>worse</em> with more attempts. With false-positive unit tests, the more tries an agent gets, the likelier it passes with wrong code. <span class="src">[z]</span></p>
+
+  <h3>TLA+: check every order of events</h3>
+  <p>Some bugs need events in an order nobody tried. In TLA+ you describe a small model of one risky piece (states, the actions that change them, and invariants that must always hold) and a model checker tries every ordering, within size limits you set. When it breaks a rule it returns the counterexample: the exact steps. Claude can write the model for you. <span class="src">[x] [ft]</span></p>
+  <p>Claude modelled Addy's game in 18 lines with one rule, "a finished run always counts". The checker broke it in four steps: pausing during the three-second celebration and hitting Restart deleted the score. Claude reproduced it in the browser, winning with 496,682 points and ending with a personal best of zero. None of the 36 autopilot runs had found it, because an autopilot never gets impatient. <span class="src">[x]</span></p>
+  <ul class="plain">
+   <li><b>You decide the invariants.</b> The agent can find states and actions in the code and draft the rules, but code shows what the app does, not what it should do: a restart that forfeits the score might be a feature. Push for rules about data and money (never lost, never doubled, never negative), not "doesn't crash". <span class="src">[ft]</span></li>
+   <li><b>Reproduce before you fix.</b> The checker tests the model, and the model can be wrong. Every counterexample has to happen in the real app or a test first. <span class="src">[x] [ft]</span></li>
+   <li><b>Pick the tool by the bug.</b> Property tests first; TLA+ when bugs come from timing, retries, crashes or two things at once (sync, payments, booking, job queues); Lean to prove a property for all inputs. <span class="src">[x] [ft]</span></li>
+  </ul>
+  <pre><code>Read the save/restart logic. List the states and actions you'd model and
+propose invariants in plain English. Don't write TLA+ until I confirm them.
+
+Then write the TLA+ spec, run TLC, and show each counterexample as numbered
+steps. Reproduce each one in the real app before proposing a fix.</code></pre>
+
+  <h3>Bug hunts: finders and checkers</h3>
+  <p>When agents sweep an app for bugs, most reports are plausible and some are wrong. Have each finding handed to a new agent whose job is to disprove it, and keep only the ones that reproduce. <span class="src">[x]</span> The two get different prompts. The finder reports in a form someone else can check; each checker gets <em>one</em> claim, not the finder's chat, and must reproduce it with its own evidence or the finding is dropped. <span class="src">[fd]</span></p>
+  <pre><code>Finder: For each bug, report Where (zone and spot), Steps (exact actions,
+in order), Expected, Actual, and Evidence (log line, score or screenshot).
+
+Checker: Someone claims this is a bug. Try to prove them wrong.
+&lt;claim&gt;
+1. Follow the steps exactly.
+2. Try to explain it away: intended behaviour? missing step? happens once?
+3. Verdict: CONFIRMED (with your own evidence), NOT A BUG (say why)
+   or CAN'T REPRODUCE.</code></pre>
+  <p>A checker only removes false findings; it can't find missed ones. For those, run several finders from different angles. <span class="src">[fd]</span></p>
   <h3>Checks your notes don't cover</h3>
   <p class="note">⚠️ <b>Not from your notes.</b> This part comes from the course review's web research. Its [w…] sources have not been through intake yet.</p>
   <ul class="plain">
@@ -408,6 +450,11 @@ const srcs=[
  ["z","Building and evaluating AI agents","Sayash Kapoor","../notes/youtube/Building and evaluating AI Agents — Sayash Kapoor, AI Snake Oil.md"],
  ["d","Don't outsource the learning","Addy Osmani, May 2026","../notes/X/AddyOsmani/2026-05-17-dont-outsource-the-learning.md"],
  ["r","讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab","third-party summary, in Chinese","../notes/X/Lauren/lauren-tan-let-ai-work.pdf"],
+ ["x","How I use Claude Code to build apps","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md"],
+ ["y","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"],
+ ["fv","App verification setup checklist","your field notes, Dec 2026","../notes/field-notes/app-verification-setup-checklist.md"],
+ ["ft","TLA+: checking every order of events","your field notes, Dec 2026","../notes/field-notes/tla-plus.md","Its TLA+ sample has not been run in TLC"],
+ ["fd","Dynamic workflows in Claude Code","your field notes, Dec 2026","../notes/field-notes/dynamic-workflows.md"],
  ["wsec","Claude Code security","Anthropic docs","https://code.claude.com/docs/en/security","⚠️ Web source, not from your notes: run it through intake before relying on it"],
  ["wbp","Claude Code best practices","Anthropic docs","https://code.claude.com/docs/en/best-practices","⚠️ Web source, not from your notes: run it through intake before relying on it"]
 ];
