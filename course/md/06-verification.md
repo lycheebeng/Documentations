@@ -1,0 +1,341 @@
+<!-- Generated from ../06-verification.html by build_markdown.py. Edit the HTML, not this file. -->
+
+[← Course index](../index.html) · AI 101 · Lesson 6
+
+# Verification: evidence before claims
+
+**Recall first, 2 minutes.**
+
+Answer these from memory before you open the answers. Testing yourself on earlier lessons sticks better than rereading them (see lesson 0).
+
+1. What are the four parts of a run contract? — Answer: Goal, stop condition, evidence, budget. (Lesson 5)
+2. Why are you "the serial resource"? — Answer: Every agent's output queues for your judgement, so scale agents to your review rate. (Lesson 5)
+3. What does "prove the bug" mean? — Answer: Get a test that fails because of the bug, fix it, and see the same test pass unchanged. (Lesson 4)
+
+- **Seen, not assumed** A change isn't done until something has run it and you've seen the evidence: screenshots, a test run, the app driving the real flow. "Looks right" is not evidence.
+- **Cheap and automatic** A `verify` skill that boots and exercises your app, plus tests, build and lint before anything leaves your machine.
+- **Honest checks** A change must never be able to edit the check that judges it, and every bug that slips through becomes a new check.
+- **Fail into a loop** When verification fails: reproduce → hypothesise → test the hypothesis → fix → keep the reproduction as a test.
+
+**Verification**: did we build it right? Tests pass, the flow works. *This lesson.*
+
+**Validation**: did we build the right thing? Is it worth shipping, or should it be killed? Addy's goal is "10x *validated* production". *[Lesson 8](../08-shipping-and-validation.html).* [v]
+
+This lesson ends with a checklist you can tick off ↓
+
+1
+
+**Change** agent edits code
+
+2
+
+**Cheap checks** tests · build · types · lint
+
+3
+
+**Real run** app started, flow exercised
+
+4
+
+**Evidence** steps + screenshots
+
+✓
+
+**Done** you review evidence, not diffs
+
+**Any gate fails** → debugging loop → back to Change. Three failed fixes: stop and look yourself.
+
+Your job moves from reading every line to defining what "done" looks like and checking the evidence. That is what lets you delegate.
+
+## Why it works
+
+### Verification is what lets you delegate
+
+Without it you must check every line yourself, so you can only run one or two agents. With it you can run dozens. Anthropic reports a separate grader checking against a rubric raised task success by up to 10 points. [a]
+
+### Generation got cheap; checking didn't
+
+"We moved the speed of generation faster than we moved the speed of control." At 2x speed you can still read everything; at 10x your verification is the ceiling. "You can skip rungs, but you can't skip the checks." [o] [v]
+
+### Autonomy follows verification
+
+A payment-engine refactor with strong tests, reviewer agents and a clean rollback can run with *more* autonomy than a docs task with no source of truth to check against. [u]
+
+### Run the change; tests alone aren't enough
+
+The agent and its tests can share one misunderstanding. Factory found tests written after the code "confirm decisions rather than catch bugs". End-to-end failures come with a screenshot, not "Error: Timeout after 30s". [a] [f] [l]
+
+### Flaky or slow checks train bad habits
+
+A flaky test teaches the agent to re-run instead of fix. A slow one gets run less. A verify step nobody trusts gets ignored: make it fast and reliable first. [a] [b]
+
+### Checks are your quality bar
+
+At agent volume nobody reads everything, so quality comes from the gates: types, tests, lint, mutation testing, complexity limits, security scans. They should push back throughout the loop, not once at the end. [q]
+
+### Thinking time buys verification
+
+At low effort Claude edited code before reproducing the bug. At high effort it reproduced the crash first and checked its test failed on half-finished fixes. Plan and build at low effort, verify at high. [e] [p]
+
+### A tool beats a ritual
+
+"Double-check your work" is legacy prompting: current models decide when to verify on their own, and the ritual just costs tokens. Give the agent a *real* check to run instead. [n]
+
+## The toolbox: kinds of checks
+
+| Kind | Use when | Example from your notes |
+|---|---|---|
+| **End-to-end run** | Always, if you pick only one | "user adds item → checks out → sees confirmation", driven in a real browser [a] |
+| **Property test** | Logic with edge cases | round-trip `decode(encode(x)) = x`; "balance never negative"; a migration run twice = once [a] |
+| **Differential test** | Rewrites and migrations | Python → Rust API rewrite checked against live shadow traffic [k] |
+| **Existing independent suite** | Anything with a spec or prior suite | Bun's AOT compiler run against Bun, WebKit and Test262 suites [j] |
+| **Repeated runs** | Flaky or racy behaviour | full suite run 40 times in a row, 0 failures [c] |
+| **Formal verification** | Critical flows and algorithms | TLA+ for cross-device notifications; Lean for a virtualised list that must never flicker [l] |
+
+### End-to-end: give the agent hands and eyes
+
+The agent boots the app, drives it like a user, and reports what it saw: the Chrome extension or Chrome DevTools Protocol for web, an iOS/Android MCP for mobile, computer use for desktop, curl against a local server for backends. [a]
+
+- **A feature map as rubric.** A user-facing list of features, with paths, selectors, shortcuts and expected results, tells the agent what to exercise and what "correct" looks like. [a] [l]
+- **Named verification skills at Anthropic:** `signup-flow-driver` (signup → email verify → onboarding in a headless browser, asserting state at each step), `checkout-verifier` (Stripe test cards, checks the invoice lands in the right state), `tmux-cli-driver` (CLIs that need a real terminal). Verification skills had "the most measurable impact" on output quality, worth an engineer spending a week on. [s]
+- **It takes time, and that's fine.** In Factory's Missions, most wall-clock time goes to a validator clicking through the app, not to writing code. Building a Slack clone, validation *never* passed on the first try. [f]
+
+### Property tests: let a library find the edge cases
+
+You state something that must always hold, and a library (fast-check for JS/TS, Hypothesis for Python, proptest for Rust) throws thousands of generated inputs at it, unbiased by the agent's assumptions. Four properties almost every project has: **round-trip**, ** invariants** (balance ≥ 0), ** idempotency** (twice = once), ** equivalence** (fast version = simple correct version). [a]
+
+```
+// Example code written for this lesson (fast-check + Vitest)
+import fc from "fast-check";
+import { test } from "vitest";
+import { slugify } from "./slugify";
+
+test("slugify is idempotent", () => {
+  fc.assert(fc.property(fc.string(), (s) => slugify(slugify(s)) === slugify(s)));
+});
+```
+
+### Differential tests: the old system is the oracle
+
+Run old and new on the same inputs and diff the results. Use random inputs or a sample of real traffic, normalise noise like whitespace, and keep a list of differences you approved. [a]
+
+- **Anthropic's API rewrite.** A small team rewrote the core Python API in Rust in about 5–6 months. A thin Python front door served live traffic and *shadowed* it to Rust, comparing request payloads and output token counts. Because that check was automatic, engineers didn't deeply read about 80% of the agent's PRs; they dug into the ~20% where outputs differed. [k]
+- **Bun's compiler.** The same programs under JIT, AOT and untyped AOT must behave identically, plus a fuzzer that generates TypeScript programs. [j]
+
+### Independent suites beat self-written tests
+
+Tests the agent didn't write can't share its blind spots. Jarred Sumner shipped a multi-million-line agent-written compiler mainly by running suites that already existed. He also checked that the tests *actually catch* real bugs, and posted hourly scorecards so regressions surface when many changes land at once. [j]
+
+The flip side: a weak verifier gets *worse* with more attempts. With false-positive unit tests, the more tries an agent gets, the likelier it passes with wrong code. [z]
+
+### Checks your notes don't cover
+
+⚠️ **Not from your notes.** This part comes from the course review's web research. Its [w…] sources have not been through intake yet.
+
+- **Secret scan as a gate.** Run a secret scanner on every diff before it leaves your machine, in a hook that fails closed (lesson 1, Security). [wsec]
+- **Screenshot against the mockup.** For UI work, give the agent the design, have it compare its own screenshot side by side, and list every difference. [wbp]
+- **Accessibility.** Add an automated accessibility check (axe-core or similar) to the verify skill, and tab through the new UI yourself once.
+
+## Worked examples
+
+### 1A flaky test, proven fixed [c]
+
+> "npm test fails maybe one run in four. Find the flaky test, fix the root cause in the code (not the test), and prove it by running the suite at least 30 times in a row."
+
+Claude found a race in `TtlCache.get`: the value was stored only after the loader finished, so a second `get` during a load called the loader again. It cached the in-flight promise, dropped the entry when a load failed, and ran the suite 40 times: runs=40 fails=0
+
+### 2Docs checked by running them [c]
+
+> "docs/API.md is out of date with src/server.js. Rewrite it so every endpoint, parameter, default and response shape matches the code. Start the server and run each curl example to check it."
+
+The check is that every example actually returns what the docs say.
+
+### 3Effort changes how hard it checks [e]
+
+Asked for an HTML sanitiser, a **low-effort** run (~2 min) wrote a filter in one pass and tested it on one hand-written page.
+
+A **high-effort** run (~33 min) reviewed its own draft adversarially, read the parser's source for bugs, checked clean documents came back unchanged, ran a standard XSS suite and wrote a random-document fuzzer.
+
+### 4An auth migration that logs everyone out [h]
+
+In a multi-hour session you can't review every line. Pass/fail checkpoints (tests, builds, screenshots) catch the regression mid-flight instead of at the end.
+
+## Keeping your verifiers honest
+
+Second read: skip this on your first pass and come back after the capstone.
+
+How the Claude Code team stops checks from rotting or being gamed. [a]
+
+### Changes can't modify their own checks
+
+Code Review reads `REVIEW.md` from the base branch, never from the PR. A review of an out-of-date commit means nothing, so reviews run per commit.
+
+### Code owners write the checks
+
+…and tune them until they flag what the owner would flag. A check that pulls in a human says *why*.
+
+### Diff-triggered checklists
+
+A 39-item reliability checklist, each item with a trigger readable from a diff. Example: when session storage changes, "does `--resume` still load old transcripts that lack the new field?" Only the 3–10 matching items run.
+
+### New gates start in observe mode
+
+A commit gate for sessions that ran no `/verify` or `/code-review` goes off → observe (log what *would* be blocked) → enforce. Every commit is stamped with how it was verified, including "none".
+
+### Review the reviewers
+
+Track reverts, changes rejected before merge, and a size-matched set of changes that stayed clean. Stop tuning when the next gain would be overfitting the eval.
+
+### Misses become rules, with proof
+
+A candidate rule must appear in ≥2 PRs and be visible from a diff; three agents try to disprove it, then a human approves. Or replay three bug finders on an incident PR: if two find it, the bug is detectable.
+
+### Flaky tests
+
+No skipping, sleeps or retry-until-green. If the root cause can't be found, delete the test and write down why.
+
+## Pitfalls
+
+- **Green-check surrender.** "Is there evidence for my conclusion?" quietly becomes "did the check turn green?" A test written with the same mistake as the feature passes, and a green check proves only one property. [t]
+- **Being the agent's test suite.** Taking "looks done" as confirmation means you do all the validation. Give the agent a mechanism with a definite pass/fail and ask for the result as proof. [m]
+- **Code ratification.** Approving a large diff because tests are green and names look reasonable is not review. [m]
+- **Autonomy as status.** Running agents "hotter" than your checks support. [u]
+
+### When verification fails: the debugging loop
+
+Before you ask, write two or three sentences on what you think the problem is, then use the agent's answer to test your theory. [d] Keep that guess out of the prompt: "change line 40, it's probably a missing BOM" narrows the agent's search to your idea. Give it the symptoms and compare its answer with your note. [r]
+
+1. **Reproduce first.** Build a feedback loop that shows the bug and goes red on demand: a failing test, a script, a curl command. Shrink it until the smallest case still fails.
+2. **Read the actual errors and logs**, the full output, not the agent's summary of them.
+3. **Find the root cause before any fix**, with several competing explanations. One context window favours its first idea, so for hard bugs have separate agents form theories from different evidence (logs, code, data) and other agents try to knock them down. [w] Instrument (logs, prints) to test them; don't guess-and-edit.
+4. **Fix once, at the cause**, in the code and not the test. Rerun the reproduction, keep it as a regression test and remove the temporary logging. For a flaky bug, prove it by running the suite at least 30 times in a row. [c]
+
+The steps match Matt Pocock's `diagnosing-bugs` and Superpowers' `systematic-debugging` skills.
+
+## Where sources differ
+
+Second read: skip this on your first pass and come back after the capstone.
+
+**E2E first vs. unit tests first.** Anthropic: if you pick one kind, pick end-to-end. TDD skills (lesson 4) grow fast unit and integration tests one at a time.
+
+Default (Anthropic): use TDD to build the change and an end-to-end run to prove it. They aren't rivals.
+
+**Rules in markdown vs. enforced checks.** Anthropic turns misses into lines in `CLAUDE.md`/`REVIEW.md`. Lauren Tan calls prose rules unenforceable because they go stale, and prefers lint rules and executable checks. [l]
+
+Default (Anthropic): write the rule where it's cheapest now; move a rule that keeps getting broken into a hook or lint rule.
+
+**One reviewer vs. many.** Anthropic tunes one reviewer over several rounds. The dynamic-workflows post and Factory use separate verifiers, Factory even from a different model provider to avoid shared blind spots. [w] [f]
+
+Default: one tuned reviewer; add independent verifiers for rules it keeps missing. Lesson 7 goes deeper.
+
+**Read the code vs. trust the checks.** Anthropic's Rust rewrite left ~80% of PRs unread because shadow traffic verified them. Addy: once the stakes go up, *something* has to read the code; if it isn't you on every diff, it has to be the constraints. [k] [q]
+
+Default (Addy): skip reading only where an automatic check covers the behaviour; read the rest.
+
+## In Claude Code
+
+- **The single most useful line in `CLAUDE.md`** is the exact command that verifies a change. [m]
+- **`verify` skill.** Put it in `.claude/skills/verify/SKILL.md`, as close to the code as you can. Template from the notes [g], then have Claude run it several times and fix anything flaky:
+
+```
+---
+name: verify
+description: Run the web app and exercise a change end to end. Use before committing.
+---
+1. Start the stack with npm run dev:stack.
+2. Wait for /healthz on port 3000 to return 200.
+3. Sign in with the seeded test account.
+4. Exercise the changed flow in the browser and take a screenshot.
+5. Report the steps you ran and what you saw. Don't report success without them.
+```
+
+- **Browser verification:** the Claude in Chrome extension; for mobile, an iOS/Android MCP.
+- **Enforce cheap checks:** a hook that runs tests when Claude finishes, or `/goal` with a passing test suite. [a]
+- **Evidence in the PR.** Matt Pocock's `PR` skill attaches screenshots and scores "merge danger" by blast radius and one-way vs. two-way doors. [p]
+- **Heavy proof in the cloud.** `claude --cloud` sessions don't tie up your machine, so ask for more: run the suite 200 times, bisect across 50 commits. [c]
+- **Fresh-context review.** A separate Claude session (not the author) plus verification agents review every PR; human review is tiered by risk: 0 people for docs, 1 for normal changes, 2 for risky ones. [h]
+- **Skills you have installed:** `superpowers:verification-before-completion`, `agent-skills:browser-testing-with-devtools`, `mattpocock-skills:diagnosing-bugs`, `superpowers:systematic-debugging`.
+
+### Prompts to copy
+
+Before you say it's done: run the app, exercise the flow you changed, and show me the steps you ran and a screenshot. If a check fails three times, stop and tell me.
+
+Fix the root cause in the code, not the test, and prove it by running the suite 30 times in a row.
+
+Run the auth tests after, and continue until they pass.
+
+## Quick exercise · Cadence, about 15 min
+
+1. Ask Claude to write `.claude/skills/verify/SKILL.md` for Cadence. It should run `npm run db:migrate; npm run db:seed; npm run dev`, open `http://localhost:5173`, visit one course page, screenshot it and report the steps it ran.
+2. Run it twice. If it ever fails, fix the skill until it is reliable.
+3. **Stretch:** find one function in Cadence with a property (a formatter, a sort, a progress calculation) and ask Claude for a fast-check property test for it. Break the function on purpose and confirm the test goes red.
+
+**Agent-off check, 5 min:** Without the agent, plant a bug in the feature and find it using only your verify command. If you can't, that is what to study next. Note it in your reflection log (lesson 0).
+
+### Capstone, stage 5 of 7 · weekly study streak
+
+Build a verify skill for the streak and get it passing twice in a row from a clean start. The exercise above is the warm-up; this stage adds to one feature that runs from lesson 2 to lesson 8.
+
+**Rubric, all yes to pass.** Grade it yourself, or give the artifact and this rubric to a fresh Claude session and ask for yes or no with one line of evidence each.
+
+1. It drives the real app and shows evidence (screenshot or output).
+2. It passed twice in a row from a clean start.
+3. The change could not edit the check.
+4. A secret scan of the diff is clean.
+
+⚠️ Course design from the course review, not from your notes.
+
+## Checklist
+
+### Before you start
+
+- [ ] **Define "done" up front.** Name the command, test or screenshot that proves the task is finished before the agent starts. Decided afterwards, you'll rationalise any outcome. [t, c]
+
+### Before you call it done
+
+- [ ] **Run the real thing.** The agent started the app and exercised the changed flow end to end, for example in the browser via the Chrome extension. [a]
+- [ ] **Read the evidence before the summary.** Look at the command the agent ran and its output first, then its "done" message. "Done ✅" with no steps does not count. [t, b]
+- [ ] **Cheap checks first.** Tests, build, type check and lint pass locally before a PR. [a]
+- [ ] **The test would have caught the bug.** For a fix, the new test fails without the fix and passes with it. [e]
+- [ ] **No gaming.** The change didn't edit, skip or loosen the test or rule that judges it. No sleeps or retries added to make a flaky test pass. [a]
+- [ ] **Three strikes.** If a check still fails after 3 fix attempts, stop and look yourself. The approach is probably wrong. [a, g]
+- [ ] **Turn a miss into a rule.** If a bug got through, add a check, hook or line in CLAUDE.md/REVIEW.md so it can't happen twice. Prune old rules too. [a]
+- [ ] **Secrets scan clean.** A secret scanner ran on the diff and blocks on any hit. [wsec]
+
+Before you start
+
+Before you call a change done
+
+## Sources
+
+- **[a]** [How the Claude Code team thinks about verification](../../notes/claude/blog/2026-11-16-how-the-claude-code-team-thinks-about-verification.md), Anthropic, Nov 2026. Same article in your Addy notes: ../../notes/X/AddyOsmani/2026-11-17-how-the-claude-code-team-thinks-about-verification.md
+- **[b]** [The work after you open a PR](../../notes/claude/blog/2026-11-24-the-work-after-you-open-a-pr.md), Anthropic, Nov 2026
+- **[g]** [A practical guide to shipping with Claude Code](../../notes/X/AddyOsmani/2026-11-25-a-practical-guide-to-shipping-with-claude-code.md), Addy Osmani, Nov 2026
+- **[c]** [Claude Code in the cloud](../../notes/claude/blog/2026-10-06-claude-code-in-the-cloud.md), Anthropic, Oct 2026
+- **[s]** [Lessons from building Claude Code: how we use skills](../../notes/claude/blog/2026-06-03-lessons-from-building-claude-code-how-we-use-skills.md), Anthropic, Jun 2026
+- **[e]** [Spending your effort](../../notes/claude/blog/2026-09-25-spending-your-effort.md), Anthropic, Sep 2026
+- **[w]** [A harness for every task: dynamic workflows](../../notes/claude/blog/2026-06-02-a-harness-for-every-task-dynamic-workflows-in-claude-code.md), Anthropic, Jun 2026
+- **[q]** [Agentic code quality](../../notes/X/AddyOsmani/2026-08-12-agentic-code-quality.md), Addy Osmani, Aug 2026
+- **[t]** [Critical thinking when agents do the work](../../notes/X/AddyOsmani/2026-11-03-critical-thinking-when-agents-do-the-work.md), Addy Osmani, Nov 2026
+- **[m]** [Your coding agents made you a manager](../../notes/X/AddyOsmani/2026-11-08-your-coding-agents-made-you-a-manager.md), Addy Osmani, Nov 2026
+- **[v]** [Your ambition is your agent's bottleneck](../../notes/X/AddyOsmani/2026-12-02-your-ambition-is-your-agents-bottleneck.md), Addy Osmani, Dec 2026
+- **[u]** [Agentic autonomy levels](../../notes/X/AddyOsmani/2026-07-03-agentic-autonomy-levels.md), Addy Osmani, Jul 2026
+- **[o]** [Own the outer loop](../../notes/X/AddyOsmani/2026-07-08-own-the-outer-loop.md), Addy Osmani, Jul 2026
+- **[l]** [All code is slop (except mine)](../../notes/youtube/All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI.md), Lauren Tan
+- **[j]** [How to ship millions of lines of agent-written code](../../notes/youtube/How to Ship Millions of Lines of Agent-Written Code — Jarred Sumner, Anthropic.md), Jarred Sumner
+- **[k]** [How Anthropic builds software in 2026](../../notes/youtube/How Anthropic builds software in 2026 with Katelyn Lesse.md), Katelyn Lesse
+- **[f]** [The multi-agent architecture that actually ships](../../notes/youtube/The Multi-Agent Architecture That Actually Ships — Luke Alvoeiro, Factory.md), Luke Alvoeiro, Factory
+- **[h]** [Rethinking Claude Code best practices](../../notes/youtube/Rethinking Claude Code Best Practices — Lydia Hallie, Anthropic.md), Lydia Hallie
+- **[p]** [How to actually code with AI](../../notes/youtube/How to Actually Code with AI (ft. Matt Pocock)_v2.md), Matt Pocock
+- **[n]** [Your old prompts are making Claude worse](../../notes/youtube/Your Old Prompts Are Making Claude Worse - Lance Martin, Anthropic.md), Lance Martin
+- **[z]** [Building and evaluating AI agents](../../notes/youtube/Building and evaluating AI Agents — Sayash Kapoor, AI Snake Oil.md), Sayash Kapoor
+- **[d]** [Don't outsource the learning](../../notes/X/AddyOsmani/2026-05-17-dont-outsource-the-learning.md), Addy Osmani, May 2026
+- **[r]** [讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab](../../notes/X/Lauren/lauren-tan-let-ai-work.pdf), third-party summary, in Chinese
+- **[wsec]** [Claude Code security](https://code.claude.com/docs/en/security), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
+
+**Gaps worth a note:** security verification beyond the secret-scan gate above (which comes from web sources, pending intake); mutation testing in practice (only named in [q]); a worked property-testing tutorial.
+
+[← Lesson 5: The implementation loop](../05-implementation-loop.html) · [Course index](../index.html) · [Lesson 7: Code review →](../07-code-review.html)
+
+Source links open your local notes when this file is opened from the repo.
