@@ -81,6 +81,10 @@ At low effort Claude edited code before reproducing the bug. At high effort it r
 
 "Double-check your work" is legacy prompting: current models decide when to verify on their own, and the ritual just costs tokens. Give the agent a *real* check to run instead. [n]
 
+### Proof comes in strengths
+
+From strongest to weakest: a deterministic result (tests exit 0, the build compiles), an observed one (the trace shows the test really ran), an independent reviewer in a separate context, and the agent's own word ("looks good"). A loop is only as strong as the weakest proof it accepts; if it takes the agent's word, it's a self-report loop however many steps it has. [y]
+
 ## The toolbox: kinds of checks
 
 | Kind | Use when | Example from your notes |
@@ -90,7 +94,7 @@ At low effort Claude edited code before reproducing the bug. At high effort it r
 | **Differential test** | Rewrites and migrations | Python → Rust API rewrite checked against live shadow traffic [k] |
 | **Existing independent suite** | Anything with a spec or prior suite | Bun's AOT compiler run against Bun, WebKit and Test262 suites [j] |
 | **Repeated runs** | Flaky or racy behaviour | full suite run 40 times in a row, 0 failures [c] |
-| **Formal verification** | Critical flows and algorithms | TLA+ for cross-device notifications; Lean for a virtualised list that must never flicker [l] |
+| **Formal verification** | Critical flows and algorithms | TLA+ for cross-device notifications; Lean for a virtualised list that must never flicker [l]; TLA+ catching a finish → restart race that lost a score [x] |
 
 ### End-to-end: give the agent hands and eyes
 
@@ -99,6 +103,24 @@ The agent boots the app, drives it like a user, and reports what it saw: the Chr
 - **A feature map as rubric.** A user-facing list of features, with paths, selectors, shortcuts and expected results, tells the agent what to exercise and what "correct" looks like. [a] [l]
 - **Named verification skills at Anthropic:** `signup-flow-driver` (signup → email verify → onboarding in a headless browser, asserting state at each step), `checkout-verifier` (Stripe test cards, checks the invoice lands in the right state), `tmux-cli-driver` (CLIs that need a real terminal). Verification skills had "the most measurable impact" on output quality, worth an engineer spending a week on. [s]
 - **It takes time, and that's fine.** In Factory's Missions, most wall-clock time goes to a validator clicking through the app, not to writing code. Building a Slack clone, validation *never* passed on the first try. [f]
+
+### Build the app so the agent can drive it
+
+Addy calls this his one tip to keep. His snowboarding game has seeded randomness, a clock that can be stepped frame by frame and an autopilot, so Claude can put any rider anywhere on the mountain, skip straight to the hard section, and play headless: 36 runs, about an hour of play, in 10 seconds. [x] A normal app needs the same thing in plainer form. Ask Claude to build it once, before the next feature, so every later session can use it: [fv]
+
+- **Seed script** with realistic data covering empty, full, error and permission states.
+- **One-step reset** that wipes and re-seeds, e.g. `npm run db:reset`.
+- **A test user per role** (admin, normal, suspended), with logins in the seed or `.env.example`, never in real config.
+- **State shortcuts:** a dev-only page such as `/dev/states` that opens hard-to-reach screens (payment failed, session expired), switched off in production.
+- **The run command in `CLAUDE.md`**, e.g. "`npm run db:reset && npm run dev`, log in as `admin@test.local`". This is how a new session finds out the rest exists.
+
+Once the agent can measure something, give it a goal. With `/goal` a second model checks after each turn and sends Claude back if the goal isn't met. That model sees only the conversation, so have Claude print the evidence, and say what must not change: the easiest way to meet "no rider wins by holding one key" is a race nobody can win. [x]
+
+```
+/goal no rider can win the race by only holding the up arrow, and the
+autopilot still wins with all four. No edits to board handling or the test.
+Print the standings each round. Or stop after 25 turns.
+```
 
 ### Property tests: let a library find the edge cases
 
@@ -127,6 +149,42 @@ Run old and new on the same inputs and diff the results. Use random inputs or a 
 Tests the agent didn't write can't share its blind spots. Jarred Sumner shipped a multi-million-line agent-written compiler mainly by running suites that already existed. He also checked that the tests *actually catch* real bugs, and posted hourly scorecards so regressions surface when many changes land at once. [j]
 
 The flip side: a weak verifier gets *worse* with more attempts. With false-positive unit tests, the more tries an agent gets, the likelier it passes with wrong code. [z]
+
+### TLA+: check every order of events
+
+Some bugs need events in an order nobody tried. In TLA+ you describe a small model of one risky piece (states, the actions that change them, and invariants that must always hold) and a model checker tries every ordering, within size limits you set. When it breaks a rule it returns the counterexample: the exact steps. Claude can write the model for you. [x] [ft]
+
+Claude modelled Addy's game in 18 lines with one rule, "a finished run always counts". The checker broke it in four steps: pausing during the three-second celebration and hitting Restart deleted the score. Claude reproduced it in the browser, winning with 496,682 points and ending with a personal best of zero. None of the 36 autopilot runs had found it, because an autopilot never gets impatient. [x]
+
+- **You decide the invariants.** The agent can find states and actions in the code and draft the rules, but code shows what the app does, not what it should do: a restart that forfeits the score might be a feature. Push for rules about data and money (never lost, never doubled, never negative), not "doesn't crash". [ft]
+- **Reproduce before you fix.** The checker tests the model, and the model can be wrong. Every counterexample has to happen in the real app or a test first. [x] [ft]
+- **Pick the tool by the bug.** Property tests first; TLA+ when bugs come from timing, retries, crashes or two things at once (sync, payments, booking, job queues); Lean to prove a property for all inputs. [x] [ft]
+
+```
+Read the save/restart logic. List the states and actions you'd model and
+propose invariants in plain English. Don't write TLA+ until I confirm them.
+
+Then write the TLA+ spec, run TLC, and show each counterexample as numbered
+steps. Reproduce each one in the real app before proposing a fix.
+```
+
+### Bug hunts: finders and checkers
+
+When agents sweep an app for bugs, most reports are plausible and some are wrong. Have each finding handed to a new agent whose job is to disprove it, and keep only the ones that reproduce. [x] The two get different prompts. The finder reports in a form someone else can check; each checker gets *one* claim, not the finder's chat, and must reproduce it with its own evidence or the finding is dropped. [fd]
+
+```
+Finder: For each bug, report Where (zone and spot), Steps (exact actions,
+in order), Expected, Actual, and Evidence (log line, score or screenshot).
+
+Checker: Someone claims this is a bug. Try to prove them wrong.
+<claim>
+1. Follow the steps exactly.
+2. Try to explain it away: intended behaviour? missing step? happens once?
+3. Verdict: CONFIRMED (with your own evidence), NOT A BUG (say why)
+   or CAN'T REPRODUCE.
+```
+
+A checker only removes false findings; it can't find missed ones. For those, run several finders from different angles. [fd]
 
 ### Checks your notes don't cover
 
@@ -331,6 +389,11 @@ Before you call a change done
 - **[z]** [Building and evaluating AI agents](../../notes/youtube/Building and evaluating AI Agents — Sayash Kapoor, AI Snake Oil.md), Sayash Kapoor
 - **[d]** [Don't outsource the learning](../../notes/X/AddyOsmani/2026-05-17-dont-outsource-the-learning.md), Addy Osmani, May 2026
 - **[r]** [讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab](../../notes/X/Lauren/lauren-tan-let-ai-work.pdf), third-party summary, in Chinese
+- **[x]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
+- **[y]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
+- **[fv]** [App verification setup checklist](../../notes/field-notes/app-verification-setup-checklist.md), your field notes, Dec 2026
+- **[ft]** [TLA+: checking every order of events](../../notes/field-notes/tla-plus.md), your field notes, Dec 2026. Its TLA+ sample has not been run in TLC
+- **[fd]** [Dynamic workflows in Claude Code](../../notes/field-notes/dynamic-workflows.md), your field notes, Dec 2026
 - **[wsec]** [Claude Code security](https://code.claude.com/docs/en/security), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
 - **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
 

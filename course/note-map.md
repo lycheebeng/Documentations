@@ -56,11 +56,6 @@ The first statuses were copied from the Addy course's `note-map.md`. `check_cour
 | notes/X/AddyOsmani/2026-06-20-how-modern-browsers-work.md |  | out-of-scope |
 | notes/X/AddyOsmani/2026-10-28-getting-started-with-claude-code-mods.md | Same article as notes/claude/blog/2026-10-01-getting-started-with-claude-code-mods.md | unused |
 | notes/X/AddyOsmani/2026-11-17-how-the-claude-code-team-thinks-about-verification.md | Same article as lesson 6 [a]; named there as a copy | unused |
-| notes/field-notes/app-verification-setup-checklist.md | Candidate for lesson 6; see research/batch-10-dec-2026-notes.md | unused |
-| notes/field-notes/dynamic-workflows.md | Mostly covered by lesson 3; finder/checker prompts are a lesson 6/7 candidate (batch 10) | unused |
 | notes/field-notes/sample.md | Empty placeholder | out-of-scope |
-| notes/field-notes/tla-plus.md | Candidate for lesson 6 formal verification (batch 10) | unused |
-| notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md | High-value candidate for lessons 2, 3, 5, 6, 10 (batch 10) | unused |
 | notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md | General-audience; mostly duplicates lessons 1, 2, 9 (batch 10) | unused |
 | notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md | English text of the PDF lessons 3–5 cite; swap citations (batch 10) | unused |
-| notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md | High-value candidate for lessons 0, 1, 5, 6 (batch 10) | unused |
