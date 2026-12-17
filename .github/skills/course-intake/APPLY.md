@@ -8,7 +8,7 @@ Run only for the items the user approved from an intake report. Everything else 
    - **better**: replace the weaker text; keep its citations if they still support it.
    - **duplicate**: add only the source key to the existing claim.
    - **conflicting**: add a paragraph to "Where sources differ" with a `Default (<source>):` line chosen by the README's ranking, or marked *unresolved*.
-   Every claim cites a source key `[k]`; add the note to the lesson's `srcs` array (`["k","Title","Author, Mon YYYY","../notes/…"]`) with a key unused in that lesson. Append new checklist rows to the end of `before` or `done`: ticks are stored by row index.
+   Every claim cites a source key `[k]`; add the note to the lesson's `srcs` array (`["k","Title","Author, Mon YYYY","../notes/…"]`) with a key unused in that lesson. Append new checklist rows to the end of `before` or `done`: ticks are stored by row index. For an approved item whose source is outside `notes/`, first write it up in your own words as `notes/field-notes/<slug>.md` (frontmatter `title`, `date`, `source: <repo path>`) and cite that.
 3. **Unmap cited notes.** Remove the `course/note-map.md` row of every note that a lesson now cites.
 4. **Rebuild and check**, from `course/`:
    - `python build_markdown.py`
