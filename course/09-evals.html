@@ -191,6 +191,7 @@ footer{color:var(--mute);font-size:14px}
    <li><b>Cases synthesised from the codebase</b>, last, to fill gaps.</li>
   </ol>
   <p>Then look at every input before you run anything. In the blog's example, an email router got a review page listing all 24 inputs. <span class="src">[h]</span> Small teams can have an agent build a simple data viewer for this. <span class="src">[l]</span></p>
+  <p>Greg Isenberg starts one step earlier: before writing any test, read the last thirty sessions of the job in full and mark each pass or fail with a line on what went wrong. The same four or five failures repeat, and they tell you what the test must catch. <span class="src">[gi]</span></p>
 
   <h3>Make each task fair</h3>
   <ul class="plain">
@@ -292,6 +293,7 @@ footer{color:var(--mute);font-size:14px}
   <h3>Cost is part of the score</h3>
   <p>Kapoor's HAL leaderboard plots accuracy against cost. On CORE-Bench, Claude 3.5 matched o1's accuracy at $57 against $664. A leaderboard of accuracy alone would call them equal. Cheaper tokens don't save you either: by Jevons' paradox, lower prices drive more usage and more total spend. Plot your options on a cost–accuracy frontier. <span class="src">[k]</span></p>
   <p>Track tokens, turns, tool calls and latency for every trial, next to the pass rate. <span class="src">[a]</span> When an eval is already near the top (about 95% or higher), stop chasing quality and aim the next round at cost or latency. <span class="src">[h]</span></p>
+  <p>Greg runs every case three times and looks at the spread, because a case that passes once and fails once has a problem an average hides. He writes cost and time next to each score: a small gain that doubles the bill may not be worth keeping. <span class="src">[gi]</span></p>
  </div>
 </section>
 
@@ -326,6 +328,10 @@ footer{color:var(--mute);font-size:14px}
    <li>Finish on the version that's best on test. If the gain is within the noise, don't merge it.</li>
   </ol>
   <p><span class="src">[h]</span> Example: an inbox triage app scored 0.875 on both splits. Version 2 added two worked examples; train rose, test stayed flat, so it was reverted. <span class="src">[h]</span></p>
+
+  <h3>Test the scorer before you trust it</h3>
+  <p>A small loop from this repo's own pipeline kit: edit one prompt, run only that step on the golden cases into a scratch file, score it with a label, and append the result to a history file. Keep the change only if recall rose or failures fell and nothing else got worse. <span class="src">[pk]</span></p>
+  <p>Before that, break the output on purpose. A copy with half the facts removed and weak evidence relabelled strong dropped from 16/16 to 13/16 with 5 failures, so the scorer catches regressions. But one golden case still scored 7/7 with half its facts gone: it was too easy to test anything. A case that passes on broken output should be made harder or dropped. <span class="src">[pk]</span></p>
 
   <h3>Automating eval design</h3>
   <p>An agent can do most of the legwork, as long as you approve at checkpoints <span class="src">[h]</span>:</p>
@@ -559,7 +565,9 @@ const srcs=[
  ["j","Why Domain-specific Agents Are the Future","Justin Schroeder, Agentic AI Foundation (YouTube)","../notes/youtube/Why Domain-specific Agents Are the Future - Justin Schroeder, Standard Agents.md"],
  ["s","gstack","Garry Tan, GitHub repository","../github_repositories/save-tokens/gstack.md"],
  ["b","BMAD-METHOD","BMad Code, GitHub repository","../github_repositories/save-tokens/BMAD-METHOD.md"],
- ["e","ai-agent-book","Bojie Li, GitHub repository","../github_repositories/ai-learning/ai-agent-book.md"]
+ ["e","ai-agent-book","Bojie Li, GitHub repository","../github_repositories/ai-learning/ai-agent-book.md"],
+ ["gi","How to get dangerously good with AI agents","Greg Isenberg, Dec 2026","../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md"],
+ ["pk","Measuring a prompt change in the course_2 pipeline kit","Field note, Dec 2026","../notes/field-notes/pipeline-kit-evals.md"]
 ];
 const KEY="ai101-l9-checks-v1";
 let saved={};

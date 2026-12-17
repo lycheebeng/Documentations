@@ -126,6 +126,23 @@ Jediah Katz (ex-Cursor) splits the harness into the **runtime** (where the loop 
 
 Switching *is* right when the task needs more reasoning, a bigger context, a missing capability, a cheaper or faster model, or when you've already fixed the environment. Rule: **fix the environment first, then the model.** [e]
 
+### Which layer is broken?
+
+Mori splits an agent system into three layers: the **harness** (the space it works in: tools, memory, walls), the ** loop** (how long it keeps trying, and the check that says done) and the ** graph** (the route work follows across steps). Before changing anything, find the first symptom from the top of this list. That is your next fix, not the one below it. [mo]
+
+| Symptom | Fix the |
+|---|---|
+| You copy-paste between the chat and the terminal | Harness (tools) |
+| It retries things it already tried | Harness (memory) |
+| It touched something you told it not to | Harness (walls) |
+| "Done" means nothing until you check it | Loop (the check) |
+| Retries burn budget on the same error | Loop (exits) |
+| Every step is right, the whole thing is slow | Graph (shape) |
+| One failure reruns everything | Graph (freeze finished steps) |
+| The same mistake comes back every week | All three: file the lesson |
+
+Most people need the first two layers only. Lesson 1 builds the harness, lesson 5 the loop. [mo]
+
 ## The context window
 
 The context window is everything the model sees in one request. "Tokens in the context window are paid for on every turn." [w]
@@ -379,6 +396,7 @@ Before you call it done
 - **[wrk]** [Test-enhanced learning](https://pubmed.ncbi.nlm.nih.gov/16507066/), Roediger &amp; Karpicke, 2006. ⚠️ Web source, not from your notes: run it through intake before relying on it
 - **[wkal]** [Expertise reversal effect](https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf), Kalyuga, 2007. ⚠️ Web source, not from your notes: run it through intake before relying on it
 - **[wsk]** [When problem solving followed by instruction works](https://escholarship.org/content/qt89k7p1wr/qt89k7p1wr.pdf), Sinha &amp; Kapur. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
 
 **Gaps worth a note:** measured numbers for context rot in coding agents specifically; how other harnesses (Codex, Cursor) cache and compact; a hands-on guide to reading a request log.
 

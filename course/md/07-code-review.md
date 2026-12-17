@@ -83,6 +83,8 @@ Anthropic's goal: most PRs merge with at most one human (who can be the author) 
 
 An agent author answers every comment with a new commit, and an agent reviewer reviews every commit. That loop can go on forever. One of Anthropic's PRs went through more than fifty rounds overnight before its author stopped it. `git blame` showed about 59% of the flags were on code that had been there since the reviewer's first pass. [a]
 
+Addy's version: give the reviewer almost nothing but the diff and the question, and stop after three rounds. [ad]
+
 **The fixes:** cap the rounds (after three, the reviewer asks the author to reconsider the approach); after the first few passes, re-review only the new diff; flag the class of bug once and never repeat a finding; track rounds-to-pass next to recall. [a]
 
 **Noise costs more with an agent author.** A person waves off a nit in seconds. An agent makes another commit, and that starts another round. So Anthropic's reviewer drops style, diagnostics and cleanup findings and tags the rest Important, Nit or Pre-existing. [a]
@@ -251,6 +253,10 @@ Default (Anthropic): write the rule in `REVIEW.md` first; turn a rule that keeps
 
 Default (Anthropic): people review by risk tier; at least one person owns every change that isn't low-risk.
 
+**Is open-ended review worth the tokens?** Lauren Tan (Nov 2026): "i now consider adversarial reviews mostly a waste of tokens. far better to use those tokens on empirical combined with formal verification"; she is cutting the review step in pstack. Mori and Addy keep a separate reviewer, but give it one narrow question and little context. [mo] [ad]
+
+Default unchanged: a fresh-context reviewer with a narrow question. Spend tokens on tests and checks first (lesson 6); a reviewer is for what a script can't check.
+
 ## In Claude Code
 
 - **`/code-review`** sends the diff to a fresh subagent. Variants: `/code-review high 1234` for a PR at a set effort, `--fix` to apply findings, `--comment 1234` to post them, `ultra` for a deep cloud review. Run it a few times to learn what it catches. Locally it reads `CLAUDE.md` but *not* `REVIEW.md`. [d]
@@ -326,7 +332,7 @@ Before you call a change done
 - **[f]** [AI writes the code. So what's left for engineers?](../../notes/youtube/AI Writes the Code. So What's Left for Engineers - Laurie Voss, Arize AI.md), Laurie Voss, Arize AI
 - **[g]** [How to ship millions of lines of agent-written code](../../notes/youtube/How to Ship Millions of Lines of Agent-Written Code — Jarred Sumner, Anthropic.md), Jarred Sumner, Anthropic
 - **[h]** [All code is slop (except mine)](../../notes/youtube/All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI.md), Lauren Tan
-- **[i]** [Let AI work (PDF, in Chinese)](../../notes/X/Lauren/lauren-tan-let-ai-work.pdf), Lauren Tan
+- **[i]** [Making AI worth letting go (English translation)](../../notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md), Lauren Tan, compiled by Cab
 - **[j]** [A field guide to Claude Fable 5: finding your unknowns](../../notes/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md), Thariq Shihipar (Anthropic), Jul 2026
 - **[k]** [Your coding agents made you a manager](../../notes/X/AddyOsmani/2026-11-08-your-coding-agents-made-you-a-manager.md), Addy Osmani, Nov 2026
 - **[l]** [Cognitive surrender](../../notes/X/AddyOsmani/2026-05-06-cognitive-surrender.md), Addy Osmani, May 2026
@@ -341,6 +347,8 @@ Before you call a change done
 - **[u]** [Lessons from building Claude Code: how we use skills](../../notes/claude/blog/2026-06-03-lessons-from-building-claude-code-how-we-use-skills.md), Anthropic, Jun 2026
 - **[wdor]** [State of AI-assisted software development (DORA 2025)](https://dora.dev/dora-report-2025/), Google Cloud DORA. ⚠️ Web source, not from your notes: run it through intake before relying on it
 - **[wslo]** [Slopsquatting: when AI agents hallucinate malicious packages](https://www.trendmicro.com/vinfo/tr/security/news/cybercrime-and-digital-threats/slopsquatting-when-ai-agents-hallucinate-malicious-packages), Trend Micro. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
+- **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
 
 **Gaps worth a note:** how to set up a second, differently built reviewer in practice; a worked incident-eval example with its answer key; how the `receiving-code-review` skill works step by step.
 

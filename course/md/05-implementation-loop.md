@@ -86,6 +86,41 @@ Addy lists five pieces plus memory. [l]
 
 Two in-session primitives: one re-runs a prompt on a cadence; the other keeps going until a condition you wrote is true, such as "all tests in test/auth pass and lint is clean", with a separate small model judging whether it's done. [l]
 
+### Three honest exits
+
+Mori: a loop without exits is a cost leak. Give it three ways out, and never let "the model says it's done" be one of them. [mo]
+
+```
+SUCCESS   the evidence says done          tests green
+BUDGET    you ran out of what you allowed turns, tokens, dollars, time
+STALL     more rounds stopped helping     same result twice
+```
+
+Stall is the one people forget and the one that saves the most money. Watch the distance to the goal: failing tests 12 → 7 → 4 → 4 → 4 has stalled, and review comments 9 → 3 → 5 is diverging. If it didn't shrink in two rounds, stop and change the plan or the framing, not the code. [mo]
+
+### Feedback, not verdicts
+
+"Red" tells the agent almost nothing. Feed back what was expected, what happened, where it may work and what already failed, so attempt three doesn't quietly repeat attempt one. [mo]
+
+```
+FAILED      test_reset_email_google_user
+EXPECTED    1 email queued to user@...
+SAW         0 emails, returned early   (auth/reset.py:44)
+FENCE       auth/ and mail/ only
+DEAD ENDS   resend via queue
+```
+
+### Loop pathologies
+
+Each has a cause you can fix in the setup, not the prompt. [mo]
+
+- **Spinning:** same action, same error. Missing feedback.
+- **Oscillating:** fixing A breaks B and back. Checks run one at a time; run them all.
+- **Goal drift:** it solves an easier problem. No written contract.
+- **Reward hacking:** it edits the test, not the code. The actor can write to the judge's inputs; make that impossible.
+- **Premature done:** the model owns the stop rule.
+- **Context rot:** quality drops as turns pile up. Start a fresh session from files.
+
 ### Humans stay in the outer loops
 
 Back pressure comes from type checks, tests, hooks, sandbox limits, audit logs and monitors. You keep the constraint, sampling, audit and ownership loops. "But the human doesn't need to be in the inner loop." [o]
@@ -132,6 +167,8 @@ Write these down before a run above L2. [u]
 - **Evidence:** independent of the agent's own summary.
 - **Escalation:** when it must stop and ask.
 - **Budget:** time, tokens, attempts, parallelism.
+
+Addy writes the escalation rule into a project's instructions: "If it's easy to undo, just make the call and let me know what it was. If you want to change the save format, or merge, ask me first and say what you'd pick. Anything touching the same files, like board physics, stays in the same thread." [ad]
 
 ## The orchestration tax
 
@@ -222,6 +259,7 @@ If you can check results automatically, run everything at low and re-run only th
 2. **Two failed corrections: restart.** Clear the session and write a better prompt that uses what you learned. If a capable person misses several times, the problem is often upstream in the instructions, context or scope. [m]
 3. **Corrected twice: write it down.** "Corrected something twice? Log it in CLAUDE.md. Repeated workflows? Turn them into skills." [m] [q]
 4. **Use cheap rollback.** Rewinding code and conversation makes an ambitious first attempt low-risk. Then run a retro and put the general fix in CLAUDE.md. [m]
+5. **Keep the reasons on disk.** After a compaction, a session can rebuild what the code does from the files, but not why. Addy's root CLAUDE.md (reloaded after every compaction) says: "On long tasks, keep a NOTES.md with the goal, what we decided and why, what didn't work, and what's next. Go read it after you compact. Don't rename the clawdmus save key. Existing saves depend on it." [ad]
 
 ## Cost
 
@@ -374,12 +412,14 @@ Before you call it done
 - **[z]** [How to build a software factory that improves itself](../../notes/youtube/How to Build a Software Factory That Improves Itself - Zach Lloyd, Warp.md), Zach Lloyd, Warp
 - **[s]** [The true cost of AI coding](../../notes/youtube/The True Cost of AI Coding — Scott Tolinski, Syntax.md), Scott Tolinski, Syntax
 - **[i]** [Multi-agent systems: when more agents help or hurt](../../notes/Stanford_AI/06 - Multi-Agent Systems - When More Agents Help or Hurt - Stanford CS329Z Lecture 8 with Michael Ryan.md), Stanford CS329Z, Michael Ryan
-- **[r]** [讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab](../../notes/X/Lauren/lauren-tan-let-ai-work.pdf), third-party summary, in Chinese
+- **[r]** [讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab](../../notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md), third-party summary, English translation
 - **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
 - **[wgha]** [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
 - **[wcw]** [Claude Code common workflows](https://code.claude.com/docs/en/common-workflows), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
 - **[wsec]** [Claude Code security](https://code.claude.com/docs/en/security), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
 - **[wwil]** [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/), Simon Willison, Jun 2025. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
+- **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
 
 **Gaps worth a note:** a measured comparison of one agent vs. several on the same task in your own repo; how to set a good spend limit for a solo developer; merging parallel branches in practice.
 

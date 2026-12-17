@@ -232,6 +232,22 @@ footer{color:var(--mute);font-size:14px}
    </tbody>
   </table></div>
   <p>Switching <em>is</em> right when the task needs more reasoning, a bigger context, a missing capability, a cheaper or faster model, or when you've already fixed the environment. Rule: <b>fix the environment first, then the model.</b> <span class="src">[e]</span></p>
+  <h3>Which layer is broken?</h3>
+  <p>Mori splits an agent system into three layers: the <b>harness</b> (the space it works in: tools, memory, walls), the <b>loop</b> (how long it keeps trying, and the check that says done) and the <b>graph</b> (the route work follows across steps). Before changing anything, find the first symptom from the top of this list. That is your next fix, not the one below it. <span class="src">[mo]</span></p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Symptom</th><th>Fix the</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Symptom">You copy-paste between the chat and the terminal</td><td data-l="Fix the">Harness (tools)</td></tr>
+    <tr><td data-l="Symptom">It retries things it already tried</td><td data-l="Fix the">Harness (memory)</td></tr>
+    <tr><td data-l="Symptom">It touched something you told it not to</td><td data-l="Fix the">Harness (walls)</td></tr>
+    <tr><td data-l="Symptom">"Done" means nothing until you check it</td><td data-l="Fix the">Loop (the check)</td></tr>
+    <tr><td data-l="Symptom">Retries burn budget on the same error</td><td data-l="Fix the">Loop (exits)</td></tr>
+    <tr><td data-l="Symptom">Every step is right, the whole thing is slow</td><td data-l="Fix the">Graph (shape)</td></tr>
+    <tr><td data-l="Symptom">One failure reruns everything</td><td data-l="Fix the">Graph (freeze finished steps)</td></tr>
+    <tr><td data-l="Symptom">The same mistake comes back every week</td><td data-l="Fix the">All three: file the lesson</td></tr>
+   </tbody>
+  </table></div>
+  <p>Most people need the first two layers only. Lesson 1 builds the harness, lesson 5 the loop. <span class="src">[mo]</span></p>
  </div>
 </section>
 
@@ -508,7 +524,8 @@ const srcs=[
  ["wdun","Improving students' learning with effective learning techniques","Dunlosky et al., 2013","https://scholars.duke.edu/publication/954654","⚠️ Web source, not from your notes: run it through intake before relying on it"],
  ["wrk","Test-enhanced learning","Roediger &amp; Karpicke, 2006","https://pubmed.ncbi.nlm.nih.gov/16507066/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
  ["wkal","Expertise reversal effect","Kalyuga, 2007","https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf","⚠️ Web source, not from your notes: run it through intake before relying on it"],
- ["wsk","When problem solving followed by instruction works","Sinha &amp; Kapur","https://escholarship.org/content/qt89k7p1wr/qt89k7p1wr.pdf","⚠️ Web source, not from your notes: run it through intake before relying on it"]
+ ["wsk","When problem solving followed by instruction works","Sinha &amp; Kapur","https://escholarship.org/content/qt89k7p1wr/qt89k7p1wr.pdf","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["mo","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"]
 ];
 const KEY="ai101-l0-checks-v1";
 let saved={};

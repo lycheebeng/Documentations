@@ -57,5 +57,4 @@ The first statuses were copied from the Addy course's `note-map.md`. `check_cour
 | notes/X/AddyOsmani/2026-10-28-getting-started-with-claude-code-mods.md | Same article as notes/claude/blog/2026-10-01-getting-started-with-claude-code-mods.md | unused |
 | notes/X/AddyOsmani/2026-11-17-how-the-claude-code-team-thinks-about-verification.md | Same article as lesson 6 [a]; named there as a copy | unused |
 | notes/field-notes/sample.md | Empty placeholder | out-of-scope |
-| notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md | General-audience; mostly duplicates lessons 1, 2, 9 (batch 10) | unused |
-| notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md | English text of the PDF lessons 3–5 cite; swap citations (batch 10) | unused |
+| notes/X/Lauren/lauren-tan-let-ai-work.pdf | Chinese original; lessons cite its English translation `2026-11-18-lauren-tan-let-ai-work.md` instead | out-of-scope |

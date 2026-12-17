@@ -305,7 +305,7 @@ Before you call it done
 - **[a]** [How the Claude Code team thinks about verification](../../notes/claude/blog/2026-11-16-how-the-claude-code-team-thinks-about-verification.md), Anthropic, Nov 2026. Same article in your Addy notes: ../../notes/X/AddyOsmani/2026-11-17-how-the-claude-code-team-thinks-about-verification.md
 - **[e]** [Spending your effort](../../notes/claude/blog/2026-09-25-spending-your-effort.md), Thariq Shihipar, Anthropic, Sep 2026
 - **[s]** [How we made claude.ai faster](../../notes/claude/blog/2026-09-23-how-we-made-claude-ai-faster.md), Anthropic, Sep 2026
-- **[l]** [讓 AI 值得放手 (summary of Lauren Tan's approach, in Chinese)](../../notes/X/Lauren/lauren-tan-let-ai-work.pdf), Cab (CabLate), Nov 2026
+- **[l]** [Making AI worth letting go: Lauren Tan's approach (English translation)](../../notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md), Cab (CabLate), Nov 2026
 - **[r]** [Agentic code review](../../notes/X/AddyOsmani/2026-06-15-agentic-code-review.md), Addy Osmani, Jun 2026
 - **[y]** [Do you need a software factory?](../../notes/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md), Addy Osmani, Aug 2026
 - **[t]** [Critical thinking when agents do the work](../../notes/X/AddyOsmani/2026-11-03-critical-thinking-when-agents-do-the-work.md), Addy Osmani, Nov 2026

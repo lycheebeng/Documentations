@@ -281,6 +281,7 @@ footer{color:var(--mute);font-size:14px}
 <section class="band alt" id="workflows">
  <div class="wrap">
   <h2>Dynamic workflows: a harness for each task</h2>
+  <p>Before you design one, Mori's first mistake is "building the graph first": drawing a twelve-step diagram before you have watched the agent do the job once. Start with one harness and one loop, collect traces, and split work into steps only where the traces show it pays. <span class="src">[mo]</span></p>
   <p>A default agent harness plans and executes in one context. That breaks in three ways on big jobs: <span class="src">[w]</span></p>
   <ul class="plain">
    <li><b>Agentic laziness</b>: declaring the job done after partial progress, "for example addressing 35 of the 50 items in a security review".</li>
@@ -385,6 +386,7 @@ footer{color:var(--mute);font-size:14px}
    <div><p><b>Detailed plans vs. goal and check.</b> Superpowers and gsd-core write detailed task-by-task plans. Addy says "Don't script the steps", Lauren gives five inputs and no steps, and Sumner avoided excessive planning. <span class="src">[s] [d] [v] [lt] [j]</span></p><p class="def">Default (Addy): goal, guardrails and definition of done; plan the decisions, not the keystrokes.</p></div>
    <div><p><b>Parallel vs. serial.</b> Pocock runs tickets in parallel worktrees; gsd-core runs parallel executors. Factory runs writes serially after parallel agents conflicted. Addy: parallel only where slices don't overlap, and only as many agents as you can review. <span class="src">[p] [d] [y] [o] [x]</span></p><p class="def">Default (Addy): parallelise isolated slices, keep shared interfaces first and the fleet small.</p></div>
    <div><p><b>Fix the spec vs. grow the checklist.</b> Pocock: when the plan is wrong, update the PRD and regenerate tickets. Anthropic: add anything new you find to TASKS.md as you go. <span class="src">[t] [e]</span></p><p class="def">Default (Anthropic): add small findings to the checklist; if the design changed, fix the spec and slice again.</p></div>
+   <div><p><b>Ask for the whole build, or slice it?</b> Addy (Dec 2026): small pieces were a habit from weaker models; describe the whole thing in one ambitious paragraph and let the agent make the small decisions. This lesson, Pocock and Anthropic slice into vertical tickets that each fit a session. <span class="src">[ad] [t]</span></p><p class="def">Default unchanged: slice into vertical tickets. Try one paragraph for the whole build when the agent can check its own work end to end (it can run and play the app) and a redo is cheap; Addy's own example is a game, not a change to a codebase others depend on.</p></div>
   </div>
  </div>
 </section>
@@ -491,7 +493,7 @@ const srcs=[
  ["f","Software factories, light and dark","Addy Osmani, Jul 2026","../notes/X/AddyOsmani/2026-07-21-software-factories-light-and-dark.md"],
  ["o","Your coding agents made you a manager","Addy Osmani, Nov 2026","../notes/X/AddyOsmani/2026-11-08-your-coding-agents-made-you-a-manager.md"],
  ["v","Your ambition is your agent's bottleneck","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-02-your-ambition-is-your-agents-bottleneck.md"],
- ["lt","Let AI work (PDF, read in translation)","Lauren Tan","../notes/X/Lauren/lauren-tan-let-ai-work.pdf"],
+ ["lt","Making AI worth letting go (English translation)","Lauren Tan, compiled by Cab","../notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md"],
  ["z","Building pi in a world of slop","Mario Zechner","../notes/youtube/Building pi in a World of Slop — Mario Zechner.md"],
  ["r","Build the workshop before the software factory","Armin Ronacher","../notes/youtube/Build the Workshop Before the Software Factory — Armin Ronacher, Earendil.md"],
  ["p","How to actually code with AI","Matt Pocock","../notes/youtube/How to Actually Code with AI (ft. Matt Pocock)_v2.md"],
@@ -499,7 +501,9 @@ const srcs=[
  ["j","How to ship millions of lines of agent-written code","Jarred Sumner","../notes/youtube/How to Ship Millions of Lines of Agent-Written Code — Jarred Sumner, Anthropic.md"],
  ["ly","Rethinking Claude Code best practices","Lydia Hallie","../notes/youtube/Rethinking Claude Code Best Practices — Lydia Hallie, Anthropic.md"],
  ["wosm","Brownfield agentic engineering","Addy Osmani, Sep 2026","https://addyosmani.com/blog/brownfield-agentic-engineering/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
- ["wdor","State of AI-assisted software development (DORA 2025)","Google Cloud DORA","https://dora.dev/dora-report-2025/","⚠️ Web source, not from your notes: run it through intake before relying on it"]
+ ["wdor","State of AI-assisted software development (DORA 2025)","Google Cloud DORA","https://dora.dev/dora-report-2025/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["ad","How I use Claude Code to build apps","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md"],
+ ["mo","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"]
 ];
 const KEY="ai101-l3-checks-v1";
 let saved={};

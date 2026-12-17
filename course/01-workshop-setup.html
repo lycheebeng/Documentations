@@ -239,6 +239,7 @@ footer{color:var(--mute);font-size:14px}
    <div><h3><span class="n">5</span>Give it code</h3><p>Ship helper scripts with the gotchas in their docstrings, so the agent spends turns composing them instead of rebuilding boilerplate. <span class="src">[k]</span></p></div>
    <div><h3><span class="n">6</span>Plan the setup</h3><p>A standup skill reads a <code>config.json</code>; if it's missing, the skill asks for the Slack channel and saves the answer. <span class="src">[k]</span></p></div>
   </div>
+  <p>Greg Isenberg's way in: do the job once with the agent, correct it until it's right, then ask it to turn the session into a skill that lists every mistake you corrected. A skill is finished when a fresh session with no earlier chat gets the job right from the skill alone; context you keep adding in chat belongs in the file. <span class="src">[gi]</span></p>
   <p>Start small: "Most of our best skills began as a few lines and a single gotcha, then got better because people kept adding to them." <span class="src">[k]</span></p>
 
   <h3>Who triggers it</h3>
@@ -364,8 +365,14 @@ copilot plugin install agent-skills@addy-agent-skills</code></pre>
    </tbody>
   </table></div>
 
+  <h3>Write every rule twice</h3>
+  <p>A prose rule gets followed for a while and then skipped. Mori's fix: write each important rule once as guidance the agent reads, and once as a check it can't argue with. The guide says why; the check holds on the day the model skims the guide. <span class="src">[mo]</span></p>
+<pre><code>GUIDE  (CLAUDE.md / AGENTS.md)   UI code never queries the database directly
+CHECK  (CI)                      lint fails if src/ui/** imports src/db/**</code></pre>
+
   <h3>The ratchet turns both ways</h3>
-  <p>Add a constraint only after a real failure. Remove it once a capable model makes it redundant: "Harnesses don't shrink, they move." <span class="src">[h]</span> "If you cannot name the specific behavior a component exists to deliver, it should be removed." <span class="src">[h]</span> Lydia Hallie suggests running a prompt audit after model upgrades to find rules and skills that no longer earn their place. <span class="src">[y]</span></p>
+  <p>Add a constraint only after a real failure. Remove it once a capable model makes it redundant: "Harnesses don't shrink, they move." <span class="src">[h]</span> "If you cannot name the specific behavior a component exists to deliver, it should be removed." <span class="src">[h]</span> Lydia Hallie suggests running a prompt audit after model upgrades to find rules and skills that no longer earn their place. <span class="src">[y]</span> Addy names the command: <code>/doctor prompt-audit</code> when a new model comes out. <span class="src">[ad]</span></p>
+  <p>Mori calls this "harnesses rot": every rule was added for a weakness some model had. On each model upgrade, run a decay check: for each rule, hook, skill and check, name the weakness it was added for, remove it on a branch and rerun your test tasks. Same or better: delete it. Worse: keep it and write down why. <span class="src">[mo]</span></p>
  </div>
 </section>
 
@@ -404,6 +411,7 @@ copilot plugin install agent-skills@addy-agent-skills</code></pre>
     <tr><td data-l="Job"><b>Validation and evals</b> (lessons 8–9)</td><td data-l="Skills">GSD <code>gsd-verify-work</code> (acceptance testing with the user), <code>gsd-eval-review</code>; ECC <code>eval-harness</code>; ai-agent-book <code>agent-evaluation</code>, <code>eval-dataset-design</code>; anthropics <code>claude-api</code> <span class="src">[gs] [e] [ab] [g]</span></td></tr>
     <tr><td data-l="Job"><b>Minimal change</b></td><td data-l="Skills">ponytail; karpathy-guidelines <span class="src">[v] [d]</span></td></tr>
     <tr><td data-l="Job"><b>Routing</b></td><td data-l="Skills">agent-skills <code>using-agent-skills</code>; superpowers <code>using-superpowers</code>; ECC <code>agent-sort</code> <span class="src">[u] [o] [e]</span></td></tr>
+    <tr><td data-l="Job"><b>Playbooks</b></td><td data-l="Skills">pstack <code>/poteto-mode</code> (Lauren Tan): matches a task to one of 22 playbooks and calls 24 one-rule <code>principle-*</code> skills; installable in Claude Code as <code>pstack@cursor-plugins</code> <span class="src">[ps]</span></td></tr>
    </tbody>
   </table></div>
   <p>Sizes vary a lot: superpowers has 15 skills, agent-skills 26 skills and 5 agents, mattpocock-skills 40, ECC 330 skills and 77 agents. <span class="src">[o] [a] [q] [e]</span> A big pack means many descriptions competing for the agent's attention every turn.</p>
@@ -568,7 +576,7 @@ let s = ""; process.stdin.on("data", d =&gt; s += d).on("end", () =&gt; {
  <div class="wrap">
   <h2>Sources</h2>
   <ul class="plain srcs" id="srcs"></ul>
-  <p><b>Gaps worth a note:</b> the exact hook config format (taken from Claude Code docs, not your notes); Lauren Tan's Chinese PDF (<code>notes/X/Lauren/lauren-tan-let-ai-work.pdf</code>) was not used, because its claims couldn't be checked here; a measured comparison of napkin vs. claude-mem.</p>
+  <p><b>Gaps worth a note:</b> the exact hook config format (taken from Claude Code docs, not your notes); Lauren Tan's method is cited in later lessons from an English translation of a third-party Chinese summary, which she has not endorsed; a measured comparison of napkin vs. claude-mem.</p>
   <p><a href="00-how-agents-work.html">← Lesson 0: How coding agents work</a> · <a href="index.html">Course index</a> · <a href="02-idea-to-spec.html">Lesson 2: From idea to spec →</a></p>
   <footer>Source links open your local notes when this file is opened from the repo.</footer>
  </div>
@@ -632,7 +640,11 @@ const srcs=[
  ["wwil","The lethal trifecta for AI agents","Simon Willison, Jun 2025","https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
  ["wowa","OWASP Top 10 for agentic applications (summary)","Palo Alto Networks","https://paloaltonetworks.com/blog/cloud-security/owasp-agentic-ai-security/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
  ["wdu","Data usage","Anthropic docs","https://code.claude.com/docs/en/data-usage","⚠️ Web source, not from your notes: run it through intake before relying on it"],
- ["wtu","Introducing advanced tool use","Anthropic engineering","https://anthropic.com/engineering/advanced-tool-use","⚠️ Web source, not from your notes: run it through intake before relying on it"]
+ ["wtu","Introducing advanced tool use","Anthropic engineering","https://anthropic.com/engineering/advanced-tool-use","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["ad","How I use Claude Code to build apps","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md"],
+ ["mo","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"],
+ ["gi","How to get dangerously good with AI agents","Greg Isenberg, Dec 2026","../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md"],
+ ["ps","pstack (cursor/plugins)","Repo note","../github_repositories/coding-like-engineer/cursor-plugins.md"]
 ];
 const KEY="ai101-l1-checks-v1";
 let saved={};

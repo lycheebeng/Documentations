@@ -90,6 +90,8 @@ The words you'll meet everywhere [a] [t]:
 
 Then look at every input before you run anything. In the blog's example, an email router got a review page listing all 24 inputs. [h] Small teams can have an agent build a simple data viewer for this. [l]
 
+Greg Isenberg starts one step earlier: before writing any test, read the last thirty sessions of the job in full and mark each pass or fail with a line on what went wrong. The same four or five failures repeat, and they tell you what the test must catch. [gi]
+
 ### Make each task fair
 
 - **Two experts, same verdict.** If two domain experts could disagree on pass or fail, the task is ambiguous. In a Terminal-Bench audit, a task asked for a script without saying where to save it, while the tests assumed a path. [a]
@@ -193,6 +195,8 @@ Kapoor's HAL leaderboard plots accuracy against cost. On CORE-Bench, Claude 3.5 
 
 Track tokens, turns, tool calls and latency for every trial, next to the pass rate. [a] When an eval is already near the top (about 95% or higher), stop chasing quality and aim the next round at cost or latency. [h]
 
+Greg runs every case three times and looks at the spread, because a case that passes once and fails once has a problem an average hides. He writes cost and time next to each score: a small gain that doubles the bill may not be worth keeping. [gi]
+
 ## Hill climbing without fooling yourself
 
 Hill climbing means: make one change, re-run the eval, keep the change if the score rises. It works best on a surface that's **cheap to change** (prompts and skills, not harness code), ** attributable** (a skill's description drives its trigger rate) and has a ** clear objective** (cost at equal quality). [h]
@@ -223,6 +227,12 @@ Every one of these raises the score without helping production [h]:
 5. Finish on the version that's best on test. If the gain is within the noise, don't merge it.
 
 [h] Example: an inbox triage app scored 0.875 on both splits. Version 2 added two worked examples; train rose, test stayed flat, so it was reverted. [h]
+
+### Test the scorer before you trust it
+
+A small loop from this repo's own pipeline kit: edit one prompt, run only that step on the golden cases into a scratch file, score it with a label, and append the result to a history file. Keep the change only if recall rose or failures fell and nothing else got worse. [pk]
+
+Before that, break the output on purpose. A copy with half the facts removed and weak evidence relabelled strong dropped from 16/16 to 13/16 with 5 failures, so the scorer catches regressions. But one golden case still scored 7/7 with half its facts gone: it was too easy to test anything. A case that passes on broken output should be made harder or dropped. [pk]
 
 ### Automating eval design
 
@@ -466,6 +476,8 @@ Before you trust the score
 - **[s]** [gstack](../github_repositories/save-tokens/gstack.md), Garry Tan, GitHub repository
 - **[b]** [BMAD-METHOD](../github_repositories/save-tokens/BMAD-METHOD.md), BMad Code, GitHub repository
 - **[e]** [ai-agent-book](../github_repositories/ai-learning/ai-agent-book.md), Bojie Li, GitHub repository
+- **[gi]** [How to get dangerously good with AI agents](../../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md), Greg Isenberg, Dec 2026
+- **[pk]** [Measuring a prompt change in the course_2 pipeline kit](../../notes/field-notes/pipeline-kit-evals.md), Field note, Dec 2026
 
 **Gaps worth a note:** production monitoring and A/B testing of AI features in practice; evaluating multi-turn agents with simulated users; how to size an eval set statistically; evaluating rare, high-stakes workflows (Uber lists this as an open problem).
 
