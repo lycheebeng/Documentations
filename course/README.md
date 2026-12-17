@@ -29,12 +29,12 @@ These rules apply to anyone editing the course, human or agent.
 - **Defaults.** When sources disagree, the default follows Anthropic or Addy Osmani. The disagreement is shown in "Where sources differ".
 - **Gaps.** Material not taken from the notes is marked `⚠️ Not from your notes`. Each lesson lists "Gaps worth a note".
 - **Claude only.** Principles are tool-agnostic, but the "In Claude Code" section names only Claude Code skills and commands.
-- **HTML is the source.** Each lesson is one self-contained HTML file. Lesson 6 also has a Markdown copy (`06-verification.md`); change both together.
+- **HTML is the source.** Each lesson is one self-contained HTML file. `md/` holds a generated Markdown copy of every lesson for agents to read (no CSS or JS, about 40% smaller). Read `md/`, edit the HTML, then rerun `python build_markdown.py`. Never edit `md/` by hand.
 - **Recall boxes.** Lessons 3–10 open with a `note recall` box: three questions on earlier lessons, answers in `<details>`. The checker enforces it.
 - **Web sources.** Sources not from `notes/` use keys starting with `w`, an `http` URL as the path, and the note "⚠️ Web source, not from your notes: run it through intake before relying on it".
 - **Exercises.** Every exercise ends with a five-minute agent-off check. Lessons 2–8 also carry one stage of the capstone (a weekly study streak) with a yes/no rubric.
 - **Checklists page.** `checklists.html` is generated: rerun `python build_checklists.py` after changing any lesson's `before` or `done` rows. Append new rows at the end, since ticks are stored by row index.
-- **Check before you finish.** Run `python check_course.py` (add `--root <repo>` if `notes/` isn't next to this folder). It checks section order, that every `[x]` citation has a Sources entry, that every source file exists, and that every note is either cited or listed in [note-map.md](note-map.md). It skips `index.html`, `checklists.html` and `http` sources. `--selftest` proves the checks work.
+- **Check before you finish.** Run `python check_course.py` (add `--root <repo>` if `notes/` isn't next to this folder). It checks section order, that every `[x]` citation has a Sources entry, that every source file exists, and that every note is either cited or listed in [note-map.md](note-map.md). It skips `index.html`, `checklists.html` and `http` sources. `--selftest` proves the checks work. Then run `python build_markdown.py --check`: it fails if `md/` no longer matches the lessons.
 
 ## What this version adds (course_general)
 
@@ -49,6 +49,6 @@ This is the Matt Pocock course plus the parts of the Addy Osmani course it lacke
 
 ## Adding new notes (intake)
 
-*Planned: a `course-intake` skill, built after lesson 6 is approved.*
+Use the `course-intake` skill ([.github/skills/course-intake](../.github/skills/course-intake/SKILL.md)): say "intake my new notes". It reads the lessons through `md/` and edits the HTML only after you approve.
 
-Run it on a new note. It sorts each idea as **new**, **better** (replaces weaker text), **duplicate** (adds only a source link), **conflicting** (goes to "Where sources differ") or **out of scope** (logged only). For a conflict it ranks the practices by evidence, then source (Anthropic/Addy break ties), then recency, then fit for a solo developer using Claude Code. If that doesn't settle it, both practices are kept and marked *unresolved*. A change to a default first gets a fresh-context counter-argument. The result is a report for you; nothing changes until you approve. Each run adds a line to `INTAKE-LOG.md`.
+It runs on every note `check_course.py` reports as unreviewed. It sorts each idea as **new**, **better** (replaces weaker text), **duplicate** (adds only a source link), **conflicting** (goes to "Where sources differ") or **out of scope** (logged only). For a conflict it ranks the practices by evidence, then source (Anthropic/Addy break ties), then recency, then fit for a solo developer using Claude Code. If that doesn't settle it, both practices are kept and marked *unresolved*. A change to a default first gets a fresh-context counter-argument. The result is a report for you; nothing changes until you approve. Each run adds a line to `INTAKE-LOG.md`.
