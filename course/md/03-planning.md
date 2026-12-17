@@ -196,6 +196,8 @@ Good fits for loose agent work, per Zechner: non-critical boilerplate, reproduci
 
 ## Dynamic workflows: a harness for each task
 
+Before you design one, Mori's first mistake is "building the graph first": drawing a twelve-step diagram before you have watched the agent do the job once. Start with one harness and one loop, collect traces, and split work into steps only where the traces show it pays. [mo]
+
 A default agent harness plans and executes in one context. That breaks in three ways on big jobs: [w]
 
 - **Agentic laziness**: declaring the job done after partial progress, "for example addressing 35 of the 50 items in a security review".
@@ -325,6 +327,10 @@ Default (Addy): parallelise isolated slices, keep shared interfaces first and th
 
 Default (Anthropic): add small findings to the checklist; if the design changed, fix the spec and slice again.
 
+**Ask for the whole build, or slice it?** Addy (Dec 2026): small pieces were a habit from weaker models; describe the whole thing in one ambitious paragraph and let the agent make the small decisions. This lesson, Pocock and Anthropic slice into vertical tickets that each fit a session. [ad] [t]
+
+Default unchanged: slice into vertical tickets. Try one paragraph for the whole build when the agent can check its own work end to end (it can run and play the app) and a redo is cheap; Addy's own example is a game, not a change to a codebase others depend on.
+
 ## In Claude Code
 
 - **Plan mode** is Shift+Tab. It's built as two tools, EnterPlanMode and ExitPlanMode, so switching keeps every tool in the request and the prompt cache stays intact. The system message tells Claude to "explore the codebase, don't edit files, and call ExitPlanMode when the plan is complete." [h]
@@ -415,7 +421,7 @@ Before you call the plan done
 - **[f]** [Software factories, light and dark](../../notes/X/AddyOsmani/2026-07-21-software-factories-light-and-dark.md), Addy Osmani, Jul 2026
 - **[o]** [Your coding agents made you a manager](../../notes/X/AddyOsmani/2026-11-08-your-coding-agents-made-you-a-manager.md), Addy Osmani, Nov 2026
 - **[v]** [Your ambition is your agent's bottleneck](../../notes/X/AddyOsmani/2026-12-02-your-ambition-is-your-agents-bottleneck.md), Addy Osmani, Dec 2026
-- **[lt]** [Let AI work (PDF, read in translation)](../../notes/X/Lauren/lauren-tan-let-ai-work.pdf), Lauren Tan
+- **[lt]** [Making AI worth letting go (English translation)](../../notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md), Lauren Tan, compiled by Cab
 - **[z]** [Building pi in a world of slop](../../notes/youtube/Building pi in a World of Slop — Mario Zechner.md), Mario Zechner
 - **[r]** [Build the workshop before the software factory](../../notes/youtube/Build the Workshop Before the Software Factory — Armin Ronacher, Earendil.md), Armin Ronacher
 - **[p]** [How to actually code with AI](../../notes/youtube/How to Actually Code with AI (ft. Matt Pocock)_v2.md), Matt Pocock
@@ -424,6 +430,8 @@ Before you call the plan done
 - **[ly]** [Rethinking Claude Code best practices](../../notes/youtube/Rethinking Claude Code Best Practices — Lydia Hallie, Anthropic.md), Lydia Hallie
 - **[wosm]** [Brownfield agentic engineering](https://addyosmani.com/blog/brownfield-agentic-engineering/), Addy Osmani, Sep 2026. ⚠️ Web source, not from your notes: run it through intake before relying on it
 - **[wdor]** [State of AI-assisted software development (DORA 2025)](https://dora.dev/dora-report-2025/), Google Cloud DORA. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
+- **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
 
 **Gaps worth a note:** a worked example of estimating ticket size in tokens; how to slice data migrations (the brownfield section above comes from web sources, pending intake); plan templates in the notes themselves (the ones quoted above come from installed skill files).
 

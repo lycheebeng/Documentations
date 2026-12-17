@@ -388,7 +388,7 @@ Before you call a change done
 - **[n]** [Your old prompts are making Claude worse](../../notes/youtube/Your Old Prompts Are Making Claude Worse - Lance Martin, Anthropic.md), Lance Martin
 - **[z]** [Building and evaluating AI agents](../../notes/youtube/Building and evaluating AI Agents — Sayash Kapoor, AI Snake Oil.md), Sayash Kapoor
 - **[d]** [Don't outsource the learning](../../notes/X/AddyOsmani/2026-05-17-dont-outsource-the-learning.md), Addy Osmani, May 2026
-- **[r]** [讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab](../../notes/X/Lauren/lauren-tan-let-ai-work.pdf), third-party summary, in Chinese
+- **[r]** [讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab](../../notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md), third-party summary, English translation
 - **[x]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
 - **[y]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
 - **[fv]** [App verification setup checklist](../../notes/field-notes/app-verification-setup-checklist.md), your field notes, Dec 2026

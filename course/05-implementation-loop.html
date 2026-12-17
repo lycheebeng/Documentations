@@ -186,6 +186,29 @@ footer{color:var(--mute);font-size:14px}
    <li><b>A state file</b> carries memory between runs: "The agent forgets, the repo doesnt."</li>
   </ul>
   <p>Two in-session primitives: one re-runs a prompt on a cadence; the other keeps going until a condition you wrote is true, such as "all tests in test/auth pass and lint is clean", with a separate small model judging whether it's done. <span class="src">[l]</span></p>
+  <h3>Three honest exits</h3>
+  <p>Mori: a loop without exits is a cost leak. Give it three ways out, and never let "the model says it's done" be one of them. <span class="src">[mo]</span></p>
+<pre><code>SUCCESS   the evidence says done          tests green
+BUDGET    you ran out of what you allowed turns, tokens, dollars, time
+STALL     more rounds stopped helping     same result twice</code></pre>
+  <p>Stall is the one people forget and the one that saves the most money. Watch the distance to the goal: failing tests 12 → 7 → 4 → 4 → 4 has stalled, and review comments 9 → 3 → 5 is diverging. If it didn't shrink in two rounds, stop and change the plan or the framing, not the code. <span class="src">[mo]</span></p>
+  <h3>Feedback, not verdicts</h3>
+  <p>"Red" tells the agent almost nothing. Feed back what was expected, what happened, where it may work and what already failed, so attempt three doesn't quietly repeat attempt one. <span class="src">[mo]</span></p>
+<pre><code>FAILED      test_reset_email_google_user
+EXPECTED    1 email queued to user@...
+SAW         0 emails, returned early   (auth/reset.py:44)
+FENCE       auth/ and mail/ only
+DEAD ENDS   resend via queue</code></pre>
+  <h3>Loop pathologies</h3>
+  <p>Each has a cause you can fix in the setup, not the prompt. <span class="src">[mo]</span></p>
+  <ul class="plain">
+   <li><b>Spinning:</b> same action, same error. Missing feedback.</li>
+   <li><b>Oscillating:</b> fixing A breaks B and back. Checks run one at a time; run them all.</li>
+   <li><b>Goal drift:</b> it solves an easier problem. No written contract.</li>
+   <li><b>Reward hacking:</b> it edits the test, not the code. The actor can write to the judge's inputs; make that impossible.</li>
+   <li><b>Premature done:</b> the model owns the stop rule.</li>
+   <li><b>Context rot:</b> quality drops as turns pile up. Start a fresh session from files.</li>
+  </ul>
   <h3>Humans stay in the outer loops</h3>
   <p>Back pressure comes from type checks, tests, hooks, sandbox limits, audit logs and monitors. You keep the constraint, sampling, audit and ownership loops. "But the human doesn't need to be in the inner loop." <span class="src">[o]</span></p>
   <p>What a loop doesn't fix: verification, comprehension debt and cognitive surrender. "Build the loop. But build it like someone who intends to stay the engineer." <span class="src">[l]</span> Lesson 10 returns to that last point.</p>
@@ -230,6 +253,7 @@ footer{color:var(--mute);font-size:14px}
    <li><b>Escalation:</b> when it must stop and ask.</li>
    <li><b>Budget:</b> time, tokens, attempts, parallelism.</li>
   </ul>
+  <p>Addy writes the escalation rule into a project's instructions: "If it's easy to undo, just make the call and let me know what it was. If you want to change the save format, or merge, ask me first and say what you'd pick. Anything touching the same files, like board physics, stays in the same thread." <span class="src">[ad]</span></p>
  </div>
 </section>
 
@@ -328,6 +352,7 @@ footer{color:var(--mute);font-size:14px}
    <li><b>Two failed corrections: restart.</b> Clear the session and write a better prompt that uses what you learned. If a capable person misses several times, the problem is often upstream in the instructions, context or scope. <span class="src">[m]</span></li>
    <li><b>Corrected twice: write it down.</b> "Corrected something twice? Log it in CLAUDE.md. Repeated workflows? Turn them into skills." <span class="src">[m] [q]</span></li>
    <li><b>Use cheap rollback.</b> Rewinding code and conversation makes an ambitious first attempt low-risk. Then run a retro and put the general fix in CLAUDE.md. <span class="src">[m]</span></li>
+   <li><b>Keep the reasons on disk.</b> After a compaction, a session can rebuild what the code does from the files, but not why. Addy's root CLAUDE.md (reloaded after every compaction) says: "On long tasks, keep a NOTES.md with the goal, what we decided and why, what didn't work, and what's next. Go read it after you compact. Don't rename the clawdmus save key. Existing saves depend on it." <span class="src">[ad]</span></li>
   </ol>
  </div>
 </section>
@@ -495,12 +520,14 @@ const srcs=[
  ["z","How to build a software factory that improves itself","Zach Lloyd, Warp","../notes/youtube/How to Build a Software Factory That Improves Itself - Zach Lloyd, Warp.md"],
  ["s","The true cost of AI coding","Scott Tolinski, Syntax","../notes/youtube/The True Cost of AI Coding — Scott Tolinski, Syntax.md"],
  ["i","Multi-agent systems: when more agents help or hurt","Stanford CS329Z, Michael Ryan","../notes/Stanford_AI/06 - Multi-Agent Systems - When More Agents Help or Hurt - Stanford CS329Z Lecture 8 with Michael Ryan.md"],
- ["r","讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab","third-party summary, in Chinese","../notes/X/Lauren/lauren-tan-let-ai-work.pdf"],
+ ["r","讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab","third-party summary, English translation","../notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md"],
  ["wbp","Claude Code best practices","Anthropic docs","https://code.claude.com/docs/en/best-practices","⚠️ Web source, not from your notes: run it through intake before relying on it"],
  ["wgha","Claude Code GitHub Actions","Anthropic docs","https://code.claude.com/docs/en/github-actions","⚠️ Web source, not from your notes: run it through intake before relying on it"],
  ["wcw","Claude Code common workflows","Anthropic docs","https://code.claude.com/docs/en/common-workflows","⚠️ Web source, not from your notes: run it through intake before relying on it"],
  ["wsec","Claude Code security","Anthropic docs","https://code.claude.com/docs/en/security","⚠️ Web source, not from your notes: run it through intake before relying on it"],
- ["wwil","The lethal trifecta for AI agents","Simon Willison, Jun 2025","https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/","⚠️ Web source, not from your notes: run it through intake before relying on it"]
+ ["wwil","The lethal trifecta for AI agents","Simon Willison, Jun 2025","https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["ad","How I use Claude Code to build apps","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md"],
+ ["mo","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"]
 ];
 const KEY="ai101-l5-checks-v1";
 let saved={};

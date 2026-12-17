@@ -86,6 +86,8 @@ The agent asks one question at a time and waits. Each answer can change the next
 
 > "Interview me one question at a time about anything ambiguous, prioritize questions where my answer would change the architecture." [u]
 
+Addy uses the same move when he can't write the opening paragraph of a build yet: have Claude interview you and write up the answers. "The questions you can't answer are the ones worth sorting out before it builds anything." [ad] Greg Isenberg ends his brief template (goal, context, done looks like, avoid, check your work) the same way: ask the agent to put its questions to you before it starts. [gi]
+
 It ends when you confirm the goal, the scope and the edge cases. That is the "done when" of the grill phase in your own workflow note. [w] Give the agent context first: who you are, what you already know, where you are in your thinking. It shapes the questions. [u]
 
 ### The blind spot pass
@@ -99,6 +101,7 @@ For unfamiliar code or a new domain, you can't even ask good questions yet. Use 
 For taste and design ("I'll know it when I see it"), describing what you want doesn't work. Ask for options you can react to: [u] [h]
 
 - "I want a dashboard for this data but I have no visual taste and don't know what's possible. Make me an HTML page with 4 wildly different design directions so I can react to them."
+- "Make an artifact with three cameras for Aurora Woods. Add sliders for anything you had to guess, and a button that copies my choices as a prompt." Addy makes taste decisions in a live page with sliders, then pastes the result back as the prompt. [ad]
 - "Here's my rough problem: users churn after onboarding. Search the codebase and brainstorm 10 places we could intervene, from cheapest to most ambitious. I'll tell you which ones resonate."
 - "I'm not sure what direction to take the onboarding screen. Generate 6 distinctly different approaches—vary layout, tone, and density—and lay them out as a single HTML file in a grid so I can compare them side by side. Label each with the tradeoff it's making."
 
@@ -266,6 +269,8 @@ The whole task, the finish line, and when to stop. Then leave it alone. [d]
 
 A higher-altitude goal works only if "done" is checkable. "Instead of asking Claude to fix individual crashes, you ask it to make your app crash-free." That needs the agent to be able to pull crash reports and reproduce each crash itself. [k]
 
+**Describe the feeling, not the stack.** Addy's prompts name no framework. "Checkout feels slow on cheap Android phones. Find out why and get it under two seconds without changing the payments API. Send me a recording of before and after." A feeling is many small decisions the agent can now make itself, the limit says what must not change, and asking for a recording forces it to use the app to make one. [ad]
+
 ## Worked examples
 
 ### 1"Make the dashboard faster" [m]
@@ -429,6 +434,8 @@ Before you call the spec done
 - **[s]** [superpowers](../github_repositories/coding-like-engineer/superpowers.md), repo note
 - **[b]** [BMAD-METHOD](../github_repositories/save-tokens/BMAD-METHOD.md), repo note
 - **[r]** [first-principles skill](../github_repositories/coding-like-engineer/first-principles-skill.md), repo note
+- **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
+- **[gi]** [How to get dangerously good with AI agents](../../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md), Greg Isenberg, Dec 2026
 
 **Gaps worth a note:** an ADR template and examples from a real repo; a complete spec written with `to-spec` or `spec-driven-development`; how many assertions a validation contract needs for a small feature.
 

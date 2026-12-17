@@ -188,6 +188,7 @@ footer{color:var(--mute);font-size:14px}
  <div class="wrap">
   <h2>Making review converge</h2>
   <p>An agent author answers every comment with a new commit, and an agent reviewer reviews every commit. That loop can go on forever. One of Anthropic's PRs went through more than fifty rounds overnight before its author stopped it. <code>git blame</code> showed about 59% of the flags were on code that had been there since the reviewer's first pass. <span class="src">[a]</span></p>
+  <p>Addy's version: give the reviewer almost nothing but the diff and the question, and stop after three rounds. <span class="src">[ad]</span></p>
   <p><b>The fixes:</b> cap the rounds (after three, the reviewer asks the author to reconsider the approach); after the first few passes, re-review only the new diff; flag the class of bug once and never repeat a finding; track rounds-to-pass next to recall. <span class="src">[a]</span></p>
   <p><b>Noise costs more with an agent author.</b> A person waves off a nit in seconds. An agent makes another commit, and that starts another round. So Anthropic's reviewer drops style, diagnostics and cleanup findings and tags the rest Important, Nit or Pre-existing. <span class="src">[a]</span></p>
   <p><b>Ask for the scope you want.</b> "If you ask it to find problems, it will always find something. But if you ask it to find correctness issues and ignore style, it will do that." <span class="src">[k]</span></p>
@@ -375,6 +376,7 @@ Style and naming are Nit at most.
    <div><p><b>One tuned reviewer vs. two different ones.</b> Anthropic: "Adding a second, more expensive, reviewer on top of the primary one is often a worse approach than tuning the primary"; rounds that build on each other are "cheaper and find more". Addy's four-tool data and Voss argue for reviewers built differently. <span class="src">[e] [b] [f]</span></p><p class="def">Default (Anthropic and Addy agree on this split): one tuned reviewer plus real tests for most work; add a second, differently built reviewer for high-stakes code.</p></div>
    <div><p><b>Prose rules vs. enforced checks.</b> Anthropic moves repeated comments into <code>REVIEW.md</code>. Lauren Tan says prose goes stale and every correction should become a deterministic check. <span class="src">[a] [h]</span></p><p class="def">Default (Anthropic): write the rule in <code>REVIEW.md</code> first; turn a rule that keeps being broken into a lint rule or structural fix.</p></div>
    <div><p><b>Humans in the loop vs. on the loop.</b> Addy's code-quality piece: a human check in a system moving at machine speed hurts productivity, so pull people in when guardrails break. The same piece notes Dex Horthy now argues human review belongs back in the loop; Voss says Horthy retracted "don't read code" after six months. <span class="src">[c] [f]</span></p><p class="def">Default (Anthropic): people review by risk tier; at least one person owns every change that isn't low-risk.</p></div>
+   <div><p><b>Is open-ended review worth the tokens?</b> Lauren Tan (Nov 2026): "i now consider adversarial reviews mostly a waste of tokens. far better to use those tokens on empirical combined with formal verification"; she is cutting the review step in pstack. Mori and Addy keep a separate reviewer, but give it one narrow question and little context. <span class="src">[mo] [ad]</span></p><p class="def">Default unchanged: a fresh-context reviewer with a narrow question. Spend tokens on tests and checks first (lesson 6); a reviewer is for what a script can't check.</p></div>
   </div>
  </div>
 </section>
@@ -467,7 +469,7 @@ const srcs=[
  ["f","AI writes the code. So what's left for engineers?","Laurie Voss, Arize AI","../notes/youtube/AI Writes the Code. So What's Left for Engineers - Laurie Voss, Arize AI.md"],
  ["g","How to ship millions of lines of agent-written code","Jarred Sumner, Anthropic","../notes/youtube/How to Ship Millions of Lines of Agent-Written Code — Jarred Sumner, Anthropic.md"],
  ["h","All code is slop (except mine)","Lauren Tan","../notes/youtube/All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI.md"],
- ["i","Let AI work (PDF, in Chinese)","Lauren Tan","../notes/X/Lauren/lauren-tan-let-ai-work.pdf"],
+ ["i","Making AI worth letting go (English translation)","Lauren Tan, compiled by Cab","../notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md"],
  ["j","A field guide to Claude Fable 5: finding your unknowns","Thariq Shihipar (Anthropic), Jul 2026","../notes/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md"],
  ["k","Your coding agents made you a manager","Addy Osmani, Nov 2026","../notes/X/AddyOsmani/2026-11-08-your-coding-agents-made-you-a-manager.md"],
  ["l","Cognitive surrender","Addy Osmani, May 2026","../notes/X/AddyOsmani/2026-05-06-cognitive-surrender.md"],
@@ -481,7 +483,9 @@ const srcs=[
  ["t","ponytail","DietrichGebert (GitHub)","../github_repositories/coding-like-engineer/ponytail.md"],
  ["u","Lessons from building Claude Code: how we use skills","Anthropic, Jun 2026","../notes/claude/blog/2026-06-03-lessons-from-building-claude-code-how-we-use-skills.md"],
  ["wdor","State of AI-assisted software development (DORA 2025)","Google Cloud DORA","https://dora.dev/dora-report-2025/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
- ["wslo","Slopsquatting: when AI agents hallucinate malicious packages","Trend Micro","https://www.trendmicro.com/vinfo/tr/security/news/cybercrime-and-digital-threats/slopsquatting-when-ai-agents-hallucinate-malicious-packages","⚠️ Web source, not from your notes: run it through intake before relying on it"]
+ ["wslo","Slopsquatting: when AI agents hallucinate malicious packages","Trend Micro","https://www.trendmicro.com/vinfo/tr/security/news/cybercrime-and-digital-threats/slopsquatting-when-ai-agents-hallucinate-malicious-packages","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["ad","How I use Claude Code to build apps","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md"],
+ ["mo","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"]
 ];
 const KEY="ai101-l7-checks-v1";
 let saved={};

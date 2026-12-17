@@ -157,6 +157,8 @@ Ship helper scripts with the gotchas in their docstrings, so the agent spends tu
 
 A standup skill reads a `config.json`; if it's missing, the skill asks for the Slack channel and saves the answer. [k]
 
+Greg Isenberg's way in: do the job once with the agent, correct it until it's right, then ask it to turn the session into a skill that lists every mistake you corrected. A skill is finished when a fresh session with no earlier chat gets the job right from the skill alone; context you keep adding in chat belongs in the file. [gi]
+
 Start small: "Most of our best skills began as a few lines and a single gotcha, then got better because people kept adding to them." [k]
 
 ### Who triggers it
@@ -283,9 +285,20 @@ Addy calls this the Ratchet. If an agent's PR with a commented-out test gets mer
 | Agent declares broken code finished | Type-check back-pressure in the loop [h] |
 | Agent keeps justifying hacks in comments | Ban ~99% of code comments; refuse comments as an escape hatch [l] |
 
+### Write every rule twice
+
+A prose rule gets followed for a while and then skipped. Mori's fix: write each important rule once as guidance the agent reads, and once as a check it can't argue with. The guide says why; the check holds on the day the model skims the guide. [mo]
+
+```
+GUIDE  (CLAUDE.md / AGENTS.md)   UI code never queries the database directly
+CHECK  (CI)                      lint fails if src/ui/** imports src/db/**
+```
+
 ### The ratchet turns both ways
 
-Add a constraint only after a real failure. Remove it once a capable model makes it redundant: "Harnesses don't shrink, they move." [h] "If you cannot name the specific behavior a component exists to deliver, it should be removed." [h] Lydia Hallie suggests running a prompt audit after model upgrades to find rules and skills that no longer earn their place. [y]
+Add a constraint only after a real failure. Remove it once a capable model makes it redundant: "Harnesses don't shrink, they move." [h] "If you cannot name the specific behavior a component exists to deliver, it should be removed." [h] Lydia Hallie suggests running a prompt audit after model upgrades to find rules and skills that no longer earn their place. [y] Addy names the command: `/doctor prompt-audit` when a new model comes out. [ad]
+
+Mori calls this "harnesses rot": every rule was added for a weakness some model had. On each model upgrade, run a decay check: for each rule, hook, skill and check, name the weakness it was added for, remove it on a branch and rerun your test tasks. Same or better: delete it. Worse: keep it and write down why. [mo]
 
 ## Build the workshop before the factory
 
@@ -318,6 +331,7 @@ Ready-made packs from your `github_repositories` notes, grouped by the job each 
 | **Validation and evals** (lessons 8–9) | GSD `gsd-verify-work` (acceptance testing with the user), `gsd-eval-review`; ECC `eval-harness`; ai-agent-book `agent-evaluation`, `eval-dataset-design`; anthropics `claude-api` [gs] [e] [ab] [g] |
 | **Minimal change** | ponytail; karpathy-guidelines [v] [d] |
 | **Routing** | agent-skills `using-agent-skills`; superpowers `using-superpowers`; ECC `agent-sort` [u] [o] [e] |
+| **Playbooks** | pstack `/poteto-mode` (Lauren Tan): matches a task to one of 22 playbooks and calls 24 one-rule `principle-*` skills; installable in Claude Code as `pstack@cursor-plugins` [ps] |
 
 Sizes vary a lot: superpowers has 15 skills, agent-skills 26 skills and 5 agents, mattpocock-skills 40, ECC 330 skills and 77 agents. [o] [a] [q] [e] A big pack means many descriptions competing for the agent's attention every turn.
 
@@ -547,8 +561,12 @@ Before you call the setup done
 - **[wowa]** [OWASP Top 10 for agentic applications (summary)](https://paloaltonetworks.com/blog/cloud-security/owasp-agentic-ai-security/), Palo Alto Networks. ⚠️ Web source, not from your notes: run it through intake before relying on it
 - **[wdu]** [Data usage](https://code.claude.com/docs/en/data-usage), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
 - **[wtu]** [Introducing advanced tool use](https://anthropic.com/engineering/advanced-tool-use), Anthropic engineering. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
+- **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
+- **[gi]** [How to get dangerously good with AI agents](../../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md), Greg Isenberg, Dec 2026
+- **[ps]** [pstack (cursor/plugins)](../github_repositories/coding-like-engineer/cursor-plugins.md), Repo note
 
-**Gaps worth a note:** the exact hook config format (taken from Claude Code docs, not your notes); Lauren Tan's Chinese PDF (`notes/X/Lauren/lauren-tan-let-ai-work.pdf`) was not used, because its claims couldn't be checked here; a measured comparison of napkin vs. claude-mem.
+**Gaps worth a note:** the exact hook config format (taken from Claude Code docs, not your notes); Lauren Tan's method is cited in later lessons from an English translation of a third-party Chinese summary, which she has not endorsed; a measured comparison of napkin vs. claude-mem.
 
 [← Lesson 0: How coding agents work](../00-how-agents-work.html) · [Course index](../index.html) · [Lesson 2: From idea to spec →](../02-idea-to-spec.html)
 

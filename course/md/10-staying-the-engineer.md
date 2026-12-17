@@ -144,6 +144,8 @@ Taste can be borrowed, and you have to assume agents will develop it. Judgment c
 
 "Your taste compounds through exposure and judgment compounds through the consequences." To practise, ask why one version is better than another, compare versions side by side, and write down your expectation so you can check the outcome later. [t]
 
+Greg Isenberg writes taste down in a `taste.md`: five examples you love and five you hate, each with one line on why, plus always, never and the bar. It grows by rejection: each time you turn something down, add a sentence on why. Agents read it before they start, and a reviewer agent can judge work against it. [gi]
+
 ## Thinking habits when agents do the work
 
 Questions to ask yourself, from Addy's critical-thinking piece [c]:
@@ -165,6 +167,10 @@ A summary that says everything went well won't show you the risky parts. Ask the
 ### Intent debt: your prompt shows your understanding
 
 "Your prompt is a reflection of your understanding of the problem." Write the brief in your own words, including who it's for, what's out of scope and what "done" means. If two rounds of corrections fail, don't send a third. Rewrite the prompt. [c] [m]
+
+### Ask what it was missing
+
+When you have to step in, Addy asks "What was Claude missing?" and supplies that next time, so fewer sessions need you at all. When a bug gets past you, ask which check should have caught it and have Claude add that check along with the fix. A prompt you keep sending becomes a scheduled task: "/schedule every night, ride Shred The Halls with every rider in every mode. If anyone gets stuck or a high score doesn't save, open a PR with a repro and a fix. Otherwise stop." If you wake up to a PR you wouldn't merge, add what was missing to that prompt. [ad]
 
 ### Prompts to copy
 
@@ -400,6 +406,8 @@ Before you call it done
 - **[wmet2]** [Uplift update](https://metr.org/blog/2026-02-24-uplift-update/), METR, Feb 2026. ⚠️ Web source, not from your notes: run it through intake before relying on it
 - **[wdor]** [State of AI-assisted software development (DORA 2025)](https://dora.dev/dora-report-2025/), Google Cloud DORA. ⚠️ Web source, not from your notes: run it through intake before relying on it
 - **[wrct]** [How AI assistance impacts the formation of coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills), Anthropic, Jan 2026. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
+- **[gi]** [How to get dangerously good with AI agents](../../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md), Greg Isenberg, Dec 2026
 
 **Gaps worth a note:** the primary Shaw and Nave paper and Anthropic's skill-formation paper (your notes only have Addy's summaries, which disagree on the figures); concrete ways to train junior engineers; any research on parallel agents and productivity (Tolinski mentions a disputed Stanford report but doesn't vouch for it). Anthropic's skill-formation paper is now linked from the web as [wrct], pending intake.
 
