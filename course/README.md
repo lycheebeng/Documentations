@@ -49,6 +49,6 @@ This is the Matt Pocock course plus the parts of the Addy Osmani course it lacke
 
 ## Adding new notes (intake)
 
-*Planned: a `course-intake` skill, built after lesson 6 is approved.*
+Use the `course-intake` skill ([.github/skills/course-intake](../.github/skills/course-intake/SKILL.md)): say "intake my new notes". It reads the lessons through `md/` and edits the HTML only after you approve.
 
-Run it on a new note. It sorts each idea as **new**, **better** (replaces weaker text), **duplicate** (adds only a source link), **conflicting** (goes to "Where sources differ") or **out of scope** (logged only). For a conflict it ranks the practices by evidence, then source (Anthropic/Addy break ties), then recency, then fit for a solo developer using Claude Code. If that doesn't settle it, both practices are kept and marked *unresolved*. A change to a default first gets a fresh-context counter-argument. The result is a report for you; nothing changes until you approve. Each run adds a line to `INTAKE-LOG.md`.
+It runs on every note `check_course.py` reports as unreviewed. It sorts each idea as **new**, **better** (replaces weaker text), **duplicate** (adds only a source link), **conflicting** (goes to "Where sources differ") or **out of scope** (logged only). For a conflict it ranks the practices by evidence, then source (Anthropic/Addy break ties), then recency, then fit for a solo developer using Claude Code. If that doesn't settle it, both practices are kept and marked *unresolved*. A change to a default first gets a fresh-context counter-argument. The result is a report for you; nothing changes until you approve. Each run adds a line to `INTAKE-LOG.md`.
