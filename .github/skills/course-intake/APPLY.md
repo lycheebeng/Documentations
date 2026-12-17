@@ -17,4 +17,6 @@ Run only for the items the user approved from an intake report. Everything else 
    - `python build_markdown.py --check` exits 0
 5. **Log it.** Update the run's line in `course/INTAKE-LOG.md`: which items were applied, and to which lessons.
 
-Done when every approved item is in its lesson with a citation, the checker passes and `md/` is fresh. Report the lessons changed and anything you could not apply, with the reason. Commit on a branch and open a PR when the user asks.
+6. **Open a PR for review.** Create a branch `intake-<report slug>-<lessons>` from the current branch, commit, push, and open a PR with `gh pr create --base <the branch you started from>`, so the diff holds only this apply. The body lists each applied item (report finding → lesson section) and anything not applied, with the reason, and shows the checker output.
+
+Done when every approved item is in its lesson with a citation, the checker passes, `md/` is fresh and the PR is open. Reply with the PR link and the lessons changed.
