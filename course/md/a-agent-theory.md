@@ -308,4 +308,4 @@ Deeper reading, pick what you need
 
 [← Lesson 10: Staying the engineer](../10-staying-the-engineer.html) · [Course index →](../index.html)
 
-Source links open your local notes when this file is opened from the repo.
+Source links open the course notes when this page is opened from the repo.

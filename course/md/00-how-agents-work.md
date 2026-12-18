@@ -63,7 +63,7 @@ Anthropic removed over 80% of Claude Code's system prompt for newer models with 
 
 ## How to learn with this course
 
-⚠️ **Not from your notes.** This part comes from the course review's web research. Its [w…] sources have not been through intake yet.
+**[web]** This section draws on outside web sources, the ones tagged [w…].
 
 How you use the agent decides whether you learn. In Anthropic's trial, 52 developers learned a new Python library. The AI group scored 50% on a quiz afterwards and the hand-coders 67%. The gap was widest on debugging, and the AI group was not significantly faster. People who handed the whole job over scored lowest. People who generated code and then asked questions until they understood it scored well. [wrct] In a study of about 1,000 high-school students, unrestricted GPT-4 raised practice scores by 48%, but exam scores without AI came out 17% lower. A tutor version with guardrails removed most of the harm. [wbas] Novices also tend to overrate how well they understand code the AI wrote. [wpra]
 
@@ -158,7 +158,7 @@ The context window is everything the model sees in one request. "Tokens in the c
 
 Models do worse as the window fills, even when the answer is in there. The phase-boundary notes call the early part of a session the **smart zone** and the late part the ** dumb zone**; there is no exact cutoff. [p] On OOLONG, accuracy fell from about 90–100% on short contexts to about 10% on long ones. [r]
 
-⚠️ **Not from your notes.** With 1M-token windows and auto-compaction, running out of room is now rare. Anthropic's 2026 best-practices page lists "manage the context window aggressively" among things you can stop doing. Keep the smart-zone idea, but clear between tasks for focus and cost, not because the window is full. [wbp]
+**[web]** With 1M-token windows and auto-compaction, running out of room is now rare. Anthropic's 2026 best-practices page lists "manage the context window aggressively" among things you can stop doing. Keep the smart-zone idea, but clear between tasks for focus and cost, not because the window is full. [wbp]
 
 ### Less, and later: progressive disclosure
 
@@ -387,19 +387,19 @@ Before you call it done
 - **[j]** [Is the agent harness dead?](../../notes/youtube/Is the Agent Harness Dead — Jediah Katz, SpaceXAI.md), Jediah Katz, SpaceXAI
 - **[r]** [LLMs for agent builders: context engineering](../../notes/Stanford_AI/12 - LLMs for Agent Builders - Context Engineering - Stanford CS329Z Lecture 2 with Michael Ryan.md), Michael Ryan, Stanford CS329Z
 - **[y]** [What are AI agents](../../notes/Stanford_AI/13 - What Are AI Agents - Agentic Systems Explained - Stanford CS329Z Lecture 1 with Diyi Yang.md), Diyi Yang, Stanford CS329Z
-- **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wos]** [Output styles](https://code.claude.com/docs/en/output-styles), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wrct]** [How AI assistance impacts the formation of coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills), Anthropic, Jan 2026. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wbas]** [Without guardrails, generative AI can harm education](https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education), Knowledge at Wharton (Bastani et al.). ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wpra]** [The widening gap: benefits and harms of generative AI for novice programmers](https://arxiv.org/abs/2405.17739), Prather et al., 2024. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wdun]** [Improving students' learning with effective learning techniques](https://scholars.duke.edu/publication/954654), Dunlosky et al., 2013. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wrk]** [Test-enhanced learning](https://pubmed.ncbi.nlm.nih.gov/16507066/), Roediger &amp; Karpicke, 2006. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wkal]** [Expertise reversal effect](https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf), Kalyuga, 2007. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wsk]** [When problem solving followed by instruction works](https://escholarship.org/content/qt89k7p1wr/qt89k7p1wr.pdf), Sinha &amp; Kapur. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. [web]
+- **[wos]** [Output styles](https://code.claude.com/docs/en/output-styles), Anthropic docs. [web]
+- **[wrct]** [How AI assistance impacts the formation of coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills), Anthropic, Jan 2026. [web]
+- **[wbas]** [Without guardrails, generative AI can harm education](https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education), Knowledge at Wharton (Bastani et al.). [web]
+- **[wpra]** [The widening gap: benefits and harms of generative AI for novice programmers](https://arxiv.org/abs/2405.17739), Prather et al., 2024. [web]
+- **[wdun]** [Improving students' learning with effective learning techniques](https://scholars.duke.edu/publication/954654), Dunlosky et al., 2013. [web]
+- **[wrk]** [Test-enhanced learning](https://pubmed.ncbi.nlm.nih.gov/16507066/), Roediger &amp; Karpicke, 2006. [web]
+- **[wkal]** [Expertise reversal effect](https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf), Kalyuga, 2007. [web]
+- **[wsk]** [When problem solving followed by instruction works](https://escholarship.org/content/qt89k7p1wr/qt89k7p1wr.pdf), Sinha &amp; Kapur. [web]
 - **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
 
 **Gaps worth a note:** measured numbers for context rot in coding agents specifically; how other harnesses (Codex, Cursor) cache and compact; a hands-on guide to reading a request log.
 
 [← Course index](../index.html) · [Lesson 1: Workshop setup →](../01-workshop-setup.html)
 
-Source links open your local notes when this file is opened from the repo.
+Source links open the course notes when this page is opened from the repo.

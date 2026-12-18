@@ -18,7 +18,7 @@ def rows(html, name):
 
 def build():
     pages = sorted(p for p in HERE.glob("[0-9][0-9]-*.html"))
-    style = re.search(r"<style>.*?</style>", pages[0].read_text(encoding="utf-8"), re.S).group(0)
+    style = '<link rel="stylesheet" href="course.css">'
     items = {g: [] for g, _ in GROUPS}
     for p in pages:
         html = p.read_text(encoding="utf-8")

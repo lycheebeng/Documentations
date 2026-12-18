@@ -215,11 +215,11 @@ Permissions don't cover child processes. `npm test` looks safe, but a compromise
 
 ### MCP or a CLI?
 
-⚠️ **Not from your notes.** When a tool has a good CLI (`gh`, a database client), let the agent use it. Add an MCP server only when there is no CLI. Every connected server's tool definitions cost context: Anthropic reported 134K tokens of tool definitions in one setup before optimising. [wtu] Turn off servers you aren't using, connect only to providers you trust, and approve a project's `.mcp.json` only after reading it. [wsec]
+**[web]** When a tool has a good CLI (`gh`, a database client), let the agent use it. Add an MCP server only when there is no CLI. Every connected server's tool definitions cost context: Anthropic reported 134K tokens of tool definitions in one setup before optimising. [wtu] Turn off servers you aren't using, connect only to providers you trust, and approve a project's `.mcp.json` only after reading it. [wsec]
 
 ## Security: what the agent can reach
 
-⚠️ **Not from your notes.** This part comes from the course review's web research. Its [w…] sources have not been through intake yet.
+**[web]** This section draws on outside web sources, the ones tagged [w…].
 
 ### The lethal trifecta
 
@@ -452,7 +452,7 @@ model: haiku
 Read the logs you're given. For each failure, report the file, the test name and the first error line. Don't edit any files.
 ```
 
-⚠️ **Not from your notes.** Your notes give the rule (PreToolUse, exit 2, stderr goes back to Claude) but not the config format. The shape below follows the Claude Code hooks docs; check it against `/hooks` before relying on it.
+**[web]** The config shape below follows the Claude Code hooks docs; check it against `/hooks` before relying on it.
 
 ```
 // .claude/settings.json
@@ -555,12 +555,12 @@ Before you call the setup done
 - **[sa]** [security-audit-skill (Cloudflare)](../github_repositories/coding-like-engineer/security-audit-skill.md), Repo note
 - **[gs]** [gsd-core](../github_repositories/save-tokens/gsd-core.md), Repo note
 - **[ab]** [ai-agent-book](../github_repositories/ai-learning/ai-agent-book.md), Repo note
-- **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wsec]** [Claude Code security](https://code.claude.com/docs/en/security), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wwil]** [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/), Simon Willison, Jun 2025. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wowa]** [OWASP Top 10 for agentic applications (summary)](https://paloaltonetworks.com/blog/cloud-security/owasp-agentic-ai-security/), Palo Alto Networks. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wdu]** [Data usage](https://code.claude.com/docs/en/data-usage), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wtu]** [Introducing advanced tool use](https://anthropic.com/engineering/advanced-tool-use), Anthropic engineering. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. [web]
+- **[wsec]** [Claude Code security](https://code.claude.com/docs/en/security), Anthropic docs. [web]
+- **[wwil]** [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/), Simon Willison, Jun 2025. [web]
+- **[wowa]** [OWASP Top 10 for agentic applications (summary)](https://paloaltonetworks.com/blog/cloud-security/owasp-agentic-ai-security/), Palo Alto Networks. [web]
+- **[wdu]** [Data usage](https://code.claude.com/docs/en/data-usage), Anthropic docs. [web]
+- **[wtu]** [Introducing advanced tool use](https://anthropic.com/engineering/advanced-tool-use), Anthropic engineering. [web]
 - **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
 - **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
 - **[gi]** [How to get dangerously good with AI agents](../../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md), Greg Isenberg, Dec 2026
@@ -570,4 +570,4 @@ Before you call the setup done
 
 [← Lesson 0: How coding agents work](../00-how-agents-work.html) · [Course index](../index.html) · [Lesson 2: From idea to spec →](../02-idea-to-spec.html)
 
-Source links open your local notes when this file is opened from the repo.
+Source links open the course notes when this page is opened from the repo.

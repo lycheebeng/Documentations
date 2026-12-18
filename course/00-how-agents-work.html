@@ -7,115 +7,7 @@
 <meta name="claude:search" content="Lesson 0 of an AI 101 course on building software with coding agents: how coding agents work. The agent loop (model, tools, loop), harness vs model, environment over model, the context window and context rot, prompt caching, phase boundaries (continue, clear, handoff, subagent, compact), effort, model choice and what a task costs, and seeing like an agent. Tickable checklist, worked examples, pitfalls, where sources disagree, Claude Code commands and a short exercise. Styled like a precision instrument: aluminium ground, black type, orange pointer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-/* VOICE everyday learning reference, calm and exact
-   IDEA an inspection gauge: a change travels a fixed scale of gates before it may be called done
-   PICTURE the verification track: change → cheap checks → real run → evidence → done, with a return loop to debugging on failure
-   COLOUR aluminium ground, black ink, orange pointer for what matters; night #141517
-   TYPE Geist 500/700 for titles, Geist for text, Geist Mono for paths and commands
-   LAYOUT laptop: title and TL;DR across the top, track full width beneath; phone: track turns vertical */
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#0c0d0e,#ececee);--mute:light-dark(#55585e,#a3a6ad);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--acc2:light-dark(#b33700,#ff7a3d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
-.alt{background:var(--card)}
-.wrap{max-width:1100px;margin:0 auto}
-h1{font-weight:700;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
-h2{font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
-h3{font-size:19px;margin:28px 0 8px}
-p{margin:0 0 14px}
-code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
-pre{background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:0 0 16px;font-size:14px;line-height:1.5}
-pre code{overflow-wrap:normal;font-size:1em}
-blockquote{margin:0 0 14px;padding:10px 16px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0;font-style:italic;max-width:52ch}
-a{color:var(--acc2)}
-.top{border-top:6px solid var(--ink)}
-.kicker{color:var(--mute);margin:0 0 6px}
-.tldr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:0 0 22px;padding:0;list-style:none}
-.tldr li{border-top:2px solid var(--ink);padding-top:10px}
-.tldr b{display:block;font-size:18px;margin-bottom:4px}
-.vv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}
-.vv div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
-.vv b{color:var(--acc2)}
-/* the track */
-.track{background:var(--ink);color:var(--bg)}
-.gauge{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin-top:8px}
-.gauge::before{content:"";position:absolute;left:10%;right:10%;top:23px;height:2px;background:color-mix(in srgb,var(--bg) 45%,transparent)}
-.st{position:relative;text-align:center;padding:0 6px}
-.dot{width:48px;height:48px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;border:2px solid var(--bg);background:var(--ink);font-weight:700;position:relative}
-.st.done .dot{background:var(--acc);border-color:var(--acc);color:#000}
-.st b{display:block;font-size:17px}
-.st span{display:block;font-size:14px;opacity:.75}
-.loop{margin:26px 10% 0;border:2px dashed var(--acc);border-top:0;border-radius:0 0 14px 14px;padding:14px 18px 12px;text-align:center;font-size:15px}
-.loop b{color:light-dark(var(--acc),#b33700)}
-.trackcap{margin:22px 0 0;font-size:15px;opacity:.8;max-width:none}
-/* nav */
-.nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
-.nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500}
-.nav a:hover,.nav a:focus-visible{background:var(--card);outline:2px solid var(--acc);outline-offset:-2px}
-/* checklist */
-.check{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
-.check label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;cursor:pointer;min-height:44px}
-.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
-.check input:checked+span{color:var(--mute)}
-.check input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.phase{font-weight:500;color:var(--mute);margin:0 0 8px}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-button{font:inherit;font-weight:500;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer}
-button:hover{border-color:var(--acc)}
-button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.prompt button:focus-visible{outline-color:var(--bg)}
-.count{color:var(--mute)}
-.src{color:var(--mute);font-size:14px;white-space:nowrap}
-.jump{margin:18px 0 0}
-/* grids and cards */
-.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
-.why h3{margin-top:0}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.cards>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
-.alt .cards>div{background:var(--bg)}
-.cards h3{margin-top:0}
-.cards .n{color:var(--acc2);font-weight:700;margin-right:6px}
-.result{font-family:"Geist Mono",ui-monospace,monospace;font-size:14px;background:var(--acc);color:#000;padding:2px 8px;border-radius:4px;white-space:nowrap}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;background:var(--card);border-radius:8px;margin:8px 0 14px}
-.alt table{background:var(--bg)}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:700}
-.note{border-left:4px solid var(--acc);background:var(--card);padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 16px}
-ol.steps{padding-left:0;list-style:none;counter-reset:s;margin:0}
-ol.steps li{counter-increment:s;position:relative;padding:10px 0 10px 52px;border-top:1px solid var(--line)}
-ol.steps li::before{content:counter(s);position:absolute;left:0;top:10px;font-weight:700;font-size:26px;line-height:1;color:var(--acc2)}
-.diff{display:grid;gap:14px}
-.diff div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
-.diff p{margin:0 0 8px}
-.def{font-weight:500}
-.prompts{display:grid;gap:10px}
-.prompt{display:flex;gap:12px;align-items:flex-start;background:var(--ink);color:var(--bg);padding:16px 18px;border-radius:8px;flex-wrap:wrap}
-.prompt p{margin:0;flex:1 1 300px}
-.prompt button{background:var(--acc);border-color:var(--acc);color:#000}
-ul.plain{padding-left:20px}
-ul.plain li{margin-bottom:10px}
-.srcs li{margin-bottom:10px}
-.path{display:block;color:var(--mute);font-size:13px}
-footer{color:var(--mute);font-size:14px}
-@media(max-width:900px){.tldr{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.tldr,.why,.cards,.vv{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){
- .gauge{grid-template-columns:minmax(0,1fr);gap:18px}
- .gauge::before{left:23px;right:auto;top:24px;bottom:24px;width:2px;height:auto}
- .st{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;text-align:left;align-items:center;padding:0}
- .dot{margin:0}
- .loop{margin:20px 0 0;border-top:2px dashed var(--acc);border-radius:10px}
- table{font-size:13px}th,td{padding:6px 4px}
- .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 8px}.stack td::before{content:attr(data-l) ": ";font-weight:700}
-}
-@media(prefers-reduced-motion:no-preference){.st.done .dot{animation:pulse 2.4s ease-in-out infinite}}
-@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 25%,transparent)}}
-</style>
+<link rel="stylesheet" href="course.css">
 </head>
 <body>
 
@@ -169,7 +61,7 @@ footer{color:var(--mute);font-size:14px}
 <section class="band" id="learn">
  <div class="wrap">
   <h2>How to learn with this course</h2>
-  <p class="note">⚠️ <b>Not from your notes.</b> This part comes from the course review's web research. Its [w…] sources have not been through intake yet.</p>
+  <p class="note"><b>[web]</b> This section draws on outside web sources, the ones tagged [w…].</p>
   <p>How you use the agent decides whether you learn. In Anthropic's trial, 52 developers learned a new Python library. The AI group scored 50% on a quiz afterwards and the hand-coders 67%. The gap was widest on debugging, and the AI group was not significantly faster. People who handed the whole job over scored lowest. People who generated code and then asked questions until they understood it scored well. <span class="src">[wrct]</span> In a study of about 1,000 high-school students, unrestricted GPT-4 raised practice scores by 48%, but exam scores without AI came out 17% lower. A tutor version with guardrails removed most of the harm. <span class="src">[wbas]</span> Novices also tend to overrate how well they understand code the AI wrote. <span class="src">[wpra]</span></p>
   <ul class="plain">
    <li><b>Get a first win before lesson 1.</b> Open plain Claude Code in Cadence, with no rules file or skills, and ship one tiny change, such as a label fix or one test. Lesson 1 then fixes problems you have already seen.</li>
@@ -266,7 +158,7 @@ footer{color:var(--mute);font-size:14px}
   </table></div>
   <h3>Context rot: the smart zone and the dumb zone</h3>
   <p>Models do worse as the window fills, even when the answer is in there. The phase-boundary notes call the early part of a session the <b>smart zone</b> and the late part the <b>dumb zone</b>; there is no exact cutoff. <span class="src">[p]</span> On OOLONG, accuracy fell from about 90–100% on short contexts to about 10% on long ones. <span class="src">[r]</span></p>
-  <p class="note">⚠️ <b>Not from your notes.</b> With 1M-token windows and auto-compaction, running out of room is now rare. Anthropic's 2026 best-practices page lists "manage the context window aggressively" among things you can stop doing. Keep the smart-zone idea, but clear between tasks for focus and cost, not because the window is full. <span class="src">[wbp]</span></p>
+  <p class="note"><b>[web]</b> With 1M-token windows and auto-compaction, running out of room is now rare. Anthropic's 2026 best-practices page lists "manage the context window aggressively" among things you can stop doing. Keep the smart-zone idea, but clear between tasks for focus and cost, not because the window is full. <span class="src">[wbp]</span></p>
   <h3>Less, and later: progressive disclosure</h3>
   <p>Anthropic's newer approach is to load context when it's needed, not all up front. <span class="src">[x]</span></p>
   <ul class="plain">
@@ -477,7 +369,7 @@ footer{color:var(--mute);font-size:14px}
   <ul class="plain srcs" id="srcs"></ul>
   <p><b>Gaps worth a note:</b> measured numbers for context rot in coding agents specifically; how other harnesses (Codex, Cursor) cache and compact; a hands-on guide to reading a request log.</p>
   <p><a href="index.html">← Course index</a> · <a href="01-workshop-setup.html">Lesson 1: Workshop setup →</a></p>
-  <footer>Source links open your local notes when this file is opened from the repo.</footer>
+  <footer>Source links open the course notes when this page is opened from the repo.</footer>
  </div>
 </section>
 </main>
@@ -516,15 +408,15 @@ const srcs=[
  ["j","Is the agent harness dead?","Jediah Katz, SpaceXAI","../notes/youtube/Is the Agent Harness Dead — Jediah Katz, SpaceXAI.md"],
  ["r","LLMs for agent builders: context engineering","Michael Ryan, Stanford CS329Z","../notes/Stanford_AI/12 - LLMs for Agent Builders - Context Engineering - Stanford CS329Z Lecture 2 with Michael Ryan.md"],
  ["y","What are AI agents","Diyi Yang, Stanford CS329Z","../notes/Stanford_AI/13 - What Are AI Agents - Agentic Systems Explained - Stanford CS329Z Lecture 1 with Diyi Yang.md"],
- ["wbp","Claude Code best practices","Anthropic docs","https://code.claude.com/docs/en/best-practices","⚠️ Web source, not from your notes: run it through intake before relying on it"],
- ["wos","Output styles","Anthropic docs","https://code.claude.com/docs/en/output-styles","⚠️ Web source, not from your notes: run it through intake before relying on it"],
- ["wrct","How AI assistance impacts the formation of coding skills","Anthropic, Jan 2026","https://www.anthropic.com/research/AI-assistance-coding-skills","⚠️ Web source, not from your notes: run it through intake before relying on it"],
- ["wbas","Without guardrails, generative AI can harm education","Knowledge at Wharton (Bastani et al.)","https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education","⚠️ Web source, not from your notes: run it through intake before relying on it"],
- ["wpra","The widening gap: benefits and harms of generative AI for novice programmers","Prather et al., 2024","https://arxiv.org/abs/2405.17739","⚠️ Web source, not from your notes: run it through intake before relying on it"],
- ["wdun","Improving students' learning with effective learning techniques","Dunlosky et al., 2013","https://scholars.duke.edu/publication/954654","⚠️ Web source, not from your notes: run it through intake before relying on it"],
- ["wrk","Test-enhanced learning","Roediger &amp; Karpicke, 2006","https://pubmed.ncbi.nlm.nih.gov/16507066/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
- ["wkal","Expertise reversal effect","Kalyuga, 2007","https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf","⚠️ Web source, not from your notes: run it through intake before relying on it"],
- ["wsk","When problem solving followed by instruction works","Sinha &amp; Kapur","https://escholarship.org/content/qt89k7p1wr/qt89k7p1wr.pdf","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wbp","Claude Code best practices","Anthropic docs","https://code.claude.com/docs/en/best-practices","[web]"],
+ ["wos","Output styles","Anthropic docs","https://code.claude.com/docs/en/output-styles","[web]"],
+ ["wrct","How AI assistance impacts the formation of coding skills","Anthropic, Jan 2026","https://www.anthropic.com/research/AI-assistance-coding-skills","[web]"],
+ ["wbas","Without guardrails, generative AI can harm education","Knowledge at Wharton (Bastani et al.)","https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education","[web]"],
+ ["wpra","The widening gap: benefits and harms of generative AI for novice programmers","Prather et al., 2024","https://arxiv.org/abs/2405.17739","[web]"],
+ ["wdun","Improving students' learning with effective learning techniques","Dunlosky et al., 2013","https://scholars.duke.edu/publication/954654","[web]"],
+ ["wrk","Test-enhanced learning","Roediger &amp; Karpicke, 2006","https://pubmed.ncbi.nlm.nih.gov/16507066/","[web]"],
+ ["wkal","Expertise reversal effect","Kalyuga, 2007","https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf","[web]"],
+ ["wsk","When problem solving followed by instruction works","Sinha &amp; Kapur","https://escholarship.org/content/qt89k7p1wr/qt89k7p1wr.pdf","[web]"],
  ["mo","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"]
 ];
 const KEY="ai101-l0-checks-v1";

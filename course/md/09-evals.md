@@ -483,4 +483,4 @@ Before you trust the score
 
 [← Lesson 8: Shipping and validation](../08-shipping-and-validation.html) · [Course index](../index.html) · [Lesson 10: Staying the engineer →](../10-staying-the-engineer.html)
 
-Source links open your local notes when this file is opened from the repo.
+Source links open the course notes when this page is opened from the repo.

@@ -51,7 +51,7 @@ Review worked because reading a change took less time than writing it. Agents fl
 
 ### Volume broke the old process
 
-Faros AI tracked 22,000 developers on 4,000 teams (March 2026). As AI use grew, code churn rose 861%, incidents per PR rose 242.7%, the per-developer defect rate went from 9% to 54%, median review time rose 441.5%, and PRs merged with zero review rose 31.3%. Faros sells into this market, so read with some caution. GitClear data in the same piece: daily AI users produce about four times the raw code of non-users, but only about 12% more than they did themselves a year earlier, and GitClear says some of that 12% is selection bias. "The gap between those numbers is review work." [b] ⚠️ Not from your notes: DORA's 2025 report saw the same pattern at scale, with higher throughput but lower delivery stability as AI use rose. [wdor]
+Faros AI tracked 22,000 developers on 4,000 teams (March 2026). As AI use grew, code churn rose 861%, incidents per PR rose 242.7%, the per-developer defect rate went from 9% to 54%, median review time rose 441.5%, and PRs merged with zero review rose 31.3%. Faros sells into this market, so read with some caution. GitClear data in the same piece: daily AI users produce about four times the raw code of non-users, but only about 12% more than they did themselves a year earlier, and GitClear says some of that 12% is selection bias. "The gap between those numbers is review work." [b] **[web]** DORA's 2025 report saw the same pattern at scale, with higher throughput but lower delivery stability as AI use rose. [wdor]
 
 ### People can only read so fast
 
@@ -194,7 +194,7 @@ The same rules apply whether you or your agent is on the receiving end.
 - **Design debates belong to people.** A bot looking after a PR can fix red checks and conflicts. A design debate is "your debate to settle". The bot escalates redesign requests and unresolved security issues, and pushes at most 3 times per issue before reporting back. [d]
 - **Change direction early.** Closing a PR isn't a loss, because the code was cheap. [a]
 
-⚠️ **Not from your notes.** Your note only has the skill's one-line description. In practice the skill asks you to restate the suggestion, check it against the codebase, push back with reasons when it is wrong, and fix one item at a time, testing each.
+In practice the skill asks you to restate the suggestion, check it against the codebase, push back with reasons when it is wrong, and fix one item at a time, testing each.
 
 ## Code review tools from your notes
 
@@ -294,8 +294,6 @@ Review the streak branch and triage every finding. The exercise above is the war
 3. It finished within three rounds.
 4. Every new package exists, is the intended one, and is pinned.
 
-⚠️ Course design from the course review, not from your notes.
-
 ## Checklist
 
 ### Before you start
@@ -345,8 +343,8 @@ Before you call a change done
 - **[s]** [skills](../github_repositories/coding-like-engineer/mattpocock-skills.md), Matt Pocock (GitHub)
 - **[t]** [ponytail](../github_repositories/coding-like-engineer/ponytail.md), DietrichGebert (GitHub)
 - **[u]** [Lessons from building Claude Code: how we use skills](../../notes/claude/blog/2026-06-03-lessons-from-building-claude-code-how-we-use-skills.md), Anthropic, Jun 2026
-- **[wdor]** [State of AI-assisted software development (DORA 2025)](https://dora.dev/dora-report-2025/), Google Cloud DORA. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wslo]** [Slopsquatting: when AI agents hallucinate malicious packages](https://www.trendmicro.com/vinfo/tr/security/news/cybercrime-and-digital-threats/slopsquatting-when-ai-agents-hallucinate-malicious-packages), Trend Micro. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[wdor]** [State of AI-assisted software development (DORA 2025)](https://dora.dev/dora-report-2025/), Google Cloud DORA. [web]
+- **[wslo]** [Slopsquatting: when AI agents hallucinate malicious packages](https://www.trendmicro.com/vinfo/tr/security/news/cybercrime-and-digital-threats/slopsquatting-when-ai-agents-hallucinate-malicious-packages), Trend Micro. [web]
 - **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
 - **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
 
@@ -354,4 +352,4 @@ Before you call a change done
 
 [← Lesson 6: Verification](../06-verification.html) · [Course index](../index.html) · [Lesson 8: Shipping and validation →](../08-shipping-and-validation.html)
 
-Source links open your local notes when this file is opened from the repo.
+Source links open the course notes when this page is opened from the repo.

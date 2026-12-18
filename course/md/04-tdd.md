@@ -79,7 +79,7 @@ All three TDD skills in your notes are built on this loop. Matt Pocock's `tdd` i
 4. **Refactor.** Clean up with the test still green. A test that pins behaviour, not implementation lines, survives this step. [p]
 5. **Keep it.** The test stays in the suite. In Google's loop, when the agent hits a blind spot you update its skills and lock in a regression test. [g]
 
-⚠️ **Not from your notes.** Your repo notes only list these skills by description. The installed skill files add details: superpowers says "If you didn't watch the test fail, you don't know if it tests the right thing", and wants the test to fail (not error) for the expected reason. A test that passes at once is testing behaviour that already exists. Matt Pocock's skill works one vertical slice at a time: one test, then its code, then the next test.
+The installed skill files add details: superpowers says "If you didn't watch the test fail, you don't know if it tests the right thing", and wants the test to fail (not error) for the expected reason. A test that passes at once is testing behaviour that already exists. Matt Pocock's skill works one vertical slice at a time: one test, then its code, then the next test.
 
 ### The test-first idea at full scale: Factory's validation contract
 
@@ -106,7 +106,7 @@ On a Terminal-Bench 3.0 task (fix a storage-engine bug from its crash report wit
 
 So asking for the reproduction first, or giving the agent more effort for verification, changes the result.
 
-⚠️ **Not from your notes.** The installed agent-skills TDD skill calls this the "Prove-It Pattern": write a test that shows the bug, confirm it fails, then fix, then confirm it passes and run the full suite.
+The installed agent-skills TDD skill calls this the "Prove-It Pattern": write a test that shows the bug, confirm it fails, then fix, then confirm it passes and run the full suite.
 
 ## How agents cheat tests
 
@@ -159,7 +159,7 @@ Test the failure path as well as the happy path. [q] CodeMidas also checks tests
 
 Jarred Sumner avoided rewriting Claude Code in another language partly because porting its tests would mean "you could no longer trust them". He also checked that the tests actually catch real bugs. [j]
 
-⚠️ **Not from your notes.** Matt Pocock's installed `tdd` skill names a *tautological* test as an anti-pattern: `expect(add(a, b)).toBe(a + b)` repeats the code's own logic, so it can't disagree with it.
+Matt Pocock's installed `tdd` skill names a *tautological* test as an anti-pattern: `expect(add(a, b)).toBe(a + b)` repeats the code's own logic, so it can't disagree with it.
 
 ### Integration or unit?
 
@@ -176,11 +176,11 @@ For end-to-end, property and differential tests, see [Lesson 6: Verification](..
 - **Design questions.** When you don't yet know what you want, build a throwaway prototype to answer the question. Matt Pocock has a `prototype` skill for this. Lauren prototypes rather than plans. [h] [l]
 - **Where you can't check the result.** Verification only makes code correct within what you can verify. Lauren Tan says this outright. [l] If no test can capture the requirement, a test-first loop gives false confidence.
 
-⚠️ **Not from your notes.** The installed skills list the same exceptions. Superpowers names throwaway prototypes, generated code and config files. agent-skills says not to use TDD for "Pure configuration changes, documentation updates, or static content changes that have no behavioral impact."
+The installed skills list the same exceptions. Superpowers names throwaway prototypes, generated code and config files. agent-skills says not to use TDD for "Pure configuration changes, documentation updates, or static content changes that have no behavioral impact."
 
 Lean on tests for solo or no-user projects only if "the tests are real". [r] Before a migration, add tests first. [y]
 
-⚠️ **Not from your notes.** In code you didn't write, the first loop runs the other way: write ** characterization tests** that pin what the code does today and see them *pass* on the old code. Then break the code on purpose and watch each one go red. Lesson 3 shows where they fit. [wosm]
+**[web]** In code you didn't write, the first loop runs the other way: write ** characterization tests** that pin what the code does today and see them *pass* on the old code. Then break the code on purpose and watch each one go red. Lesson 3 shows where they fit. [wosm]
 
 ## Worked examples
 
@@ -261,7 +261,7 @@ Undo your fix and rerun the new test. Confirm it goes red, then put the fix back
 3. Run the test. If it passes at once, the rule already works: break the progress code on purpose and confirm the test goes red. If it fails, read why. It should fail because of the rule, not a typo or missing import.
 4. Ask for the smallest fix (if there was a bug), then check green. Finally, read the test diff: did anything other than your new test change?
 
-⚠️ Not from your notes: the course notes don't record Cadence's test runner, so step 2 lets Claude find it.
+The course doesn't name Cadence's test runner, so step 2 lets Claude find it.
 
 **Agent-off check, 5 min:** Without the agent, break the code a different way. Predict whether your test catches it, then run it. If you can't, that is what to study next. Note it in your reflection log (lesson 0).
 
@@ -275,8 +275,6 @@ Write the first ticket's test and get it red. The exercise above is the warm-up;
 2. It fails because the streak behaviour is missing, not because of an import or typo.
 3. It enters through a public interface.
 4. The diff touches no other test.
-
-⚠️ Course design from the course review, not from your notes.
 
 ## Checklist
 
@@ -324,10 +322,10 @@ Before you call it done
 - **[h]** [mattpocock-skills (tdd, prototype)](../github_repositories/coding-like-engineer/mattpocock-skills.md), Repo note
 - **[u]** [superpowers (test-driven-development)](../github_repositories/coding-like-engineer/superpowers.md), Repo note
 - **[v]** [agent-skills (test-driven-development, constraint-driven-development)](../github_repositories/coding-like-engineer/agent-skills.md), Repo note
-- **[wosm]** [Brownfield agentic engineering](https://addyosmani.com/blog/brownfield-agentic-engineering/), Addy Osmani, Sep 2026. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[wosm]** [Brownfield agentic engineering](https://addyosmani.com/blog/brownfield-agentic-engineering/), Addy Osmani, Sep 2026. [web]
 
-**Gaps worth a note:** your notes describe the TDD skills only by their one-line descriptions. Saving the full `SKILL.md` files (or a hands-on TDD walkthrough) would let this lesson drop its ⚠️ notes. Mutation testing is only named, in [r].
+**Gaps worth a note:** your notes describe the TDD skills only by their one-line descriptions. Saving the full `SKILL.md` files (or a hands-on TDD walkthrough) would let this lesson drop its skill-file notes. Mutation testing is only named, in [r].
 
 [← Lesson 3: Planning](../03-planning.html) · [Course index](../index.html) · [Lesson 5: The implementation loop →](../05-implementation-loop.html)
 
-Source links open your local notes when this file is opened from the repo.
+Source links open the course notes when this page is opened from the repo.

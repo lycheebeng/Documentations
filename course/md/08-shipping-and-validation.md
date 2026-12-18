@@ -104,7 +104,7 @@ Cloudflare's CI-triage agent runs a cheap deterministic step before the model se
 
 ### Disclosing agent work
 
-⚠️ **Not from your notes.** This part comes from the course review's web research. Its [w…] sources have not been through intake yet.
+**[web]** This section draws on outside web sources, the ones tagged [w…].
 
 - **Label it.** Say in the PR which parts the agent wrote and how you checked them. Follow the project's AI-contribution policy if it has one.
 - **The launcher isn't the approver.** GitHub's Copilot coding agent opens a draft PR, the person who asked for it can't approve it, and its CI runs need approval. [wms] The same rule works for Claude.
@@ -382,8 +382,6 @@ Open the streak PR ready to ship. The exercise above is the warm-up; this stage 
 3. The revert plan is one step, and you have tried it.
 4. The PR says what the agent wrote.
 
-⚠️ Course design from the course review, not from your notes.
-
 ## Checklist
 
 ### Before you start
@@ -426,11 +424,11 @@ Before you call it shipped
 - **[x]** [agent-skills (shipping-and-launch, observability-and-instrumentation)](../github_repositories/coding-like-engineer/agent-skills.md), GitHub repository note
 - **[w]** [When to use skills](../../notes/notes_for_crash_course/12-when-to-use-skills.md), Crash-course notes
 - **[g]** [gsd-core (gsd-verify-work)](../github_repositories/save-tokens/gsd-core.md), GitHub repository note
-- **[wms]** [GitHub Copilot coding agent (training module)](https://learn.microsoft.com/en-us/training/modules/github-copilot-code-agent), Microsoft Learn. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wor]** [Who owns the code Claude wrote?](https://oreilly.com/radar/who-owns-the-code-claude-wrote), O'Reilly Radar. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[wms]** [GitHub Copilot coding agent (training module)](https://learn.microsoft.com/en-us/training/modules/github-copilot-code-agent), Microsoft Learn. [web]
+- **[wor]** [Who owns the code Claude wrote?](https://oreilly.com/radar/who-owns-the-code-claude-wrote), O'Reilly Radar. [web]
 
 **Gaps worth a note:** how to design a good A/B test; alerting and SLOs in practice; database migrations without downtime (only covered by a skill name); flag tooling (your notes describe flags but name no tools).
 
 [← Lesson 7: Code review](../07-code-review.html) · [Course index](../index.html) · [Lesson 9: Evals →](../09-evals.html)
 
-Source links open your local notes when this file is opened from the repo.
+Source links open the course notes when this page is opened from the repo.

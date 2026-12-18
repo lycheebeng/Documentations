@@ -134,11 +134,7 @@ Example written for this lesson.
 
 For work too big for one session to hold, Pocock's `wayfinder` skill plans "a huge chunk of work (more than one agent session can hold) as a shared map of decision tickets". [m]
 
-⚠️
-
-**Not from your notes.**
-
-From the installed skill files, not the notes about them:
+From the installed skill files:
 
 - Addy's `planning-and-task-breakdown` sizes tasks XS (1 file) to XL (8+ files, "Too large — break it down further"). Split a task if its acceptance criteria need more than 3 bullets, or if its title contains "and".
 - Pocock's `to-tickets` treats a wide refactor (rename a column everywhere) as the exception to vertical slicing: expand (add the new form beside the old), migrate call sites in batches, then contract (delete the old form).
@@ -167,7 +163,7 @@ Model estimates and step lists recite how humans used to work. "Give the agent t
 
 For larger tasks, open a second session and read the plan "as a staff engineer would". Look for underlying assumptions and ask the agent: "What are you unsure about?" [o] Then start the build in a new session that gets the plan files, not the planning chat. [n] [q]
 
-> ⚠️ **Not from your notes.** Superpowers' installed `writing-plans` skill warns: "A plan longer than the code it describes has written the code instead." Lines that decide nothing ("TBD", "handle edge cases") are the opposite failure.
+> Superpowers' installed `writing-plans` skill warns: "A plan longer than the code it describes has written the code instead." Lines that decide nothing ("TBD", "handle edge cases") are the opposite failure.
 
 ## Plan mode
 
@@ -252,7 +248,7 @@ The aim is "to let good verification carry the 45 routine ones, so your judgment
 
 ## Planning in code you didn't write
 
-⚠️ **Not from your notes.** This part comes from the course review's web research. Its [w…] sources have not been through intake yet.
+**[web]** This section draws on outside web sources, the ones tagged [w…].
 
 Addy Osmani's brownfield playbook, Sep 2026: [wosm]
 
@@ -341,8 +337,6 @@ Default unchanged: slice into vertical tickets. Try one paragraph for the whole 
 - **Try a bigger task.** "Pick a task much larger than you would normally assign… watch where you still get pulled back into the loop". [ly]
 - **Skills you have installed:** `superpowers:writing-plans`, `agent-skills:planning-and-task-breakdown` (`/plan`), `mattpocock-skills:to-tickets`, `mattpocock-skills:grilling`, `superpowers:subagent-driven-development`, `superpowers:dispatching-parallel-agents`.
 
-⚠️ **Not from your notes.** The Shift+Tab shortcut for plan mode.
-
 ### Prompts to copy
 
 Write an implementation plan in HTML, but lead with the decisions I'm most likely to tweak with: data model changes, new type interfaces, and anything user-facing. Bury the mechanical refactoring at the bottom, I trust you on that part.
@@ -371,8 +365,6 @@ Turn the streak spec into 3–5 tickets. The exercise above is the warm-up; this
 2. Each says what blocks it.
 3. Each fits one fresh session.
 4. The first ticket is the smallest and safest.
-
-⚠️ Course design from the course review, not from your notes.
 
 ## Checklist
 
@@ -428,13 +420,13 @@ Before you call the plan done
 - **[y]** [The multi-agent architecture that actually ships](../../notes/youtube/The Multi-Agent Architecture That Actually Ships — Luke Alvoeiro, Factory.md), Luke Alvoeiro, Factory
 - **[j]** [How to ship millions of lines of agent-written code](../../notes/youtube/How to Ship Millions of Lines of Agent-Written Code — Jarred Sumner, Anthropic.md), Jarred Sumner
 - **[ly]** [Rethinking Claude Code best practices](../../notes/youtube/Rethinking Claude Code Best Practices — Lydia Hallie, Anthropic.md), Lydia Hallie
-- **[wosm]** [Brownfield agentic engineering](https://addyosmani.com/blog/brownfield-agentic-engineering/), Addy Osmani, Sep 2026. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wdor]** [State of AI-assisted software development (DORA 2025)](https://dora.dev/dora-report-2025/), Google Cloud DORA. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[wosm]** [Brownfield agentic engineering](https://addyosmani.com/blog/brownfield-agentic-engineering/), Addy Osmani, Sep 2026. [web]
+- **[wdor]** [State of AI-assisted software development (DORA 2025)](https://dora.dev/dora-report-2025/), Google Cloud DORA. [web]
 - **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
 - **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
 
-**Gaps worth a note:** a worked example of estimating ticket size in tokens; how to slice data migrations (the brownfield section above comes from web sources, pending intake); plan templates in the notes themselves (the ones quoted above come from installed skill files).
+**Gaps worth a note:** a worked example of estimating ticket size in tokens; how to slice data migrations (the brownfield section above comes from web sources); plan templates in the notes themselves (the ones quoted above come from installed skill files).
 
 [← Lesson 2: From idea to spec](../02-idea-to-spec.html) · [Course index](../index.html) · [Lesson 4: TDD with an agent →](../04-tdd.html)
 
-Source links open your local notes when this file is opened from the repo.
+Source links open the course notes when this page is opened from the repo.

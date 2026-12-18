@@ -289,7 +289,7 @@ A lead agent and 999 helpers reproduced a formal proof of Fermat's Last Theorem 
 
 ### 4Headless runs and CI [wbp] [wgha]
 
-⚠️ Not from your notes. `claude -p "…"` runs one task without the interactive UI. Cap it with `--max-turns` and `--max-budget-usd`. `-p` shows neither the workspace-trust prompt nor the `.mcp.json` approval, so run it only in a checkout you trust.
+`claude -p "…"` runs one task without the interactive UI. Cap it with `--max-turns` and `--max-budget-usd`. `-p` shows neither the workspace-trust prompt nor the `.mcp.json` approval, so run it only in a checkout you trust.
 
 The Claude GitHub Action answers `@claude` in issues and PRs, and only users with write access can trigger it. Give the workflow a timeout and a concurrency limit, protect `main` with a branch rule the job can't bypass, and watch its first runs.
 
@@ -361,8 +361,6 @@ Implement the tickets under a written run contract. The exercise above is the wa
 3. The run stopped at its stop condition or budget, or escalated.
 4. Corrections you gave twice went into `CLAUDE.md`.
 
-⚠️ Course design from the course review, not from your notes.
-
 ## Checklist
 
 ### Before you start
@@ -413,11 +411,11 @@ Before you call it done
 - **[s]** [The true cost of AI coding](../../notes/youtube/The True Cost of AI Coding — Scott Tolinski, Syntax.md), Scott Tolinski, Syntax
 - **[i]** [Multi-agent systems: when more agents help or hurt](../../notes/Stanford_AI/06 - Multi-Agent Systems - When More Agents Help or Hurt - Stanford CS329Z Lecture 8 with Michael Ryan.md), Stanford CS329Z, Michael Ryan
 - **[r]** [讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab](../../notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md), third-party summary, English translation
-- **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wgha]** [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wcw]** [Claude Code common workflows](https://code.claude.com/docs/en/common-workflows), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wsec]** [Claude Code security](https://code.claude.com/docs/en/security), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wwil]** [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/), Simon Willison, Jun 2025. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. [web]
+- **[wgha]** [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions), Anthropic docs. [web]
+- **[wcw]** [Claude Code common workflows](https://code.claude.com/docs/en/common-workflows), Anthropic docs. [web]
+- **[wsec]** [Claude Code security](https://code.claude.com/docs/en/security), Anthropic docs. [web]
+- **[wwil]** [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/), Simon Willison, Jun 2025. [web]
 - **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
 - **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
 
@@ -425,4 +423,4 @@ Before you call it done
 
 [← Lesson 4: TDD](../04-tdd.html) · [Course index](../index.html) · [Lesson 6: Verification →](../06-verification.html)
 
-Source links open your local notes when this file is opened from the repo.
+Source links open the course notes when this page is opened from the repo.

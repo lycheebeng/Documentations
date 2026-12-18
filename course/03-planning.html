@@ -7,115 +7,7 @@
 <meta name="claude:search" content="Lesson 3 of an AI 101 course on building software with coding agents: planning. Sizing the process to the work (shortcut paths, BMAD, gsd-core, divide by 30), slicing work into vertical tickets with blocked-by edges, writing plans an agent can execute (decisions first, HTML plans, TASKS.md, fresh-session review), plan mode, bounding tasks against enterprise-grade complexity, dynamic workflows, what to delegate and what to keep, worked examples, pitfalls, where sources disagree, Claude Code setup and a short exercise. Styled like a precision instrument: aluminium ground, black type, orange pointer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-/* VOICE everyday learning reference, calm and exact
-   IDEA an inspection gauge: a change travels a fixed scale of gates before it may be called done
-   PICTURE the verification track: change → cheap checks → real run → evidence → done, with a return loop to debugging on failure
-   COLOUR aluminium ground, black ink, orange pointer for what matters; night #141517
-   TYPE Geist 500/700 for titles, Geist for text, Geist Mono for paths and commands
-   LAYOUT laptop: title and TL;DR across the top, track full width beneath; phone: track turns vertical */
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#0c0d0e,#ececee);--mute:light-dark(#55585e,#a3a6ad);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--acc2:light-dark(#b33700,#ff7a3d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
-.alt{background:var(--card)}
-.wrap{max-width:1100px;margin:0 auto}
-h1{font-weight:700;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
-h2{font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
-h3{font-size:19px;margin:28px 0 8px}
-p{margin:0 0 14px}
-code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
-pre{background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:0 0 16px;font-size:14px;line-height:1.5}
-pre code{overflow-wrap:normal;font-size:1em}
-blockquote{margin:0 0 14px;padding:10px 16px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0;font-style:italic;max-width:52ch}
-a{color:var(--acc2)}
-.top{border-top:6px solid var(--ink)}
-.kicker{color:var(--mute);margin:0 0 6px}
-.tldr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:0 0 22px;padding:0;list-style:none}
-.tldr li{border-top:2px solid var(--ink);padding-top:10px}
-.tldr b{display:block;font-size:18px;margin-bottom:4px}
-.vv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}
-.vv div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
-.vv b{color:var(--acc2)}
-/* the track */
-.track{background:var(--ink);color:var(--bg)}
-.gauge{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin-top:8px}
-.gauge::before{content:"";position:absolute;left:10%;right:10%;top:23px;height:2px;background:color-mix(in srgb,var(--bg) 45%,transparent)}
-.st{position:relative;text-align:center;padding:0 6px}
-.dot{width:48px;height:48px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;border:2px solid var(--bg);background:var(--ink);font-weight:700;position:relative}
-.st.done .dot{background:var(--acc);border-color:var(--acc);color:#000}
-.st b{display:block;font-size:17px}
-.st span{display:block;font-size:14px;opacity:.75}
-.loop{margin:26px 10% 0;border:2px dashed var(--acc);border-top:0;border-radius:0 0 14px 14px;padding:14px 18px 12px;text-align:center;font-size:15px}
-.loop b{color:light-dark(var(--acc),#b33700)}
-.trackcap{margin:22px 0 0;font-size:15px;opacity:.8;max-width:none}
-/* nav */
-.nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
-.nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500}
-.nav a:hover,.nav a:focus-visible{background:var(--card);outline:2px solid var(--acc);outline-offset:-2px}
-/* checklist */
-.check{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
-.check label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;cursor:pointer;min-height:44px}
-.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
-.check input:checked+span{color:var(--mute)}
-.check input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.phase{font-weight:500;color:var(--mute);margin:0 0 8px}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-button{font:inherit;font-weight:500;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer}
-button:hover{border-color:var(--acc)}
-button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.prompt button:focus-visible{outline-color:var(--bg)}
-.count{color:var(--mute)}
-.src{color:var(--mute);font-size:14px;white-space:nowrap}
-.jump{margin:18px 0 0}
-/* grids and cards */
-.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
-.why h3{margin-top:0}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.cards>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
-.alt .cards>div{background:var(--bg)}
-.cards h3{margin-top:0}
-.cards .n{color:var(--acc2);font-weight:700;margin-right:6px}
-.result{font-family:"Geist Mono",ui-monospace,monospace;font-size:14px;background:var(--acc);color:#000;padding:2px 8px;border-radius:4px;white-space:nowrap}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;background:var(--card);border-radius:8px;margin:8px 0 14px}
-.alt table{background:var(--bg)}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:700}
-.note{border-left:4px solid var(--acc);background:var(--card);padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 16px}
-ol.steps{padding-left:0;list-style:none;counter-reset:s;margin:0}
-ol.steps li{counter-increment:s;position:relative;padding:10px 0 10px 52px;border-top:1px solid var(--line)}
-ol.steps li::before{content:counter(s);position:absolute;left:0;top:10px;font-weight:700;font-size:26px;line-height:1;color:var(--acc2)}
-.diff{display:grid;gap:14px}
-.diff div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
-.diff p{margin:0 0 8px}
-.def{font-weight:500}
-.prompts{display:grid;gap:10px}
-.prompt{display:flex;gap:12px;align-items:flex-start;background:var(--ink);color:var(--bg);padding:16px 18px;border-radius:8px;flex-wrap:wrap}
-.prompt p{margin:0;flex:1 1 300px}
-.prompt button{background:var(--acc);border-color:var(--acc);color:#000}
-ul.plain{padding-left:20px}
-ul.plain li{margin-bottom:10px}
-.srcs li{margin-bottom:10px}
-.path{display:block;color:var(--mute);font-size:13px}
-footer{color:var(--mute);font-size:14px}
-@media(max-width:900px){.tldr{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.tldr,.why,.cards,.vv{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){
- .gauge{grid-template-columns:minmax(0,1fr);gap:18px}
- .gauge::before{left:23px;right:auto;top:24px;bottom:24px;width:2px;height:auto}
- .st{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;text-align:left;align-items:center;padding:0}
- .dot{margin:0}
- .loop{margin:20px 0 0;border-top:2px dashed var(--acc);border-radius:10px}
- table{font-size:13px}th,td{padding:6px 4px}
- .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 8px}.stack td::before{content:attr(data-l) ": ";font-weight:700}
-}
-@media(prefers-reduced-motion:no-preference){.st.done .dot{animation:pulse 2.4s ease-in-out infinite}}
-@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 25%,transparent)}}
-</style>
+<link rel="stylesheet" href="course.css">
 </head>
 <body>
 
@@ -221,7 +113,7 @@ footer{color:var(--mute);font-size:14px}
    <li><b>Coverage</b>: the phase is done when every user story maps to a ticket. <span class="src">[t]</span></li>
   </ul>
   <p>For work too big for one session to hold, Pocock's <code>wayfinder</code> skill plans "a huge chunk of work (more than one agent session can hold) as a shared map of decision tickets". <span class="src">[m]</span></p>
-  <div class="note">⚠️ <b>Not from your notes.</b> From the installed skill files, not the notes about them:
+  <div class="note">From the installed skill files:
    <ul class="plain">
     <li>Addy's <code>planning-and-task-breakdown</code> sizes tasks XS (1 file) to XL (8+ files, "Too large — break it down further"). Split a task if its acceptance criteria need more than 3 bullets, or if its title contains "and".</li>
     <li>Pocock's <code>to-tickets</code> treats a wide refactor (rename a column everywhere) as the exception to vertical slicing: expand (add the new form beside the old), migrate call sites in batches, then contract (delete the old form).</li>
@@ -244,7 +136,7 @@ footer{color:var(--mute);font-size:14px}
   <p>"Keep a checklist in TASKS.md. Tick each item when it's done, and add anything new you find." The file survives when the conversation is summarised. <span class="src">[e]</span></p>
   <h3>Review the plan in a fresh session</h3>
   <p>For larger tasks, open a second session and read the plan "as a staff engineer would". Look for underlying assumptions and ask the agent: "What are you unsure about?" <span class="src">[o]</span> Then start the build in a new session that gets the plan files, not the planning chat. <span class="src">[n] [q]</span></p>
-  <div class="note">⚠️ <b>Not from your notes.</b> Superpowers' installed <code>writing-plans</code> skill warns: "A plan longer than the code it describes has written the code instead." Lines that decide nothing ("TBD", "handle edge cases") are the opposite failure.</div>
+  <div class="note">Superpowers' installed <code>writing-plans</code> skill warns: "A plan longer than the code it describes has written the code instead." Lines that decide nothing ("TBD", "handle edge cases") are the opposite failure.</div>
  </div>
 </section>
 
@@ -326,7 +218,7 @@ footer{color:var(--mute);font-size:14px}
 <section class="band" id="brownfield">
  <div class="wrap">
   <h2>Planning in code you didn't write</h2>
-  <p class="note">⚠️ <b>Not from your notes.</b> This part comes from the course review's web research. Its [w…] sources have not been through intake yet.</p>
+  <p class="note"><b>[web]</b> This section draws on outside web sources, the ones tagged [w…].</p>
   <p>Addy Osmani's brownfield playbook, Sep 2026: <span class="src">[wosm]</span></p>
   <ul class="plain">
    <li><b>Research pass first.</b> Before any plan, have the agent read the area and write a short memo that cites a file and line for each claim. Check the citations; the memo becomes the plan's context.</li>
@@ -403,7 +295,6 @@ footer{color:var(--mute);font-size:14px}
    <li><b>Try a bigger task.</b> "Pick a task much larger than you would normally assign… watch where you still get pulled back into the loop". <span class="src">[ly]</span></li>
    <li><b>Skills you have installed:</b> <code>superpowers:writing-plans</code>, <code>agent-skills:planning-and-task-breakdown</code> (<code>/plan</code>), <code>mattpocock-skills:to-tickets</code>, <code>mattpocock-skills:grilling</code>, <code>superpowers:subagent-driven-development</code>, <code>superpowers:dispatching-parallel-agents</code>.</li>
   </ul>
-  <p class="note">⚠️ <b>Not from your notes.</b> The Shift+Tab shortcut for plan mode.</p>
   <h3>Prompts to copy</h3>
   <div class="prompts">
    <div class="prompt"><p>Write an implementation plan in HTML, but lead with the decisions I'm most likely to tweak with: data model changes, new type interfaces, and anything user-facing. Bury the mechanical refactoring at the bottom, I trust you on that part.</p><button type="button" class="copy">Copy prompt</button></div>
@@ -428,7 +319,6 @@ footer{color:var(--mute);font-size:14px}
   <p>Turn the streak spec into 3–5 tickets. The exercise above is the warm-up; this stage adds to one feature that runs from lesson 2 to lesson 8.</p>
   <p><b>Rubric, all yes to pass.</b> Grade it yourself, or give the artifact and this rubric to a fresh Claude session and ask for yes or no with one line of evidence each.</p>
   <ol><li>Each ticket is a vertical slice you can check on its own.</li><li>Each says what blocks it.</li><li>Each fits one fresh session.</li><li>The first ticket is the smallest and safest.</li></ol>
-  <p>⚠️ Course design from the course review, not from your notes.</p>
  </div>
 </section>
 
@@ -446,9 +336,9 @@ footer{color:var(--mute);font-size:14px}
  <div class="wrap">
   <h2>Sources</h2>
   <ul class="plain srcs" id="srcs"></ul>
-  <p><b>Gaps worth a note:</b> a worked example of estimating ticket size in tokens; how to slice data migrations (the brownfield section above comes from web sources, pending intake); plan templates in the notes themselves (the ones quoted above come from installed skill files).</p>
+  <p><b>Gaps worth a note:</b> a worked example of estimating ticket size in tokens; how to slice data migrations (the brownfield section above comes from web sources); plan templates in the notes themselves (the ones quoted above come from installed skill files).</p>
   <p><a href="02-idea-to-spec.html">← Lesson 2: From idea to spec</a> · <a href="index.html">Course index</a> · <a href="04-tdd.html">Lesson 4: TDD with an agent →</a></p>
-  <footer>Source links open your local notes when this file is opened from the repo.</footer>
+  <footer>Source links open the course notes when this page is opened from the repo.</footer>
  </div>
 </section>
 </main>
@@ -500,8 +390,8 @@ const srcs=[
  ["y","The multi-agent architecture that actually ships","Luke Alvoeiro, Factory","../notes/youtube/The Multi-Agent Architecture That Actually Ships — Luke Alvoeiro, Factory.md"],
  ["j","How to ship millions of lines of agent-written code","Jarred Sumner","../notes/youtube/How to Ship Millions of Lines of Agent-Written Code — Jarred Sumner, Anthropic.md"],
  ["ly","Rethinking Claude Code best practices","Lydia Hallie","../notes/youtube/Rethinking Claude Code Best Practices — Lydia Hallie, Anthropic.md"],
- ["wosm","Brownfield agentic engineering","Addy Osmani, Sep 2026","https://addyosmani.com/blog/brownfield-agentic-engineering/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
- ["wdor","State of AI-assisted software development (DORA 2025)","Google Cloud DORA","https://dora.dev/dora-report-2025/","⚠️ Web source, not from your notes: run it through intake before relying on it"],
+ ["wosm","Brownfield agentic engineering","Addy Osmani, Sep 2026","https://addyosmani.com/blog/brownfield-agentic-engineering/","[web]"],
+ ["wdor","State of AI-assisted software development (DORA 2025)","Google Cloud DORA","https://dora.dev/dora-report-2025/","[web]"],
  ["ad","How I use Claude Code to build apps","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md"],
  ["mo","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"]
 ];

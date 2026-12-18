@@ -134,7 +134,7 @@ A change can pass **Verification** and still fail validation.
 _Avoid_: acceptance (as a synonym), sign-off
 ```
 
-⚠️ **Not from your notes.** The ADR layout below is a common minimal form (context, decision, consequences). Your notes describe what ADRs are for, not a template.
+The ADR layout below is a common minimal form (context, decision, consequences).
 
 ```
 # 0007. Progress is stored per lesson, not per course
@@ -378,8 +378,6 @@ Grill yourself on Cadence's weekly study streak, then write its spec to `docs/ca
 3. Every "Done when" line can be checked by a command or a click.
 4. Out-of-scope items are written down.
 
-⚠️ Course design from the course review, not from your notes.
-
 ## Checklist
 
 ### Before you start
@@ -441,4 +439,4 @@ Before you call the spec done
 
 [← Lesson 1: Workshop setup](../01-workshop-setup.html) [Lesson 3: Planning →](../03-planning.html)
 
-Source links open your local notes when this file is opened from the repo.
+Source links open the course notes when this page is opened from the repo.

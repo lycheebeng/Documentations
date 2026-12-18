@@ -188,7 +188,7 @@ A checker only removes false findings; it can't find missed ones. For those, run
 
 ### Checks your notes don't cover
 
-⚠️ **Not from your notes.** This part comes from the course review's web research. Its [w…] sources have not been through intake yet.
+**[web]** This section draws on outside web sources, the ones tagged [w…].
 
 - **Secret scan as a gate.** Run a secret scanner on every diff before it leaves your machine, in a hook that fails closed (lesson 1, Security). [wsec]
 - **Screenshot against the mockup.** For UI work, give the agent the design, have it compare its own screenshot side by side, and list every difference. [wbp]
@@ -341,8 +341,6 @@ Build a verify skill for the streak and get it passing twice in a row from a cle
 3. The change could not edit the check.
 4. A secret scan of the diff is clean.
 
-⚠️ Course design from the course review, not from your notes.
-
 ## Checklist
 
 ### Before you start
@@ -394,11 +392,11 @@ Before you call a change done
 - **[fv]** [App verification setup checklist](../../notes/field-notes/app-verification-setup-checklist.md), your field notes, Dec 2026
 - **[ft]** [TLA+: checking every order of events](../../notes/field-notes/tla-plus.md), your field notes, Dec 2026. Its TLA+ sample has not been run in TLC
 - **[fd]** [Dynamic workflows in Claude Code](../../notes/field-notes/dynamic-workflows.md), your field notes, Dec 2026
-- **[wsec]** [Claude Code security](https://code.claude.com/docs/en/security), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[wsec]** [Claude Code security](https://code.claude.com/docs/en/security), Anthropic docs. [web]
+- **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. [web]
 
-**Gaps worth a note:** security verification beyond the secret-scan gate above (which comes from web sources, pending intake); mutation testing in practice (only named in [q]); a worked property-testing tutorial.
+**Gaps worth a note:** security verification beyond the secret-scan gate above (which comes from web sources); mutation testing in practice (only named in [q]); a worked property-testing tutorial.
 
 [← Lesson 5: The implementation loop](../05-implementation-loop.html) · [Course index](../index.html) · [Lesson 7: Code review →](../07-code-review.html)
 
-Source links open your local notes when this file is opened from the repo.
+Source links open the course notes when this page is opened from the repo.

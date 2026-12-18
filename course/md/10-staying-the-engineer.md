@@ -283,7 +283,7 @@ Addy's version: "Anything gradeable by someone else is getting automated." What 
 
 ## Measuring whether it helps
 
-⚠️ **Not from your notes.** This part comes from the course review's web research. Its [w…] sources have not been through intake yet.
+**[web]** This section draws on outside web sources, the ones tagged [w…].
 
 How fast it feels is a poor guide. In METR's 2025 trial, experienced open-source developers were 19% slower with AI tools while believing they were about 20% faster. [wmet] METR's 2026 follow-up found a possible speed-up, but the confidence interval included zero, and METR calls it very weak evidence. [wmet2] DORA's 2025 report found that AI use raised throughput but lowered delivery stability. [wdor] Anthropic's skill-formation trial adds the learning cost: 50% vs 67% on a later quiz. [wrct]
 
@@ -402,15 +402,15 @@ Before you call it done
 - **[n]** [All code is slop (except mine)](../../notes/youtube/All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI.md), Lauren Tan
 - **[z]** [Building pi in a world of slop](../../notes/youtube/Building pi in a World of Slop — Mario Zechner.md), Mario Zechner
 - **[e]** [I made ChatGPT, now I'm building what's next](../../notes/youtube/Jev CEO I made ChatGPT, now I'm building what's next.md), Jev CEO
-- **[wmet]** [Measuring the impact of early-2025 AI on experienced open-source developer productivity](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), METR, Jul 2025. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wmet2]** [Uplift update](https://metr.org/blog/2026-02-24-uplift-update/), METR, Feb 2026. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wdor]** [State of AI-assisted software development (DORA 2025)](https://dora.dev/dora-report-2025/), Google Cloud DORA. ⚠️ Web source, not from your notes: run it through intake before relying on it
-- **[wrct]** [How AI assistance impacts the formation of coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills), Anthropic, Jan 2026. ⚠️ Web source, not from your notes: run it through intake before relying on it
+- **[wmet]** [Measuring the impact of early-2025 AI on experienced open-source developer productivity](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), METR, Jul 2025. [web]
+- **[wmet2]** [Uplift update](https://metr.org/blog/2026-02-24-uplift-update/), METR, Feb 2026. [web]
+- **[wdor]** [State of AI-assisted software development (DORA 2025)](https://dora.dev/dora-report-2025/), Google Cloud DORA. [web]
+- **[wrct]** [How AI assistance impacts the formation of coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills), Anthropic, Jan 2026. [web]
 - **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
 - **[gi]** [How to get dangerously good with AI agents](../../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md), Greg Isenberg, Dec 2026
 
-**Gaps worth a note:** the primary Shaw and Nave paper and Anthropic's skill-formation paper (your notes only have Addy's summaries, which disagree on the figures); concrete ways to train junior engineers; any research on parallel agents and productivity (Tolinski mentions a disputed Stanford report but doesn't vouch for it). Anthropic's skill-formation paper is now linked from the web as [wrct], pending intake.
+**Gaps worth a note:** the primary Shaw and Nave paper and Anthropic's skill-formation paper (your notes only have Addy's summaries, which disagree on the figures); concrete ways to train junior engineers; any research on parallel agents and productivity (Tolinski mentions a disputed Stanford report but doesn't vouch for it). Anthropic's skill-formation paper is now linked from the web as [wrct].
 
 [← Lesson 9: Evals](../09-evals.html) · [Course index](../index.html) · [Appendix: Agent theory →](../a-agent-theory.html)
 
-Source links open your local notes when this file is opened from the repo.
+Source links open the course notes when this page is opened from the repo.
