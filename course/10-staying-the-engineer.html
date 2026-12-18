@@ -185,6 +185,9 @@ Constraints: no schema changes; keep the API response shape.
 Out of scope: UI changes; caching the whole page.
 Check: run scripts/perf/team.sh and show before and after numbers.</code></pre>
 
+  <h3>Where your old jobs went</h3>
+  <p>Anthropic's Claude Code team lists what each job you used to do in a session turned into: steering the next step moved to the model; approving each action to auto mode; saying no to deny rules and the environment; checking the work to tests, hooks, CI and a fresh reviewer; starting the sessions to one main session that starts the others. What's left is to look at where sessions still get stuck, and fix that. <span class="src">[lh]</span></p>
+  <p>Those checks only exist if someone writes them down. "A rule that only exists in someone's head is basically non-existent" for an agent. Each time you catch something by hand, turn it into a test or check, because the suite, not the agent, decides how big a change you can safely hand over. <span class="src">[at]</span></p>
   <h3>Where the analogy breaks</h3>
   <ul class="plain">
    <li>Managing people is harder. Rework with agents is almost free.</li>
@@ -311,7 +314,7 @@ Check: run scripts/perf/team.sh and show before and after numbers.</code></pre>
   <h2>In Claude Code</h2>
   <ul class="plain">
    <li><b>Start lean.</b> One prompt with a clear goal and how to verify it, at <code>/effort medium</code>. Ask to see the command and its output, or a screenshot. <span class="src">[o]</span></li>
-   <li><b>Prune old instructions.</b> For Opus 5 and Fable 5, over 80% of the Claude Code system prompt was removed with no measurable drop in coding evals. <code>/doctor prompt-audit</code> flags instructions written for older models. <span class="src">[o]</span></li>
+   <li><b>Prune old instructions.</b> For Opus 5 and Fable 5, over 80% of the Claude Code system prompt was removed with no measurable drop in coding evals. <code>/doctor prompt-audit</code> flags instructions written for older models. <span class="src">[o] [lh]</span></li>
    <li><b>Learning Mode</b> uses Socratic questioning and stops to ask you to write code. Turn it on when you're out of your depth. <span class="src">[l]</span></li>
    <li><b>Report plus quiz.</b> At the end of a long session, have Claude write a report on the change with a quiz at the bottom, and merge only after you pass. <span class="src">[c]</span></li>
    <li><b>Corrections that stick.</b> If you correct the same thing twice, put it in <code>CLAUDE.md</code> or a shared skill. Use hooks or deny rules only for what must always or never happen. <span class="src">[m]</span></li>
@@ -391,6 +394,8 @@ const srcs=[
  ["wdor","State of AI-assisted software development (DORA 2025)","Google Cloud DORA","https://dora.dev/dora-report-2025/","[web]"],
  ["wrct","How AI assistance impacts the formation of coding skills","Anthropic, Jan 2026","https://www.anthropic.com/research/AI-assistance-coding-skills","[web]"],
  ["ad","How I use Claude Code to build apps","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md"],
+ ["lh","Rethinking Claude Code best practices (article)","Lydia Hallie, Anthropic, Dec 2026","../notes/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md"],
+ ["at","Testing for coding agents","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-18-testing-for-coding-agents.md"],
  ["gi","How to get dangerously good with AI agents","Greg Isenberg, Dec 2026","../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md"]
 ];
 const KEY="ai101-l10-checks-v1";

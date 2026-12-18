@@ -375,6 +375,7 @@
    <li><b><code>/claude-api build-eval</code></b> interviews you, builds the eval inside your codebase, and pauses for your approval at checkpoints: the input review page, grader validation, the run size. <span class="src">[h]</span></li>
    <li><b><code>/claude-api hillclimb</code></b> improves your app against that eval one change at a time, with a held-out set to catch overfitting. You choose which surfaces it may change. <span class="src">[h]</span></li>
    <li><b>Skill trigger rate</b> is a good first climb: the score depends directly on the skill's description. The blog links Anthropic's skill-creator article for this. <span class="src">[h]</span></li>
+   <li><b><code>/claude-api prompt-audit</code> and <code>/claude-api harness-audit</code></b> look for prompt and harness patterns written for older models: rituals, per-call reviewers, mandated delegation. On Anthropic's own support-desk benchmark, where it planted eight such patterns one at a time, the audits cut cost per ticket by about 23% and accuracy rose 0.8 points. The patterns were planted, so treat the number as illustrative and measure your own app before and after. <span class="src">[lm]</span></li>
    <li><b>Eval-related skills from your notes:</b> BMAD's <code>bmad-eval</code> <span class="src">[b]</span>, gstack's <code>eval-plan</code> and <code>benchmark-models</code> <span class="src">[s]</span>, and the ai-agent-book's <code>agent-evaluation</code> and <code>eval-dataset-design</code> <span class="src">[e]</span>.</li>
    <li><b>Skills you have installed:</b> <code>anthropic-skills:skill-creator</code> and <code>example-skills:skill-creator</code> for building and testing skills, and <code>claude-api</code> for the commands above.</li>
   </ul>
@@ -459,6 +460,7 @@ const srcs=[
  ["b","BMAD-METHOD","BMad Code, GitHub repository","../github_repositories/save-tokens/BMAD-METHOD.md"],
  ["e","ai-agent-book","Bojie Li, GitHub repository","../github_repositories/ai-learning/ai-agent-book.md"],
  ["gi","How to get dangerously good with AI agents","Greg Isenberg, Dec 2026","../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md"],
+ ["lm","Unhobbling agent harnesses","Lance Martin, Anthropic, Dec 2026","../notes/claude/blog/2026-12-08-unhobbling-agent-harnesses.md"],
  ["pk","Measuring a prompt change in the course_2 pipeline kit","Field note, Dec 2026","../notes/field-notes/pipeline-kit-evals.md"]
 ];
 const KEY="ai101-l9-checks-v1";

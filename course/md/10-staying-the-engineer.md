@@ -207,6 +207,12 @@ Out of scope: UI changes; caching the whole page.
 Check: run scripts/perf/team.sh and show before and after numbers.
 ```
 
+### Where your old jobs went
+
+Anthropic's Claude Code team lists what each job you used to do in a session turned into: steering the next step moved to the model; approving each action to auto mode; saying no to deny rules and the environment; checking the work to tests, hooks, CI and a fresh reviewer; starting the sessions to one main session that starts the others. What's left is to look at where sessions still get stuck, and fix that. [lh]
+
+Those checks only exist if someone writes them down. "A rule that only exists in someone's head is basically non-existent" for an agent. Each time you catch something by hand, turn it into a test or check, because the suite, not the agent, decides how big a change you can safely hand over. [at]
+
 ### Where the analogy breaks
 
 - Managing people is harder. Rework with agents is almost free.
@@ -348,7 +354,7 @@ Default (Addy): once a month, list what you've stopped doing and decide which on
 ## In Claude Code
 
 - **Start lean.** One prompt with a clear goal and how to verify it, at `/effort medium`. Ask to see the command and its output, or a screenshot. [o]
-- **Prune old instructions.** For Opus 5 and Fable 5, over 80% of the Claude Code system prompt was removed with no measurable drop in coding evals. `/doctor prompt-audit` flags instructions written for older models. [o]
+- **Prune old instructions.** For Opus 5 and Fable 5, over 80% of the Claude Code system prompt was removed with no measurable drop in coding evals. `/doctor prompt-audit` flags instructions written for older models. [o] [lh]
 - **Learning Mode** uses Socratic questioning and stops to ask you to write code. Turn it on when you're out of your depth. [l]
 - **Report plus quiz.** At the end of a long session, have Claude write a report on the change with a quiz at the bottom, and merge only after you pass. [c]
 - **Corrections that stick.** If you correct the same thing twice, put it in `CLAUDE.md` or a shared skill. Use hooks or deny rules only for what must always or never happen. [m]
@@ -407,6 +413,8 @@ Before you call it done
 - **[wdor]** [State of AI-assisted software development (DORA 2025)](https://dora.dev/dora-report-2025/), Google Cloud DORA. [web]
 - **[wrct]** [How AI assistance impacts the formation of coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills), Anthropic, Jan 2026. [web]
 - **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
+- **[lh]** [Rethinking Claude Code best practices (article)](../../notes/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md), Lydia Hallie, Anthropic, Dec 2026
+- **[at]** [Testing for coding agents](../../notes/X/AddyOsmani/2026-12-18-testing-for-coding-agents.md), Addy Osmani, Dec 2026
 - **[gi]** [How to get dangerously good with AI agents](../../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md), Greg Isenberg, Dec 2026
 
 **Gaps worth a note:** the primary Shaw and Nave paper and Anthropic's skill-formation paper (your notes only have Addy's summaries, which disagree on the figures); concrete ways to train junior engineers; any research on parallel agents and productivity (Tolinski mentions a disputed Stanford report but doesn't vouch for it). Anthropic's skill-formation paper is now linked from the web as [wrct].

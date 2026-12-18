@@ -229,9 +229,40 @@ Pilot first: run a batch job on three files, fix the prompt, then run the rest. 
 - **A ledger, updated after confirmation.** Count a post as sent only when the API confirms it. If unsure, mark the run "maybe posted" and change nothing else. [a]
 - **A budget cap.** Start at three to five times a normal run's cost, then tighten. A capped run pauses, so a cap set too low looks like a run that went quiet. [a]
 
+### Show the agent its real limits
+
+A limit the agent can see changes how it works, so make the one you show it the real one. On Anthropic's toy support-desk benchmark, Claude was shown a 6,000-token countdown for a shift of 12 tickets. Nothing enforced it, yet as the count ran low Claude stopped and wrote hand-off notes nobody read: it solved 41% of the last five tickets, against 100% with a 40,000-token countdown. A timeout without a clock fails the other way: Claude starts work it can't finish, or stops with time left to check its work. [lm]
+
+- **Show elapsed time and budget** against the real limits, and say whether to finish fast or use what's there. Keep hard limits as backstops, not as the plan. [lm]
+- **Give it a way to report problems.** A missing file, a dead credential or a tool that fails silently should come back as a report, not a workaround: "If you can't reach something you need or a test looks wrong, stop and tell me what's blocking you." Those reports also show you gaps in your setup. [lm] [lh]
+
 ### Cloud runs
 
 Write each cloud task as a self-contained ticket: what's wrong, what done looks like, how to prove it. Push first, since the VM clones your remote. Commit as you go, because idle VMs get reclaimed. Five parallel sessions use your plan limits about five times as fast. [c]
+
+Make one cloud environment per project. It has four settings: [lh]
+
+| Setting | What goes in it |
+|---|---|
+| **Network access** | None, Limited (default) or Full. Limited allows package registries and GitHub, plus the domains you add. |
+| **Setup script** | Tools the machine lacks. Runs before Claude starts; cached only if it takes under about five minutes. Check its output the first time. |
+| **Environment variables** | Config and *test* values. Claude can read them, so no real secrets. |
+| **Network secrets** | Real API keys. The key is added after the request leaves the machine, so Claude uses it without seeing it. |
+
+The machine is disposable; what leaves it isn't. Scope every key as narrowly as you can, protect the default branch before the first real task (to GitHub it's still you pushing; lesson 8), and for private code uncheck **Allow package managers** and list only the domains you need, because anyone can upload to some default hosts. Your `~/.claude/settings.json` stays on your laptop, so say in the prompt if Claude needs something outside the repo. [lh]
+
+### One session that starts the others
+
+Instead of talking to eight sessions, talk to one main session that splits the work, starts a session per task and tracks what comes back. In Claude Code Projects (beta) that main session is the **coordinator** and each task a ** thread**, which runs in the cloud and watches its own PR. Without Projects, run `claude --cloud` once per task and be the coordinator yourself. [lh]
+
+|  | Your machine | Cloud session, one repo | Project thread |
+|---|---|---|---|
+| **Root CLAUDE.md** | Yes | Yes | Yes |
+| **Repo deny rules and hooks** | Yes | Yes | ** No** |
+| **Repo skills** | Yes | Yes | Usually |
+| **CI on the PR** | Yes | Yes | Yes |
+
+Threads skip the repo's deny rules and hooks, so CI and review are what catch their mistakes. Threads start from the default branch, so merge your check script and `verify` skill first. [lh]
 
 ## Effort and model escalation
 
@@ -338,6 +369,10 @@ Default (Addy): start with one good prompt and a goal; build a factory when you 
 
 Implement only the acceptance criteria below. Don't touch auth, billing, migrations or existing test assertions. Run lint, tests and build. If a check can't run, stop and explain why. End with the checks you ran, the remaining risks and any decision I still need to make.
 
+Here's what needs to happen: 1. [Task and why]. It's done when [check]. 2. [Task and why]. It's done when [check]; it needs the first one, so wait until that's merged. Propose the threads and wait for my go-ahead. Run three at a time at most, and not two that touch the same files. If one reports back without the output of the check, send it back.
+
+Set up a cloud environment for this repo. Install the dependencies and run the tests as they are, without changing, mocking or skipping anything, because a failure tells us what's missing. Then add only the hosts we really use, setup-script commands, environment variables with test values, and a network secret for every API that needs a real key. If you can't change the environment from here, give me the list instead.
+
 Read-only: search the codebase and list every file that touches this feature, with one line on each. Don't edit anything.
 
 ## Quick exercise · Cadence, about 15 min
@@ -411,6 +446,8 @@ Before you call it done
 - **[s]** [The true cost of AI coding](../../notes/youtube/The True Cost of AI Coding — Scott Tolinski, Syntax.md), Scott Tolinski, Syntax
 - **[i]** [Multi-agent systems: when more agents help or hurt](../../notes/Stanford_AI/06 - Multi-Agent Systems - When More Agents Help or Hurt - Stanford CS329Z Lecture 8 with Michael Ryan.md), Stanford CS329Z, Michael Ryan
 - **[r]** [讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab](../../notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md), third-party summary, English translation
+- **[lh]** [Rethinking Claude Code best practices (article)](../../notes/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md), Lydia Hallie, Anthropic, Dec 2026
+- **[lm]** [Unhobbling agent harnesses](../../notes/claude/blog/2026-12-08-unhobbling-agent-harnesses.md), Lance Martin, Anthropic, Dec 2026
 - **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. [web]
 - **[wgha]** [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions), Anthropic docs. [web]
 - **[wcw]** [Claude Code common workflows](https://code.claude.com/docs/en/common-workflows), Anthropic docs. [web]

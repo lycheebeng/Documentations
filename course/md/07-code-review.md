@@ -59,7 +59,7 @@ Laurie Voss cites a Cisco study: review accuracy drops past about 450 lines an h
 
 ### "Did a human read it?" is the wrong question
 
-Anthropic's better question: "what could go wrong with this change, and which check—automated or human—is the right one to catch it?" Review becomes continuous, "more like spellcheck while you write". [a]
+Anthropic's better question: "what could go wrong with this change, and which check—automated or human—is the right one to catch it?" Review becomes continuous, "more like spellcheck while you write". [a] An AI reviewer alone doesn't fix the queue: a study of 655 firms found coding agents raised PR counts while time to approval went *up*, though 79% already used AI review. If a person still approves every change, people are still the limit. [hg]
 
 It can work at scale. Claude writes about 90% of Claude Code. From June to September the team's merged PRs more than doubled, while the share of merges that got reverted fell by more than 40%. [a]
 
@@ -121,7 +121,9 @@ Anthropic's tiers. A classifier picks the tier from the change, not the author. 
 
 - **Hard rules on top of the tiers:** owner-listed sensitive paths and CI workflow files always need a person. Only trusted authors get the lighter paths. An agent's approval never counts as a person's. Whoever prompted the change is a required reviewer. An approval covers one commit, so a new commit needs a new approval. [a]
 - **Addy's version:** weigh blast radius, how long the code will live, and how many people need to understand it. A config change gets a linter and a glance. Core business logic gets types, tests, two different AI reviewers, a human who owns the system, and a security pass. [b]
-- **Start strict** and loosen with evidence. Protect auth, billing, CI, release and installers with CODEOWNERS and branch protection. [a]
+- **Start strict** and loosen with evidence. Protect auth, billing, CI, release and installers with CODEOWNERS and branch protection. [a] The author mustn't pick the tier, or a risky change skips review. Try it on your last ten merged PRs: sort each into none, one or two reviewers; the files in the riskiest ones start your CODEOWNERS list. [lh]
+- **A risk classifier: describe the system, don't build a decision tree.** Anthropic's first classifier weighed risky files, a general risk analysis, the change and its size. Recall was fine, precision poor: it flagged too many safe changes. What worked was simpler: describe the product, where its risks are and where fixes are costly, and ask the model whether this change needs a person. Tune it on past PRs with a set held out before you switch it on. [hg]
+- **Three jobs, three parties.** A fresh agent finds the problems, since it didn't write the code; the PR's own agent fixes them, since it has the context; rules you wrote before the PR existed decide the merge. The agent that wrote the code never approves it. [lh]
 - **Triage the tail.** In a study of 33,707 agent PRs, about 28% merged almost instantly, but agents tended to "ghost" once feedback got subjective. Don't sink an hour into a sprawling PR the agent will abandon. [b]
 
 ## REVIEW.md: review rules, read from the base branch
@@ -155,11 +157,13 @@ Example `REVIEW.md` from your notes. [d]
 
 You can't tune a reviewer you don't measure. [a] [e]
 
+- **Build it from outcomes, not review comments.** Comments are subjective, inconsistent and incomplete, so an eval built on them measures taste. Outcomes have one source of truth: user-facing incidents traced to their change, public issues many users hit, every revert, every fix-forward, and (if you ship a canary) each failed promotion. Tuned on that set, Anthropic's Code Review caught close to 80% of the real incidents in it by late September. [hg]
 - **The incident set.** Take past PRs that caused incidents, along with their fix-forwards and reverts, and have engineers confirm them. The reviewer runs against this set every day, and gets rescored whenever its prompts, tools or model change. [a]
 - **A clean control.** Also run the reviewer on PRs that were merged and stayed stable. A size-matched clean set catches over-flagging. [a] [e]
 - **Noise is measured by what people do** with each comment: fixed it, said it was wrong, said it was intentional, or decided it didn't matter. [a]
 - **Eval design.** Recreate the repo as it was at review time, write a one-sentence answer key, score only correct descriptions of the bug, and keep the tuning set apart from the test set. [e]
 - **Was the miss detectable?** Replay three bug finders on the incident PR. If at least two find the bug, it was detectable. If it was missed on a small diff, add a rule to `REVIEW.md`. [e]
+- **Every few weeks, harvest repeats.** Have Claude go through the review comments and reverts on your last 50 merged PRs, find problems that came up at least twice, and propose a test or lint rule for each, or a `REVIEW.md` line if neither can catch it. [lh]
 
 Writing evals in general is [lesson 9](../09-evals.html).
 
@@ -261,7 +265,7 @@ Default unchanged: a fresh-context reviewer with a narrow question. Spend tokens
 
 - **`/code-review`** sends the diff to a fresh subagent. Variants: `/code-review high 1234` for a PR at a set effort, `--fix` to apply findings, `--comment 1234` to post them, `ultra` for a deep cloud review. Run it a few times to learn what it catches. Locally it reads `CLAUDE.md` but *not* `REVIEW.md`. [d]
 - **`/security-review`** locally before you push. [a]
-- **Code Review** (the GitHub product) posts findings, not approvals. It reads `REVIEW.md` from the default branch. Path exclusions and nit limits are only respected when that branch is protected. [a] [d]
+- **Code Review** (the GitHub product) posts findings, not approvals. It reads `REVIEW.md` from the default branch. Path exclusions and nit limits are only respected when that branch is protected. [a] [d] [lh]
 - **`/ship`** commits as if `git add -A`, pushes, opens the PR, runs `/code-review`, fixes valid issues and watches for up to 7 days. Run `git status` first; on Windows the watch doesn't start. [d]
 - **Approvals policy.** `.claude/approvals.yml` starts in observe mode. To always require a person who isn't a PR author: `seats: [{ count: 1, from: [humans, "!pr/authors"] }]`. [d]
 - **Skills you have installed:** `mattpocock-skills:code-review`, `agent-skills:code-review-and-quality`, `agent-skills:doubt-driven-development`, `superpowers:requesting-code-review`, `superpowers:receiving-code-review`, `ponytail:ponytail-review`.
@@ -343,6 +347,8 @@ Before you call a change done
 - **[s]** [skills](../github_repositories/coding-like-engineer/mattpocock-skills.md), Matt Pocock (GitHub)
 - **[t]** [ponytail](../github_repositories/coding-like-engineer/ponytail.md), DietrichGebert (GitHub)
 - **[u]** [Lessons from building Claude Code: how we use skills](../../notes/claude/blog/2026-06-03-lessons-from-building-claude-code-how-we-use-skills.md), Anthropic, Jun 2026
+- **[lh]** [Rethinking Claude Code best practices (article)](../../notes/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md), Lydia Hallie, Anthropic, Dec 2026
+- **[hg]** [Our PRs doubled every 45 days. Here's how code review kept up.](../../notes/claude/blog/2026-12-08-our-prs-doubled-every-45-days.md), Mohamed Hegazy, Anthropic, Dec 2026
 - **[wdor]** [State of AI-assisted software development (DORA 2025)](https://dora.dev/dora-report-2025/), Google Cloud DORA. [web]
 - **[wslo]** [Slopsquatting: when AI agents hallucinate malicious packages](https://www.trendmicro.com/vinfo/tr/security/news/cybercrime-and-digital-threats/slopsquatting-when-ai-agents-hallucinate-malicious-packages), Trend Micro. [web]
 - **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026

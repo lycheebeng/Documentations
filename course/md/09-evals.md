@@ -411,6 +411,7 @@ This lesson uses the blog's written figures.
 - **`/claude-api build-eval`** interviews you, builds the eval inside your codebase, and pauses for your approval at checkpoints: the input review page, grader validation, the run size. [h]
 - **`/claude-api hillclimb`** improves your app against that eval one change at a time, with a held-out set to catch overfitting. You choose which surfaces it may change. [h]
 - **Skill trigger rate** is a good first climb: the score depends directly on the skill's description. The blog links Anthropic's skill-creator article for this. [h]
+- **`/claude-api prompt-audit` and `/claude-api harness-audit`** look for prompt and harness patterns written for older models: rituals, per-call reviewers, mandated delegation. On Anthropic's own support-desk benchmark, where it planted eight such patterns one at a time, the audits cut cost per ticket by about 23% and accuracy rose 0.8 points. The patterns were planted, so treat the number as illustrative and measure your own app before and after. [lm]
 - **Eval-related skills from your notes:** BMAD's `bmad-eval` [b], gstack's `eval-plan` and `benchmark-models` [s], and the ai-agent-book's `agent-evaluation` and `eval-dataset-design` [e].
 - **Skills you have installed:** `anthropic-skills:skill-creator` and `example-skills:skill-creator` for building and testing skills, and `claude-api` for the commands above.
 
@@ -477,6 +478,7 @@ Before you trust the score
 - **[b]** [BMAD-METHOD](../github_repositories/save-tokens/BMAD-METHOD.md), BMad Code, GitHub repository
 - **[e]** [ai-agent-book](../github_repositories/ai-learning/ai-agent-book.md), Bojie Li, GitHub repository
 - **[gi]** [How to get dangerously good with AI agents](../../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md), Greg Isenberg, Dec 2026
+- **[lm]** [Unhobbling agent harnesses](../../notes/claude/blog/2026-12-08-unhobbling-agent-harnesses.md), Lance Martin, Anthropic, Dec 2026
 - **[pk]** [Measuring a prompt change in the course_2 pipeline kit](../../notes/field-notes/pipeline-kit-evals.md), Field note, Dec 2026
 
 **Gaps worth a note:** production monitoring and A/B testing of AI features in practice; evaluating multi-turn agents with simulated users; how to size an eval set statistically; evaluating rare, high-stakes workflows (Uber lists this as an open problem).

@@ -55,7 +55,11 @@ Verification (lesson 6) gets a change to step 1. This lesson covers everything a
 
 ### Reversible means fast
 
-"Everything is reversible. Flags, reverts and staged releases undo most mistakes in minutes." Between June and September, Anthropic more than doubled its merged PRs, and the share that got reverted fell by more than 40%. [s]
+"Everything is reversible. Flags, reverts and staged releases undo most mistakes in minutes." Between June and September, Anthropic more than doubled its merged PRs, and the share that got reverted fell by more than 40%. [s] By October, across Claude Code and the Claude apps, reverts per 1,000 changes had fallen from 4.9 (June) to 1.6 while merged changes rose more than sevenfold. Median time from first push to production on claude.ai went from 21 hours to 8 (waiting for approval 5 → 2, landing 11 → 4). [hg]
+
+### A loop on top of the loop
+
+Every day Anthropic looks at reliability, incidents, bugs and reverts, and uses them to retune the classifiers that decide which changes can land without another person. When a change can't be judged safe, they treat it as a design problem: the Claude Code CLI loaded most components on its startup path, so any exception could crash startup before auto-update could fix it. Shrinking that path to the few pieces startup needs made most other code low-risk again. [hg]
 
 ### What you measure, the agent can move
 
@@ -101,6 +105,16 @@ A watcher merges the base branch into yours and then runs your tests. That means
 ### Make CI failures cheap to triage
 
 Cloudflare's CI-triage agent runs a cheap deterministic step before the model sees anything. That step cuts 40 tools down to about 10 and pulls the PR number and error lines out of the logs. Then the model makes a single call. In the speaker's own figures, an offline run took 9.2s instead of 17.2s and cost 72% less. A live run used 1 call and 1,800 tokens instead of 6 calls and 40,000. [h]
+
+### Branch rules that actually block a merge
+
+Every agent session ends in a PR, so CI is the one check that runs the same way on all of them. It only blocks a merge if the branch rules say so. [lh]
+
+- **Require the CI job by name and pin it to GitHub Actions.** Anyone with write access can set a status. A skipped job counts as passed, so don't put the required job behind a condition. [lh]
+- **Make the rules apply to admins.** Claude pushes as you. Also require an up-to-date branch, dismiss approvals when new commits arrive, and take yourself off the bypass list, on every branch that deploys. [lh]
+- **Put the files that decide what passes in CODEOWNERS** (`.github/`, `.claude/`, `scripts/check.sh`, acceptance tests, build config), so a PR that weakens a test can't merge unseen. [lh]
+- **Keep deploy keys out of PR CI.** CI runs as soon as Claude pushes and can read repo secrets, so move deploy keys to a GitHub environment only the default branch can use. [lh]
+- **On your own,** you can't approve your own PR, so skip the code-owner review, as long as a merge doesn't deploy by itself. Test the rules: open a PR with a failing test and confirm you can't merge it. [lh]
 
 ### Disclosing agent work
 
@@ -301,9 +315,9 @@ Second read: skip this on your first pass and come back after the capstone.
 
 Default (Addy): write the metric and kill date first, then read field data after each deploy to find what you didn't predict.
 
-**A human approves every PR, or a classifier decides?** The claude.ai project required at least one human approval on every PR. Katelyn Lesse describes a classifier that decides whether a PR needs a human at all or can merge by itself. [f] [l]
+**A human approves every PR, or a classifier decides?** The claude.ai project required at least one human approval on every PR. Katelyn Lesse describes a classifier that decides whether a PR needs a human at all or can merge by itself. Anthropic's apps now run that at scale: classifiers set zero, one or two reviewers by risk, and daily outcome data retunes them; by early November 96% of changes landed with one human or fewer and about a third with none. [f] [l] [hg] Both are right, for different teams. Review by risk tier needs the machinery behind it: an incident-based eval set, tuned classifiers and monitoring that catches a rise in reverts. That fits a large company. A solo developer has none of it, and is the one human. [hg] [lh]
 
-Default (Anthropic, claude.ai post): one human approval. Let changes skip it only where an automatic check, like shadow traffic, covers the behaviour.
+Default: on a large team with that machinery (Anthropic, Hegazy), review by risk tier. On your own (Anthropic, claude.ai post), read every diff yourself; for risky paths add a fresh-context `/code-review` and reread it the next day. Merge without your own read only where tests, CI and an easy revert cover the change.
 
 **LLM in the loop vs. a deterministic step first.** Anthropic's watchers give the whole CI job to the model. Cloudflare filters the tools and logs with plain code first and then makes one model call, for lower cost and latency (speaker's own figures). [p] [h]
 
@@ -344,7 +358,7 @@ disable-model-invocation: true
 - Leave comments about API design to the author.
 ```
 
-- **Team rollout**, in this order: set a budget, protect the default branch (and keep the Claude app off its bypass list), turn on Code Review, run PR Steward in Manual mode, and add an approvals policy in observe mode. PR Steward never approves or merges. [p]
+- **Team rollout**, in this order: set a budget, protect the default branch (and keep the Claude app off its bypass list), turn on Code Review, run PR Steward in Manual mode, and add an approvals policy in observe mode. PR Steward never approves or merges. [p] [lh] Teams can write their own approval policy on top of the org-wide one. [hg]
 - **Skill patterns from Anthropic:** `babysit-pr`, `deploy-<service>` (gradual rollout with auto-rollback), `oncall-runner`, `log-correlator`. [k]
 - **Telemetry through MCP.** The claude.ai team found its four key journeys through the Datadog MCP. The chaos loop starts by giving the agent your telemetry. [f] [c]
 - **Skills you have installed:** `agent-skills:shipping-and-launch` (pre-launch checklist, monitoring, staged rollout, rollback), `agent-skills:observability-and-instrumentation`, `agent-skills:ci-cd-and-automation`, `agent-skills:deprecation-and-migration` (for removing a feature you killed). [x] [w]
@@ -424,6 +438,8 @@ Before you call it shipped
 - **[x]** [agent-skills (shipping-and-launch, observability-and-instrumentation)](../github_repositories/coding-like-engineer/agent-skills.md), GitHub repository note
 - **[w]** [When to use skills](../../notes/notes_for_crash_course/12-when-to-use-skills.md), Crash-course notes
 - **[g]** [gsd-core (gsd-verify-work)](../github_repositories/save-tokens/gsd-core.md), GitHub repository note
+- **[lh]** [Rethinking Claude Code best practices (article)](../../notes/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md), Lydia Hallie, Anthropic, Dec 2026
+- **[hg]** [Our PRs doubled every 45 days. Here's how code review kept up.](../../notes/claude/blog/2026-12-08-our-prs-doubled-every-45-days.md), Mohamed Hegazy, Anthropic, Dec 2026
 - **[wms]** [GitHub Copilot coding agent (training module)](https://learn.microsoft.com/en-us/training/modules/github-copilot-code-agent), Microsoft Learn. [web]
 - **[wor]** [Who owns the code Claude wrote?](https://oreilly.com/radar/who-owns-the-code-claude-wrote), O'Reilly Radar. [web]
 

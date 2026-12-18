@@ -51,7 +51,7 @@ Rules files and skills are requests the model can weigh and choose to act on. Ho
 
 ### Newer models need less telling
 
-Anthropic removed over 80% of its coding agent's system prompt for the newest models "with no measurable loss" on coding evals. Old emphatic rules (`important!`, "never do this") caused more tool calls and worse results. [c] [y]
+Anthropic removed over 80% of its coding agent's system prompt for the newest models "with no measurable loss" on coding evals. Old emphatic rules (`important!`, "never do this") caused more tool calls and worse results. [c] [y] [lh] [lm]
 
 ### The codebase is the biggest prompt
 
@@ -89,6 +89,11 @@ The rules file is the one document the agent reads at the start of every session
 - **A 30-line procedure.** A deployment runbook or review checklist belongs in a skill, whose body loads only when used. [s]
 - **The obvious.** Anything the agent can learn from the file system, `package.json` or `--help`. A copy goes stale; point to the source instead. [c] [w]
 - **Personal preferences.** They go in your user-level file, not the shared project file. [s]
+- **"Think hard", "be thorough".** That is the effort level's job now. [lh]
+- **IMPORTANT and MUST in capitals.** Claude applies them too widely: `IMPORTANT: always use the auth helper` sent it into files where the helper was never wanted. Keep the rule as a plain sentence. [lh]
+- **A fix for a mistake from months ago.** That was probably a different model; delete the line and see if the mistake comes back. [lh]
+
+For a rule you keep, say *why*: "use the auth helper in API routes, because it refreshes expired tokens" also tells Claude where it doesn't need the helper. And a "never" or "always" in the file is still up to the model; if it truly can't be broken, make it a deny rule, a hook or a CI check, and keep one plain sentence in `CLAUDE.md` so auto mode and cloud threads still read it. [lh]
 
 ### Keep it lean
 
@@ -106,7 +111,7 @@ Settle a no-op argument by running the task with and without the line, not by de
 
 ### Give judgment, not rules
 
-Anthropic's old system prompt said: *"default to writing no comments. Never write multi-paragraph docstrings…"* The new one says: *"Write code that reads like the surrounding code: match its comment density, naming, and idiom."* One sentence of judgment replaced a list of rules. [c] Also say what you want rather than what you don't: "Don't do X" puts X in the agent's mind. Keep prohibitions for real guardrails. [w]
+Anthropic's old system prompt said: *"default to writing no comments. Never write multi-paragraph docstrings…"* The new one says: *"Write code that reads like the surrounding code: match its comment density, naming, and idiom."* One sentence of judgment replaced a list of rules. [c] [lm] Also say what you want rather than what you don't: "Don't do X" puts X in the agent's mind. Keep prohibitions for real guardrails. [w]
 
 ### Path-scoped rules
 
@@ -194,7 +199,7 @@ Updating replaces the plugin folder, so edits you made inside it are lost. Keep 
 
 ## Hooks and permissions: deterministic gates
 
-A hook is a script the harness runs at a fixed point: before a tool call, after an edit, when the agent says it's finished. It runs whether or not the model remembers. A blocking hook can stop a tool call or send the agent back to fix something, and its error message goes back into the agent's context. [s] [y]
+A hook is a script the harness runs at a fixed point: before a tool call, after an edit, when the agent says it's finished. It runs whether or not the model remembers. A blocking hook can stop a tool call or send the agent back to fix something, and its error message goes back into the agent's context. [s] [y] [lh]
 
 - **Use hooks for anything that must happen every time:** run the linter after each edit, targeted tests when a task completes, the full suite before finishing. [y]
 - **Success is silent; failure is verbose.** If the typecheck passes the agent hears nothing. If it fails, the error goes straight back into the loop. [h]
@@ -203,11 +208,65 @@ A hook is a script the harness runs at a fixed point: before a tool call, after 
 
 ### What to block: "can I take it back?"
 
-Lydia Hallie's test: "If Claude gets this wrong once, can I take it back?" A code edit can be reverted, so leave it to the model. Discarding uncommitted work or reading secrets like `.env` and SSH keys into a transcript can't, so block it with a deny rule. [y]
+Lydia Hallie's test: "If Claude gets this wrong once, can I take it back?" A code edit can be reverted, so leave it to the model. Discarding uncommitted work or reading secrets like `.env` and SSH keys into a transcript can't, so block it with a deny rule. [y] [lh]
 
-Model judgment alone isn't enough here. In the study she cites, an automatic safety classifier blocked 89% of clearly dangerous commands, so about 1 in 10 still got through. Humans approving prompts caught only about 14%. Deny rules are checked before the classifier sees the call. [y]
+Model judgment alone isn't enough here. In the study she cites, an automatic safety classifier blocked 89% of clearly dangerous commands, so about 1 in 10 still got through. Humans approving prompts caught only about 14%. Deny rules are checked before the classifier sees the call. Those were planted commands, so the numbers say who catches one better, not how often one turns up. [y] [lh]
 
-Permissions don't cover child processes. `npm test` looks safe, but a compromised dependency it runs can still read `.env`. An OS-level sandbox or a disposable cloud machine closes that gap. [y]
+Permissions don't cover child processes. `npm test` looks safe, but a compromised dependency it runs can still read `.env`. An OS-level sandbox or a disposable cloud machine closes that gap. [y] [lh]
+
+### Old allow rules skip auto mode
+
+Every "Yes, and don't ask again" you clicked before auto mode saved an **allow rule**. Auto mode ignores very broad ones like `Bash(*)`, but a specific one still wins: `Bash(git push *)` also matches `git push --force`, so the force-push runs without the classifier ever seeing it. List them with `/permissions` (or `.claude/settings.local.json`) and delete the ones you don't need. [lh]
+
+Then tell auto mode what you trust, in plain words, in `~/.claude/settings.json`. Keep `"$defaults"` in each list or yours replaces Anthropic's. `/auto-mode-setup` drafts it; `claude auto-mode critique` flags vague or redundant lines. [lh]
+
+```
+"autoMode": {
+  "environment": ["$defaults", "Source control: my GitHub account and its repos"],
+  "allow":       ["$defaults", "Deploying to staging is fine, it resets nightly"],
+  "soft_deny":   ["$defaults", "Deploying to production needs an explicit request"],
+  "hard_deny":   ["$defaults", "Never send our code to third-party review services"]
+}
+```
+
+### What a deny rule doesn't catch
+
+Deny rules go in `.claude/settings.json` at the repo root. Their limits: [lh]
+
+- **Start Claude from the root.** The file is only read from the folder you start in; from a subfolder the rules don't apply.
+- **A Bash rule matches text, not effect.** `Bash(git checkout -- *)` blocks `git checkout -- .` but not `git checkout .` or `sh -c 'git checkout -- .'`, which throw away the same work.
+- **A Read rule covers `cat` or `sed` only when they name the file.** `grep -r`, `source .env` or a script can still print it. `Read(/.env)` covers only the root file; use `Read(.env)` for every folder, and give `.env.production` its own line.
+
+To find what to protect, list the files git ignores (that's usually where secrets live) and add a Read rule for each one that holds a secret: `git ls-files --others --ignored --exclude-standard --directory`. Put `Read(~/.ssh/**)` and `Read(~/.aws/**)` in your own user file so they count everywhere, then check they appear in `/permissions` in a new session. [lh]
+
+### Turn on the sandbox
+
+The sandbox (`/sandbox`) makes the operating system enforce limits on everything a command starts, so your `.env` deny rule now also stops the dependency that `npm test` runs. [lh]
+
+| A dependency tries to | Without the sandbox | With it |
+|---|---|---|
+| Open your `.env` | Works | Blocked by your deny rule |
+| Write outside the project | Works | Blocked, except a temp folder |
+| Send data to a server | Works | Blocked unless the host is allowed |
+| Read your SSH keys | Works | Blocked by default |
+| Read tokens exported in your shell | Works | Still works until you list them |
+
+```
+"sandbox": {
+  "enabled": true,
+  "autoAllowBashIfSandboxed": false,
+  "allowUnsandboxedCommands": false,
+  "failIfUnavailable": true,
+  "credentials": { "envVars": [{ "name": "YOUR_TOKEN_NAME", "mode": "deny" }] }
+}
+```
+
+In `~/.claude/settings.json`: commands still go through your rules and the classifier, can't be retried outside the sandbox, Claude Code won't start if the sandbox can't, and the listed tokens are removed before a command runs. [lh]
+
+- **It catches mistakes; it isn't a security boundary.** Malicious code can still find a way out. [lh]
+- **A cloned repo's own `.claude/settings.json` can loosen it or turn it off.** Read that file before you start Claude in someone else's repo. [lh]
+- **Native Windows has no sandbox.** On Windows use WSL2 (install `bubblewrap` and `socat`, as on Linux) or a cloud session. [lh]
+- **Git over SSH stops working inside it.** Push yourself, or use a token scoped to that one repo. Test it with `touch ../hello.txt`, which should fail. [lh]
 
 ### Fewer, sharper tools
 
@@ -419,12 +478,12 @@ Claude Code has seven ways to steer it. Each differs in when it loads, whether i
 
 - **CLAUDE.md:** under 200 lines. In monorepos, give each team a subdirectory `CLAUDE.md`; developers can skip other teams' files with `claudeMdExcludes`. Org-wide policy can be deployed as a managed `CLAUDE.md` via MDM. [s]
 - **Skills** live in `.claude/skills/<name>/SKILL.md`. Add `disable-model-invocation: true` for a skill only you should trigger. Persistent skill data can go in `${CLAUDE_PLUGIN_DATA}`. [k] [w]
-- **Hooks** are registered in `settings.json`, managed settings, or skill/agent frontmatter. A `PreToolUse` hook can inspect any tool call and exit with code ** 2** to deny it. Lydia Hallie: exit code 1 still lets Claude mark the task done; "make sure that your scripts exit with a two exit code". [s] [y]
+- **Hooks** are registered in `settings.json`, managed settings, or skill/agent frontmatter. A `PreToolUse` hook can inspect any tool call and exit with code ** 2** to deny it. Exit code 1 is read as a broken hook, so Claude carries on and finishes; turn a failing check into exit 2 with the output on stderr (full Stop-hook script in lesson 6). [s] [y] [lh]
 - **Permissions:** commit deny rules for irreversible actions (reading `.env` or keys, force-push). Auto mode can be configured in plain English with trusted repos, buckets and domains. Enable the sandbox so deny rules also apply to child processes. [y]
 - **Subagents** are markdown files in `.claude/agents/`; they can nest up to five levels deep. [s]
 - **Auto memory** replaced the old `#` hotkey. Toggle it in `/memory`, per project with `{ "autoMemoryEnabled": false }` in `.claude/settings.json`, or with `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`. See what's loaded with `/context all`. [c] [n]
 - **Output styles:** check the built-in Proactive, Explanatory and Learning before writing your own. A custom style replaces the default prompt unless you set `keep-coding-instructions: true`. [s]
-- **Prune after upgrades:** Lydia mentions a `doctor prompt audit` command for obsolete rules and skills. The note flags its exact syntax as unverified. [y]
+- **Prune after upgrades:** `/doctor prompt-audit` checks your `CLAUDE.md` and skills against the model you run and proposes cuts; it changes nothing until you approve. Run it again with every new model. [lh] [lm]
 
 ### Templates
 
@@ -478,6 +537,8 @@ let s = ""; process.stdin.on("data", d => s += d).on("end", () => {
 ### Prompts to copy
 
 Review CLAUDE.md line by line. For each line, say whether it is a duplicate of something in the repo, stale, or a no-op the model would do anyway. Propose deletions and pointers. Don't change anything yet.
+
+I want to enforce my hard rules. Go through my CLAUDE.md files, rules, skills and subagents, and list every line that says never, always, must or don't. For each, tell me if it could be a deny rule, a hook or a CI check, or if it needs judgment and should stay. Keep one plain sentence in CLAUDE.md for each, because auto mode and cloud threads read it. Just give me the list for now.
 
 You just made this mistake: [describe it]. Propose the strongest fix in this order: a structural change that makes it impossible, a lint rule or type, a test, a hook, and only last a line in CLAUDE.md. Say which you recommend and why.
 
@@ -555,6 +616,8 @@ Before you call the setup done
 - **[sa]** [security-audit-skill (Cloudflare)](../github_repositories/coding-like-engineer/security-audit-skill.md), Repo note
 - **[gs]** [gsd-core](../github_repositories/save-tokens/gsd-core.md), Repo note
 - **[ab]** [ai-agent-book](../github_repositories/ai-learning/ai-agent-book.md), Repo note
+- **[lh]** [Rethinking Claude Code best practices (article)](../../notes/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md), Lydia Hallie, Anthropic, Dec 2026
+- **[lm]** [Unhobbling agent harnesses](../../notes/claude/blog/2026-12-08-unhobbling-agent-harnesses.md), Lance Martin, Anthropic, Dec 2026
 - **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. [web]
 - **[wsec]** [Claude Code security](https://code.claude.com/docs/en/security), Anthropic docs. [web]
 - **[wwil]** [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/), Simon Willison, Jun 2025. [web]

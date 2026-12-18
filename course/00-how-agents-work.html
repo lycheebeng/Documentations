@@ -52,7 +52,7 @@
    <div><h3>Most failures are input failures</h3><p>Did the model have the right context? Could it check its work? Was the task small and clear? Only after three yeses is the model the problem. <span class="src">[e]</span></p></div>
    <div><h3>Long sessions get worse and cost more</h3><p>On the OOLONG benchmark, Gemini drops from about 90–100% accuracy on short contexts to about 10% on long ones. A turn at 150K tokens costs about $0.03; at 20K about $0.004. <span class="src">[r] [t]</span></p></div>
    <div><h3>Cost is mostly turns and cache</h3><p>A 40-turn Opus 5.5 task reads about 2.8M input tokens. Uncached that is $11.20; 90% cached, about $1.62. "The cheapest turn is the one you don't need." <span class="src">[t]</span></p></div>
-   <div><h3>The scaffolding is shrinking</h3><p>Anthropic removed over 80% of Claude Code's system prompt for newer models with no measurable loss. Old rules and rituals now cost tokens and can confuse the model. <span class="src">[x] [l]</span></p></div>
+   <div><h3>The scaffolding is shrinking</h3><p>Anthropic removed over 80% of Claude Code's system prompt for newer models with no measurable loss. Old rules and rituals now cost tokens and can confuse the model. The right amount of structure moves with each model: what fitted an older one over-constrains a newer one, so the fix is often to remove a piece, not add one. <span class="src">[x] [l] [lm]</span></p></div>
    <div><h3>Tools shape what the model can do</h3><p>"Even the best designed tool doesn't work if Claude doesn't understand how to call it." You learn which tools work by reading what the model does with them. <span class="src">[s]</span></p></div>
   </div>
  </div>
@@ -297,7 +297,7 @@
    <li><b>Compacting by habit.</b> Compaction "can drop the one log line that mattered". Tell it what to keep, or write state to a file and clear. <span class="src">[t] [p]</span></li>
    <li><b>Breaking the cache.</b> Changing tools, servers or the model mid-session, or putting a timestamp near the top of a prompt. <span class="src">[c] [w]</span></li>
    <li><b>Trimming too much.</b> Turning off a tool the task needs saves tokens and costs turns. <span class="src">[w]</span></li>
-   <li><b>Old prompt rituals.</b> "Think step by step" and "double-check your work" add tokens; current models decide when to think and verify. Give a real check instead. <span class="src">[l]</span></li>
+   <li><b>Old prompt rituals.</b> "Think step by step" and "double-check your work" add tokens; current models decide when to think and verify. Give a real check instead. <span class="src">[l]</span> Anthropic measured the cost on a toy support-desk benchmark it built: each patch raised cost per ticket with no gain in accuracy. "Look the order up again after any refund" +23%, a reviewer checking every tool call +89%, "you must delegate fact-finding to the specialist" +55%, "be extra careful" +11%. <span class="src">[lm]</span></li>
    <li><b>Not reading the summary.</b> After a compaction or handoff, check what was kept before carrying on. <span class="src">[p]</span></li>
   </ul>
  </div>
@@ -408,6 +408,7 @@ const srcs=[
  ["j","Is the agent harness dead?","Jediah Katz, SpaceXAI","../notes/youtube/Is the Agent Harness Dead — Jediah Katz, SpaceXAI.md"],
  ["r","LLMs for agent builders: context engineering","Michael Ryan, Stanford CS329Z","../notes/Stanford_AI/12 - LLMs for Agent Builders - Context Engineering - Stanford CS329Z Lecture 2 with Michael Ryan.md"],
  ["y","What are AI agents","Diyi Yang, Stanford CS329Z","../notes/Stanford_AI/13 - What Are AI Agents - Agentic Systems Explained - Stanford CS329Z Lecture 1 with Diyi Yang.md"],
+ ["lm","Unhobbling agent harnesses","Lance Martin, Anthropic, Dec 2026","../notes/claude/blog/2026-12-08-unhobbling-agent-harnesses.md"],
  ["wbp","Claude Code best practices","Anthropic docs","https://code.claude.com/docs/en/best-practices","[web]"],
  ["wos","Output styles","Anthropic docs","https://code.claude.com/docs/en/output-styles","[web]"],
  ["wrct","How AI assistance impacts the formation of coding skills","Anthropic, Jan 2026","https://www.anthropic.com/research/AI-assistance-coding-skills","[web]"],

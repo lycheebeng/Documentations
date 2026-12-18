@@ -73,7 +73,8 @@
    <thead><tr><th>Kind</th><th>Use when</th><th>Example from your notes</th></tr></thead>
    <tbody>
     <tr><td data-l="Kind"><b>End-to-end run</b></td><td data-l="Use when">Always, if you pick only one</td><td data-l="Example">"user adds item → checks out → sees confirmation", driven in a real browser <span class="src">[a]</span></td></tr>
-    <tr><td data-l="Kind"><b>Property test</b></td><td data-l="Use when">Logic with edge cases</td><td data-l="Example">round-trip <code>decode(encode(x)) = x</code>; "balance never negative"; a migration run twice = once <span class="src">[a]</span></td></tr>
+    <tr><td data-l="Kind"><b>Integration test, real services</b></td><td data-l="Use when">Code that talks to a database or another service</td><td data-l="Example">a real Postgres in a container catches invalid queries and missing constraints a mocked database lets through <span class="src">[at]</span></td></tr>
+    <tr><td data-l="Kind"><b>Property test</b></td><td data-l="Use when">Logic with edge cases</td><td data-l="Example">round-trip <code>decode(encode(x)) = x</code>; "balance never negative"; a migration run twice = once <span class="src">[a] [at]</span></td></tr>
     <tr><td data-l="Kind"><b>Differential test</b></td><td data-l="Use when">Rewrites and migrations</td><td data-l="Example">Python → Rust API rewrite checked against live shadow traffic <span class="src">[k]</span></td></tr>
     <tr><td data-l="Kind"><b>Existing independent suite</b></td><td data-l="Use when">Anything with a spec or prior suite</td><td data-l="Example">Bun's AOT compiler run against Bun, WebKit and Test262 suites <span class="src">[j]</span></td></tr>
     <tr><td data-l="Kind"><b>Repeated runs</b></td><td data-l="Use when">Flaky or racy behaviour</td><td data-l="Example">full suite run 40 times in a row, 0 failures <span class="src">[c]</span></td></tr>
@@ -81,12 +82,29 @@
    </tbody>
   </table></div>
 
+  <h3>What an agent needs from a check</h3>
+  <p>A check only helps if the agent can run it alone and act on the result. Addy's five tests for one: <span class="src">[at]</span></p>
+  <ul class="plain">
+   <li><b>One step.</b> No manual login, no service to start by hand.</li>
+   <li><b>A clear pass or fail.</b> The agent shouldn't have to interpret the output.</li>
+   <li><b>A useful failure message.</b> "Expected total $40, got $45", not "Test failed".</li>
+   <li><b>Deterministic.</b> If re-running can turn it green, the agent will learn to re-run.</li>
+   <li><b>Fast enough to run many times.</b> A test that takes an hour only runs at the end.</li>
+  </ul>
+  <p>Type checkers, linters and builds already meet all five, so turn those on first. Then add tests for what they can't see: whether the app is correct. <span class="src">[at]</span></p>
+
+  <h3>Integration tests: use the real thing</h3>
+  <p>Integration tests find the bugs that belong to no single part: a column renamed in the code but not in the migration, a date stored in one timezone and read in another, an API returning <code>null</code> where the consumer expects an empty list. Run them against real services where you can (a Postgres container, not a mocked database). Mock only what you don't control, like a payment provider, and use its test mode if it has one. <span class="src">[at]</span></p>
+
   <h3>End-to-end: give the agent hands and eyes</h3>
   <p>The agent boots the app, drives it like a user, and reports what it saw: the Chrome extension or Chrome DevTools Protocol for web, an iOS/Android MCP for mobile, computer use for desktop, curl against a local server for backends. <span class="src">[a]</span></p>
   <ul class="plain">
    <li><b>A feature map as rubric.</b> A user-facing list of features, with paths, selectors, shortcuts and expected results, tells the agent what to exercise and what "correct" looks like. <span class="src">[a] [l]</span></li>
    <li><b>Named verification skills at Anthropic:</b> <code>signup-flow-driver</code> (signup → email verify → onboarding in a headless browser, asserting state at each step), <code>checkout-verifier</code> (Stripe test cards, checks the invoice lands in the right state), <code>tmux-cli-driver</code> (CLIs that need a real terminal). Verification skills had "the most measurable impact" on output quality, worth an engineer spending a week on. <span class="src">[s]</span></li>
    <li><b>It takes time, and that's fine.</b> In Factory's Missions, most wall-clock time goes to a validator clicking through the app, not to writing code. Building a Slack clone, validation <em>never</em> passed on the first try. <span class="src">[f]</span></li>
+   <li><b>An end-to-end test is a contract:</b> "don't change the test, just make this pass". The agent can rewrite the cart and swap the state library and the test still asks one thing: can a user buy a product? That makes it a good way to hand off a big change. It can still be gamed (hard-code the response, special-case the test user), so check at two points: the total on the confirmation page <em>and</em> the order in the order history. <span class="src">[at]</span></li>
+   <li><b>Pick journeys by what you'd want to be woken up for</b> at night: signing up, logging in, paying, yes; changing an avatar, no. Then add how they fail: a declined payment, an item out of stock. <span class="src">[at]</span></li>
+   <li><b>Flaky end-to-end tests are usually underinvestment.</b> Give every test its own seeded user and data, find buttons by their label as a user would, run the app, database and mocks locally, and wait for the confirmation message instead of sleeping two seconds. <span class="src">[at]</span></li>
   </ul>
 
   <h3>Build the app so the agent can drive it</h3>
@@ -113,6 +131,7 @@ import { slugify } from "./slugify";
 test("slugify is idempotent", () =&gt; {
   fc.assert(fc.property(fc.string(), (s) =&gt; slugify(slugify(s)) === slugify(s)));
 });</code></pre>
+  <p><b>One property is rarely enough.</b> A cart total that always returns zero also never goes negative. Pair "total ≥ 0" with "with no coupon, total = Σ price × quantity". The agent can propose properties, but you decide which are true for your app; look first at pricing, permissions, parsing and dates. When one fails, the library shrinks it to the smallest case ("no items, 1 cent coupon") that you can hand straight to the agent. <span class="src">[at]</span></p>
 
   <h3>Differential tests: the old system is the oracle</h3>
   <p>Run old and new on the same inputs and diff the results. Use random inputs or a sample of real traffic, normalise noise like whitespace, and keep a list of differences you approved. <span class="src">[a]</span></p>
@@ -176,6 +195,17 @@ Checker: Someone claims this is a bug. Try to prove them wrong.
     <p>A <b>high-effort</b> run (~33 min) reviewed its own draft adversarially, read the parser's source for bugs, checked clean documents came back unchanged, ran a standard XSS suite and wrote a random-document fuzzer.</p></div>
    <div><h3><span class="n">4</span>An auth migration that logs everyone out <span class="src">[h]</span></h3>
     <p>In a multi-hour session you can't review every line. Pass/fail checkpoints (tests, builds, screenshots) catch the regression mid-flight instead of at the end.</p></div>
+   <div><h3><span class="n">5</span>Have Claude build the end-to-end suite <span class="src">[at]</span></h3>
+    <ol>
+     <li>Find the critical user journeys in the codebase.</li>
+     <li>You check the list. This step matters most: code shows what the app can do, not what the business cares about.</li>
+     <li>Set up the framework (Playwright is a good default).</li>
+     <li>Make one journey pass with seeded data and a one-line command. Pick a complex one, like checkout, so login, seeding and third-party services get solved at once, and read that test closely: it's the pattern for the rest.</li>
+     <li>Add the other journeys one at a time. When a new test fails, ask whether the test or the app is wrong before anything changes. Break each feature on purpose to see its test fail.</li>
+     <li>Run in a real browser, finding things by label.</li>
+     <li>Put the command in <code>CLAUDE.md</code>, then add a hook that stops edits to tests and one that runs them when Claude finishes.</li>
+    </ol>
+    <p>The edit-blocking hook only covers Claude's edit tools; <code>sed</code> still changes a test file. So also run the suite in CI and require review on PRs that touch the e2e folder.</p></div>
   </div>
  </div>
 </section>
@@ -192,7 +222,7 @@ Checker: Someone claims this is a bug. Try to prove them wrong.
    <div><h3>New gates start in observe mode</h3><p>A commit gate for sessions that ran no <code>/verify</code> or <code>/code-review</code> goes off → observe (log what <em>would</em> be blocked) → enforce. Every commit is stamped with how it was verified, including "none".</p></div>
    <div><h3>Review the reviewers</h3><p>Track reverts, changes rejected before merge, and a size-matched set of changes that stayed clean. Stop tuning when the next gain would be overfitting the eval.</p></div>
    <div><h3>Misses become rules, with proof</h3><p>A candidate rule must appear in ≥2 PRs and be visible from a diff; three agents try to disprove it, then a human approves. Or replay three bug finders on an incident PR: if two find it, the bug is detectable.</p></div>
-   <div><h3>Flaky tests</h3><p>No skipping, sleeps or retry-until-green. If the root cause can't be found, delete the test and write down why.</p></div>
+   <div><h3>Flaky tests</h3><p>No skipping, sleeps or retry-until-green. If the root cause can't be found, delete the test and write down why. Agents can't tell a flake from a real bug, so treat every flake as a bug. <span class="src">[at]</span></p></div>
   </div>
  </div>
 </section>
@@ -237,7 +267,7 @@ Checker: Someone claims this is a bug. Try to prove them wrong.
   <h2>In Claude Code</h2>
   <ul class="plain">
    <li><b>The single most useful line in <code>CLAUDE.md</code></b> is the exact command that verifies a change. <span class="src">[m]</span></li>
-   <li><b><code>verify</code> skill.</b> Put it in <code>.claude/skills/verify/SKILL.md</code>, as close to the code as you can. Template from the notes <span class="src">[g]</span>, then have Claude run it several times and fix anything flaky:</li>
+   <li><b><code>verify</code> skill.</b> The built-in <code>/verify</code> works without setup and writes this skill for you if the repo has none. <span class="src">[lh]</span> Put it in <code>.claude/skills/verify/SKILL.md</code>, as close to the code as you can. Template from the notes <span class="src">[g]</span>, then have Claude run it several times and fix anything flaky:</li>
   </ul>
   <pre><code>---
 name: verify
@@ -250,12 +280,31 @@ description: Run the web app and exercise a change end to end. Use before commit
 5. Report the steps you ran and what you saw. Don't report success without them.</code></pre>
   <ul class="plain">
    <li><b>Browser verification:</b> the Claude in Chrome extension; for mobile, an iOS/Android MCP.</li>
-   <li><b>Enforce cheap checks:</b> a hook that runs tests when Claude finishes, or <code>/goal</code> with a passing test suite. <span class="src">[a]</span></li>
+   <li><b>Enforce cheap checks:</b> a hook that runs tests when Claude finishes, or <code>/goal</code> with a passing test suite. <span class="src">[a]</span> A prompt or a <code>CLAUDE.md</code> line can be lost after compaction; a hook can't. Script below. <span class="src">[lh]</span></li>
    <li><b>Evidence in the PR.</b> Matt Pocock's <code>PR</code> skill attaches screenshots and scores "merge danger" by blast radius and one-way vs. two-way doors. <span class="src">[p]</span></li>
    <li><b>Heavy proof in the cloud.</b> <code>claude --cloud</code> sessions don't tie up your machine, so ask for more: run the suite 200 times, bisect across 50 commits. <span class="src">[c]</span></li>
    <li><b>Fresh-context review.</b> A separate Claude session (not the author) plus verification agents review every PR; human review is tiered by risk: 0 people for docs, 1 for normal changes, 2 for risky ones. <span class="src">[h]</span></li>
    <li><b>Skills you have installed:</b> <code>superpowers:verification-before-completion</code>, <code>agent-skills:browser-testing-with-devtools</code>, <code>mattpocock-skills:diagnosing-bugs</code>, <code>superpowers:systematic-debugging</code>.</li>
   </ul>
+  <h3>A Stop hook that won't let Claude finish red</h3>
+  <p>Register a <code>Stop</code> hook in the repo's <code>.claude/settings.json</code> that runs <code>.claude/hooks/on-stop.sh</code>. The script's exit code decides what happens: <span class="src">[lh]</span></p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Exit code</th><th>What happens</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Exit code"><b>0</b></td><td data-l="What happens">The check passed; Claude stops.</td></tr>
+    <tr><td data-l="Exit code"><b>2</b></td><td data-l="What happens">The check failed; Claude reads stderr and keeps working.</td></tr>
+    <tr><td data-l="Exit code"><b>1 or anything else</b></td><td data-l="What happens">Claude Code assumes the <em>hook</em> broke, shows an error and lets Claude finish. A failing test usually exits 1, so a naive hook lets red code through.</td></tr>
+   </tbody>
+  </table></div>
+  <pre><code>#!/bin/bash
+# .claude/hooks/on-stop.sh  (put your test, build and lint commands in scripts/check.sh)
+[ "$CLAUDE_CODE_REMOTE" = "true" ] || exit 0   # cloud sessions only
+cd "$CLAUDE_PROJECT_DIR" || exit 2
+bash scripts/check.sh &gt;&amp;2 &amp;&amp; exit 0         # checks pass: Claude may stop
+echo "Checks failed"
+exit 2                                         # send Claude back with the output</code></pre>
+  <p>It runs only in the cloud because hooks run outside the sandbox: locally your tests could reach everything. Have the script give up after three tries so a check that can never pass doesn't hold a session for hours. That lets failing code through, so run the checks once more before you merge. Check it loaded with <code>/hooks</code>; debug with <code>claude --debug</code>. <span class="src">[lh]</span></p>
+
   <h3>Prompts to copy</h3>
   <div class="prompts">
    <div class="prompt"><p>Before you say it's done: run the app, exercise the flow you changed, and show me the steps you ran and a screenshot. If a check fails three times, stop and tell me.</p><button type="button" class="copy">Copy prompt</button></div>
@@ -343,6 +392,8 @@ const srcs=[
  ["r","讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab","third-party summary, English translation","../notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md"],
  ["x","How I use Claude Code to build apps","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md"],
  ["y","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"],
+ ["lh","Rethinking Claude Code best practices (article)","Lydia Hallie, Anthropic, Dec 2026","../notes/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md"],
+ ["at","Testing for coding agents","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-18-testing-for-coding-agents.md"],
  ["fv","App verification setup checklist","your field notes, Dec 2026","../notes/field-notes/app-verification-setup-checklist.md"],
  ["ft","TLA+: checking every order of events","your field notes, Dec 2026","../notes/field-notes/tla-plus.md","Its TLA+ sample has not been run in TLC"],
  ["fd","Dynamic workflows in Claude Code","your field notes, Dec 2026","../notes/field-notes/dynamic-workflows.md"],

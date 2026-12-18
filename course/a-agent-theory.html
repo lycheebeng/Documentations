@@ -104,6 +104,8 @@
      <li><b>Pairs often do worse.</b> Speaker claim: on CooperBench, solo agents beat pairs on mid-difficulty tasks. Broken commitments caused 32% of failures.</li>
      <li><b>A separate reviewer helps.</b> Cursor gets better reviews from a separate reviewer agent than from the agent that wrote the code.</li>
      <li><b>Isolate and diversify.</b> Give parallel agents their own git worktrees, and add diversity: every agent in one test picked the same branch name.</li>
+     <li><b>Offer delegation, don't mandate it.</b> On Anthropic's support-desk benchmark, requiring Claude to send fact-finding to a specialist raised cost per ticket by about 55%: the specialist ran its own lookups and Claude often repeated them. <span class="src">[lm]</span></li>
+     <li><b>General tools over narrow ones.</b> A narrow tool helps a weaker model but caps a stronger one, because its author decided in advance what it can do. In Anthropic's Fermat's Last Theorem formalization, a later run swapped a coordination platform for git and a shared SQL database; the model designed its own tables for announcements, assignments and finished work, and the team finished faster on one-third of the output tokens. <span class="src">[lm]</span></li>
     </ul>
     <p>Practice: <a href="05-implementation-loop.html">Lesson 5</a>, <a href="07-code-review.html">Lesson 7</a>.</p></div>
    <div id="tb"><h3><span class="n">6</span>Terminal-Bench (guest lecture)</h3>
@@ -245,7 +247,7 @@
   <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <div class="diff">
    <div><p><b>One agent vs many.</b> Lecture 8 says start with one agent and add more only for parallel or decoupled work. Google and Cursor add a separate reviewer agent. LangChain's GTM agent hands research to subagents in the background. <span class="src">[e] [n] [o]</span></p><p class="def">Default (Anthropic, lessons 6–7): one agent builds, and a separate fresh-context session reviews. Parallel agents only for independent tasks.</p></div>
-   <div><p><b>Minimal vs layered harness.</b> Pi argues for four tools and no subagents, permissions, plan mode or todos. Google and LangChain add layers: guardrails, reviewers, runtime and governance. Lecture 6 notes that weaker models may need heavier harnesses. <span class="src">[c] [n] [o]</span></p><p class="def">Default: start minimal, and add a layer only for a failure you have actually seen. Remove pieces again to check they still help. No Anthropic or Addy note in your collection settles this.</p></div>
+   <div><p><b>Minimal vs layered harness.</b> Pi argues for four tools and no subagents, permissions, plan mode or todos. Google and LangChain add layers: guardrails, reviewers, runtime and governance. Lecture 6 notes that weaker models may need heavier harnesses. Anthropic's Lance Martin measured the cost of extra layers on current Claude models: rituals, per-call reviewers and mandated delegation each raised cost with no gain, and the right amount of structure moves with each model. <span class="src">[c] [n] [o] [lm]</span></p><p class="def">Default (Anthropic, Lance Martin; evidence is Anthropic's own toy benchmark, Claude models only): start minimal, and add a layer only for a failure you have actually seen. Remove pieces again with each new model to check they still help. With weaker models, expect to need more.</p></div>
    <div><p><b>Does reflection help?</b> Lecture 1 says reflection improves accuracy through prompting. Lecture 6 cites work showing that self-correction alone doesn't help, and that it only works with tests or tools. <span class="src">[a] [c]</span></p><p class="def">Default (Anthropic, lesson 6): give the agent a real check to run, not a "double-check your work" ritual.</p></div>
    <div><p><b>Memory: files vs dedicated systems.</b> Lecture 7 surveys MemGPT, Mem0 and knowledge graphs, but recommends files first, and memory agents scored worst on MemoryArena. The full course says to keep your context in Markdown you own. <span class="src">[g] [p]</span></p><p class="def">Default: files you can read and edit. Add a database only when your evals show you need it.</p></div>
   </div>
@@ -338,6 +340,7 @@ const srcs=[
  ["m","Better Data for AI Agents: Selection & Quality (Lecture 11)","John Yang, Stanford","../notes/Stanford_AI/02 - Better Data for AI Agents - Data Selection & Quality - Stanford CS329Z Lecture 11 with John Yang.md"],
  ["n","How Google engineers build production AI agent loops","Google Cloud Tech, Dec 2026","../notes/online_resources/how-google-engineers-build-production-ai-agent-loops.md"],
  ["o","Building Persistent Agents","LangChain, Dec 2026","../notes/online_resources/langchain-building-persistent-agents.md"],
+ ["lm","Unhobbling agent harnesses","Lance Martin, Anthropic, Dec 2026","../notes/claude/blog/2026-12-08-unhobbling-agent-harnesses.md"],
  ["p","AI Agents: The Most Valuable Skill You Can Learn in 2026 (Full Course)","Open Residency, video","../notes/youtube/AI Agents - The Most Valuable Skill You Can Learn in 2026 (Full Course).md"]
 ];
 const KEY="ai101-la-checks-v1";

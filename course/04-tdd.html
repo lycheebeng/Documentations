@@ -119,7 +119,7 @@
   <ul class="plain">
    <li><b>Read the test changes first.</b> "Read the test changes more carefully than the code." And: "A green check over 200 edited tests means nothing until you have confirmed the edits were correct." <span class="src">[r]</span></li>
    <li><b>Say it in the prompt.</b> Addy's factory prompt: "Implement only the stated acceptance criteria. Do not modify authentication, billing, migrations, or existing test assertions." <span class="src">[y]</span></li>
-   <li><b>Make tests read-only.</b> Lock test files and mocks so the agent can't edit them. <span class="src">[q]</span></li>
+   <li><b>Make tests read-only.</b> Lock test files and mocks so the agent can't edit them. <span class="src">[q]</span> How: have Claude write the acceptance tests first, on your machine, and read every one. Commit them, then add <code>Edit(/tests/acceptance/**)</code> to the <code>deny</code> list in <code>.claude/settings.json</code>. Cloud sessions don't carry your sandbox settings, so a script could still change them there: run <code>git diff</code> on that folder against your commit right before you merge. <span class="src">[lh]</span> An edit-blocking hook doesn't stop <code>sed</code> either, so also run the suite in CI and require review on changes to the test folder. <span class="src">[at]</span></li>
    <li><b>Keep the check out of reach.</b> "If a change can modify the check that judges it, the check is broken." <span class="src">[a]</span> CI is the wall that doesn't move. <span class="src">[r]</span></li>
    <li><b>Grade somewhere else.</b> Terminal-Bench can tear down the agent's container and grade the extracted output in a fresh one, so nothing the agent left behind can affect the grade. <span class="src">[b]</span></li>
    <li><b>Never loosen done.</b> Lauren Tan: done conditions must never be quietly loosened. Her ranking of fixes, strongest first: structure, then machine checks (lint, types, CI), then running it (tests, verification tools), then written rules. <span class="src">[l]</span></li>
@@ -177,6 +177,9 @@
     <p>Factory built a Slack clone from a validation contract written up front. Validation never passed on the first try. Factory says the result was 50% test lines and 90% coverage (these numbers are the speaker's own).</p></div>
    <div><h3><span class="n">4</span>Green and still wrong <span class="src">[y]</span></h3>
     <p>Addy's GitHub auth change passed its tests, but the agent had dropped a login provider to fit the UI. In another case, a favoriting feature passed its tests and he approved it. Days later the icon didn't show the right effect on tap, and he couldn't explain how the feature worked.</p></div>
+   <div><h3><span class="n">5</span>Code and test wrong the same way <span class="src">[at]</span></h3>
+    <p>Asked for "10% off orders over $100", the agent reads it as "$100 or more", writes <code>total &gt;= 100</code>, and writes a test that a $100 order gets the discount. The test passes. It only proves the code does what the agent <em>thought</em> you meant.</p>
+    <p>Fix: give inputs and outputs. "A $100 order costs $100; a $101 order costs $90.90" is one line and leaves nothing to guess. Then have the agent run the test and watch it fail before writing the code: a test that has never failed may check nothing.</p></div>
   </div>
  </div>
 </section>
@@ -224,6 +227,7 @@
   <div class="prompts">
    <div class="prompt"><p>Before changing any code, write one test that reproduces this bug through the public interface. Run it and show me the command and the failing output. Don't fix anything yet.</p><button type="button" class="copy">Copy prompt</button></div>
    <div class="prompt"><p>Now make the smallest change that turns that test green. Do not modify, skip or delete any existing test or assertion. Show me the exact command you ran and its output.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>We're going to [the change, and why]. Before we change any code, write the tests that tell us when it's done, and put them in [folder]. Focus on what could look fine and still be wrong, like [what you're worried about]. Test real flows from the outside, so any good solution passes. I'm going to read every test, so keep the set small. Show me which ones fail today and why, then stop so I can review them.</p><button type="button" class="copy">Copy prompt</button></div>
    <div class="prompt"><p>Undo your fix and rerun the new test. Confirm it goes red, then put the fix back and confirm it goes green.</p><button type="button" class="copy">Copy prompt</button></div>
   </div>
  </div>
@@ -307,6 +311,8 @@ const srcs=[
  ["h","mattpocock-skills (tdd, prototype)","Repo note","../github_repositories/coding-like-engineer/mattpocock-skills.md"],
  ["u","superpowers (test-driven-development)","Repo note","../github_repositories/coding-like-engineer/superpowers.md"],
  ["v","agent-skills (test-driven-development, constraint-driven-development)","Repo note","../github_repositories/coding-like-engineer/agent-skills.md"],
+ ["lh","Rethinking Claude Code best practices (article)","Lydia Hallie, Anthropic, Dec 2026","../notes/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md"],
+ ["at","Testing for coding agents","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-18-testing-for-coding-agents.md"],
  ["wosm","Brownfield agentic engineering","Addy Osmani, Sep 2026","https://addyosmani.com/blog/brownfield-agentic-engineering/","[web]"]
 ];
 const KEY="ai101-l4-checks-v1";
