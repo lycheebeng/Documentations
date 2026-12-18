@@ -109,6 +109,8 @@ Covers when more agents help (parallel work, specialization, focused context, br
 - **Pairs often do worse.** Speaker claim: on CooperBench, solo agents beat pairs on mid-difficulty tasks. Broken commitments caused 32% of failures.
 - **A separate reviewer helps.** Cursor gets better reviews from a separate reviewer agent than from the agent that wrote the code.
 - **Isolate and diversify.** Give parallel agents their own git worktrees, and add diversity: every agent in one test picked the same branch name.
+- **Offer delegation, don't mandate it.** On Anthropic's support-desk benchmark, requiring Claude to send fact-finding to a specialist raised cost per ticket by about 55%: the specialist ran its own lookups and Claude often repeated them. [lm]
+- **General tools over narrow ones.** A narrow tool helps a weaker model but caps a stronger one, because its author decided in advance what it can do. In Anthropic's Fermat's Last Theorem formalization, a later run swapped a coordination platform for git and a shared SQL database; the model designed its own tables for announcements, assignments and finished work, and the team finished faster on one-third of the output tokens. [lm]
 
 Practice: [Lesson 5](../05-implementation-loop.html), [Lesson 7](../07-code-review.html).
 
@@ -246,9 +248,9 @@ Second read: skip this on your first pass and come back after the capstone.
 
 Default (Anthropic, lessons 6–7): one agent builds, and a separate fresh-context session reviews. Parallel agents only for independent tasks.
 
-**Minimal vs layered harness.** Pi argues for four tools and no subagents, permissions, plan mode or todos. Google and LangChain add layers: guardrails, reviewers, runtime and governance. Lecture 6 notes that weaker models may need heavier harnesses. [c] [n] [o]
+**Minimal vs layered harness.** Pi argues for four tools and no subagents, permissions, plan mode or todos. Google and LangChain add layers: guardrails, reviewers, runtime and governance. Lecture 6 notes that weaker models may need heavier harnesses. Anthropic's Lance Martin measured the cost of extra layers on current Claude models: rituals, per-call reviewers and mandated delegation each raised cost with no gain, and the right amount of structure moves with each model. [c] [n] [o] [lm]
 
-Default: start minimal, and add a layer only for a failure you have actually seen. Remove pieces again to check they still help. No Anthropic or Addy note in your collection settles this.
+Default (Anthropic, Lance Martin; evidence is Anthropic's own toy benchmark, Claude models only): start minimal, and add a layer only for a failure you have actually seen. Remove pieces again with each new model to check they still help. With weaker models, expect to need more.
 
 **Does reflection help?** Lecture 1 says reflection improves accuracy through prompting. Lecture 6 cites work showing that self-correction alone doesn't help, and that it only works with tests or tools. [a] [c]
 
@@ -302,6 +304,7 @@ Deeper reading, pick what you need
 - **[m]** [Better Data for AI Agents: Selection & Quality (Lecture 11)](../../notes/Stanford_AI/02 - Better Data for AI Agents - Data Selection & Quality - Stanford CS329Z Lecture 11 with John Yang.md), John Yang, Stanford
 - **[n]** [How Google engineers build production AI agent loops](../../notes/online_resources/how-google-engineers-build-production-ai-agent-loops.md), Google Cloud Tech, Dec 2026
 - **[o]** [Building Persistent Agents](../../notes/online_resources/langchain-building-persistent-agents.md), LangChain, Dec 2026
+- **[lm]** [Unhobbling agent harnesses](../../notes/claude/blog/2026-12-08-unhobbling-agent-harnesses.md), Lance Martin, Anthropic, Dec 2026
 - **[p]** [AI Agents: The Most Valuable Skill You Can Learn in 2026 (Full Course)](../../notes/youtube/AI Agents - The Most Valuable Skill You Can Learn in 2026 (Full Course).md), Open Residency, video
 
 **Gaps worth a note:** nothing in your notes compares MCP with plain CLI tools for coding agents (lesson 1 now has a short web-sourced note on it, pending intake). No Anthropic or Addy note covers memory systems or multi-agent topologies directly.

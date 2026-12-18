@@ -213,8 +213,37 @@ DEAD ENDS   resend via queue</code></pre>
    <li><b>A ledger, updated after confirmation.</b> Count a post as sent only when the API confirms it. If unsure, mark the run "maybe posted" and change nothing else. <span class="src">[a]</span></li>
    <li><b>A budget cap.</b> Start at three to five times a normal run's cost, then tighten. A capped run pauses, so a cap set too low looks like a run that went quiet. <span class="src">[a]</span></li>
   </ul>
+  <h3>Show the agent its real limits</h3>
+  <p>A limit the agent can see changes how it works, so make the one you show it the real one. On Anthropic's toy support-desk benchmark, Claude was shown a 6,000-token countdown for a shift of 12 tickets. Nothing enforced it, yet as the count ran low Claude stopped and wrote hand-off notes nobody read: it solved 41% of the last five tickets, against 100% with a 40,000-token countdown. A timeout without a clock fails the other way: Claude starts work it can't finish, or stops with time left to check its work. <span class="src">[lm]</span></p>
+  <ul class="plain">
+   <li><b>Show elapsed time and budget</b> against the real limits, and say whether to finish fast or use what's there. Keep hard limits as backstops, not as the plan. <span class="src">[lm]</span></li>
+   <li><b>Give it a way to report problems.</b> A missing file, a dead credential or a tool that fails silently should come back as a report, not a workaround: "If you can't reach something you need or a test looks wrong, stop and tell me what's blocking you." Those reports also show you gaps in your setup. <span class="src">[lm] [lh]</span></li>
+  </ul>
   <h3>Cloud runs</h3>
   <p>Write each cloud task as a self-contained ticket: what's wrong, what done looks like, how to prove it. Push first, since the VM clones your remote. Commit as you go, because idle VMs get reclaimed. Five parallel sessions use your plan limits about five times as fast. <span class="src">[c]</span></p>
+  <p>Make one cloud environment per project. It has four settings: <span class="src">[lh]</span></p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Setting</th><th>What goes in it</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Setting"><b>Network access</b></td><td data-l="What">None, Limited (default) or Full. Limited allows package registries and GitHub, plus the domains you add.</td></tr>
+    <tr><td data-l="Setting"><b>Setup script</b></td><td data-l="What">Tools the machine lacks. Runs before Claude starts; cached only if it takes under about five minutes. Check its output the first time.</td></tr>
+    <tr><td data-l="Setting"><b>Environment variables</b></td><td data-l="What">Config and <em>test</em> values. Claude can read them, so no real secrets.</td></tr>
+    <tr><td data-l="Setting"><b>Network secrets</b></td><td data-l="What">Real API keys. The key is added after the request leaves the machine, so Claude uses it without seeing it.</td></tr>
+   </tbody>
+  </table></div>
+  <p>The machine is disposable; what leaves it isn't. Scope every key as narrowly as you can, protect the default branch before the first real task (to GitHub it's still you pushing; lesson 8), and for private code uncheck <b>Allow package managers</b> and list only the domains you need, because anyone can upload to some default hosts. Your <code>~/.claude/settings.json</code> stays on your laptop, so say in the prompt if Claude needs something outside the repo. <span class="src">[lh]</span></p>
+  <h3>One session that starts the others</h3>
+  <p>Instead of talking to eight sessions, talk to one main session that splits the work, starts a session per task and tracks what comes back. In Claude Code Projects (beta) that main session is the <b>coordinator</b> and each task a <b>thread</b>, which runs in the cloud and watches its own PR. Without Projects, run <code>claude --cloud</code> once per task and be the coordinator yourself. <span class="src">[lh]</span></p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th></th><th>Your machine</th><th>Cloud session, one repo</th><th>Project thread</th></tr></thead>
+   <tbody>
+    <tr><td data-l=""><b>Root CLAUDE.md</b></td><td data-l="Machine">Yes</td><td data-l="Cloud">Yes</td><td data-l="Thread">Yes</td></tr>
+    <tr><td data-l=""><b>Repo deny rules and hooks</b></td><td data-l="Machine">Yes</td><td data-l="Cloud">Yes</td><td data-l="Thread"><b>No</b></td></tr>
+    <tr><td data-l=""><b>Repo skills</b></td><td data-l="Machine">Yes</td><td data-l="Cloud">Yes</td><td data-l="Thread">Usually</td></tr>
+    <tr><td data-l=""><b>CI on the PR</b></td><td data-l="Machine">Yes</td><td data-l="Cloud">Yes</td><td data-l="Thread">Yes</td></tr>
+   </tbody>
+  </table></div>
+  <p>Threads skip the repo's deny rules and hooks, so CI and review are what catch their mistakes. Threads start from the default branch, so merge your check script and <code>verify</code> skill first. <span class="src">[lh]</span></p>
  </div>
 </section>
 
@@ -325,6 +354,8 @@ DEAD ENDS   resend via queue</code></pre>
   <h3>Prompts to copy</h3>
   <div class="prompts">
    <div class="prompt"><p>Implement only the acceptance criteria below. Don't touch auth, billing, migrations or existing test assertions. Run lint, tests and build. If a check can't run, stop and explain why. End with the checks you ran, the remaining risks and any decision I still need to make.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>Here's what needs to happen: 1. [Task and why]. It's done when [check]. 2. [Task and why]. It's done when [check]; it needs the first one, so wait until that's merged. Propose the threads and wait for my go-ahead. Run three at a time at most, and not two that touch the same files. If one reports back without the output of the check, send it back.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>Set up a cloud environment for this repo. Install the dependencies and run the tests as they are, without changing, mocking or skipping anything, because a failure tells us what's missing. Then add only the hosts we really use, setup-script commands, environment variables with test values, and a network secret for every API that needs a real key. If you can't change the environment from here, give me the list instead.</p><button type="button" class="copy">Copy prompt</button></div>
    <div class="prompt"><p>Read-only: search the codebase and list every file that touches this feature, with one line on each. Don't edit anything.</p><button type="button" class="copy">Copy prompt</button></div>
   </div>
  </div>
@@ -412,6 +443,8 @@ const srcs=[
  ["s","The true cost of AI coding","Scott Tolinski, Syntax","../notes/youtube/The True Cost of AI Coding — Scott Tolinski, Syntax.md"],
  ["i","Multi-agent systems: when more agents help or hurt","Stanford CS329Z, Michael Ryan","../notes/Stanford_AI/06 - Multi-Agent Systems - When More Agents Help or Hurt - Stanford CS329Z Lecture 8 with Michael Ryan.md"],
  ["r","讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab","third-party summary, English translation","../notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md"],
+ ["lh","Rethinking Claude Code best practices (article)","Lydia Hallie, Anthropic, Dec 2026","../notes/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md"],
+ ["lm","Unhobbling agent harnesses","Lance Martin, Anthropic, Dec 2026","../notes/claude/blog/2026-12-08-unhobbling-agent-harnesses.md"],
  ["wbp","Claude Code best practices","Anthropic docs","https://code.claude.com/docs/en/best-practices","[web]"],
  ["wgha","Claude Code GitHub Actions","Anthropic docs","https://code.claude.com/docs/en/github-actions","[web]"],
  ["wcw","Claude Code common workflows","Anthropic docs","https://code.claude.com/docs/en/common-workflows","[web]"],

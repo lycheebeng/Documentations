@@ -55,7 +55,7 @@ A 40-turn Opus 5.5 task reads about 2.8M input tokens. Uncached that is $11.20; 
 
 ### The scaffolding is shrinking
 
-Anthropic removed over 80% of Claude Code's system prompt for newer models with no measurable loss. Old rules and rituals now cost tokens and can confuse the model. [x] [l]
+Anthropic removed over 80% of Claude Code's system prompt for newer models with no measurable loss. Old rules and rituals now cost tokens and can confuse the model. The right amount of structure moves with each model: what fitted an older one over-constrains a newer one, so the fix is often to remove a piece, not add one. [x] [l] [lm]
 
 ### Tools shape what the model can do
 
@@ -290,7 +290,7 @@ Run everything at low effort and rerun only the failures at high: ~97% solved at
 - **Compacting by habit.** Compaction "can drop the one log line that mattered". Tell it what to keep, or write state to a file and clear. [t] [p]
 - **Breaking the cache.** Changing tools, servers or the model mid-session, or putting a timestamp near the top of a prompt. [c] [w]
 - **Trimming too much.** Turning off a tool the task needs saves tokens and costs turns. [w]
-- **Old prompt rituals.** "Think step by step" and "double-check your work" add tokens; current models decide when to think and verify. Give a real check instead. [l]
+- **Old prompt rituals.** "Think step by step" and "double-check your work" add tokens; current models decide when to think and verify. Give a real check instead. [l] Anthropic measured the cost on a toy support-desk benchmark it built: each patch raised cost per ticket with no gain in accuracy. "Look the order up again after any refund" +23%, a reviewer checking every tool call +89%, "you must delegate fact-finding to the specialist" +55%, "be extra careful" +11%. [lm]
 - **Not reading the summary.** After a compaction or handoff, check what was kept before carrying on. [p]
 
 ## Where sources differ
@@ -387,6 +387,7 @@ Before you call it done
 - **[j]** [Is the agent harness dead?](../../notes/youtube/Is the Agent Harness Dead — Jediah Katz, SpaceXAI.md), Jediah Katz, SpaceXAI
 - **[r]** [LLMs for agent builders: context engineering](../../notes/Stanford_AI/12 - LLMs for Agent Builders - Context Engineering - Stanford CS329Z Lecture 2 with Michael Ryan.md), Michael Ryan, Stanford CS329Z
 - **[y]** [What are AI agents](../../notes/Stanford_AI/13 - What Are AI Agents - Agentic Systems Explained - Stanford CS329Z Lecture 1 with Diyi Yang.md), Diyi Yang, Stanford CS329Z
+- **[lm]** [Unhobbling agent harnesses](../../notes/claude/blog/2026-12-08-unhobbling-agent-harnesses.md), Lance Martin, Anthropic, Dec 2026
 - **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. [web]
 - **[wos]** [Output styles](https://code.claude.com/docs/en/output-styles), Anthropic docs. [web]
 - **[wrct]** [How AI assistance impacts the formation of coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills), Anthropic, Jan 2026. [web]

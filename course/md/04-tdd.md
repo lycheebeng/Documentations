@@ -127,7 +127,7 @@ The Terminal-Bench team calls reward hacking an arms race. Models have even expl
 
 - **Read the test changes first.** "Read the test changes more carefully than the code." And: "A green check over 200 edited tests means nothing until you have confirmed the edits were correct." [r]
 - **Say it in the prompt.** Addy's factory prompt: "Implement only the stated acceptance criteria. Do not modify authentication, billing, migrations, or existing test assertions." [y]
-- **Make tests read-only.** Lock test files and mocks so the agent can't edit them. [q]
+- **Make tests read-only.** Lock test files and mocks so the agent can't edit them. [q] How: have Claude write the acceptance tests first, on your machine, and read every one. Commit them, then add `Edit(/tests/acceptance/**)` to the `deny` list in `.claude/settings.json`. Cloud sessions don't carry your sandbox settings, so a script could still change them there: run `git diff` on that folder against your commit right before you merge. [lh] An edit-blocking hook doesn't stop `sed` either, so also run the suite in CI and require review on changes to the test folder. [at]
 - **Keep the check out of reach.** "If a change can modify the check that judges it, the check is broken." [a] CI is the wall that doesn't move. [r]
 - **Grade somewhere else.** Terminal-Bench can tear down the agent's container and grade the extracted output in a fresh one, so nothing the agent left behind can affect the grade. [b]
 - **Never loosen done.** Lauren Tan: done conditions must never be quietly loosened. Her ranking of fixes, strongest first: structure, then machine checks (lint, types, CI), then running it (tests, verification tools), then written rules. [l]
@@ -204,6 +204,12 @@ Factory built a Slack clone from a validation contract written up front. Validat
 
 Addy's GitHub auth change passed its tests, but the agent had dropped a login provider to fit the UI. In another case, a favoriting feature passed its tests and he approved it. Days later the icon didn't show the right effect on tap, and he couldn't explain how the feature worked.
 
+### 5Code and test wrong the same way [at]
+
+Asked for "10% off orders over $100", the agent reads it as "$100 or more", writes `total >= 100`, and writes a test that a $100 order gets the discount. The test passes. It only proves the code does what the agent *thought* you meant.
+
+Fix: give inputs and outputs. "A $100 order costs $100; a $101 order costs $90.90" is one line and leaves nothing to guess. Then have the agent run the test and watch it fail before writing the code: a test that has never failed may check nothing.
+
 ## Pitfalls
 
 - **Tests written after the code.** They confirm what the agent built, right or wrong. [f]
@@ -251,6 +257,8 @@ Default: either works if the tests stay green and unchanged during the refactor.
 Before changing any code, write one test that reproduces this bug through the public interface. Run it and show me the command and the failing output. Don't fix anything yet.
 
 Now make the smallest change that turns that test green. Do not modify, skip or delete any existing test or assertion. Show me the exact command you ran and its output.
+
+We're going to [the change, and why]. Before we change any code, write the tests that tell us when it's done, and put them in [folder]. Focus on what could look fine and still be wrong, like [what you're worried about]. Test real flows from the outside, so any good solution passes. I'm going to read every test, so keep the set small. Show me which ones fail today and why, then stop so I can review them.
 
 Undo your fix and rerun the new test. Confirm it goes red, then put the fix back and confirm it goes green.
 
@@ -322,6 +330,8 @@ Before you call it done
 - **[h]** [mattpocock-skills (tdd, prototype)](../github_repositories/coding-like-engineer/mattpocock-skills.md), Repo note
 - **[u]** [superpowers (test-driven-development)](../github_repositories/coding-like-engineer/superpowers.md), Repo note
 - **[v]** [agent-skills (test-driven-development, constraint-driven-development)](../github_repositories/coding-like-engineer/agent-skills.md), Repo note
+- **[lh]** [Rethinking Claude Code best practices (article)](../../notes/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md), Lydia Hallie, Anthropic, Dec 2026
+- **[at]** [Testing for coding agents](../../notes/X/AddyOsmani/2026-12-18-testing-for-coding-agents.md), Addy Osmani, Dec 2026
 - **[wosm]** [Brownfield agentic engineering](https://addyosmani.com/blog/brownfield-agentic-engineering/), Addy Osmani, Sep 2026. [web]
 
 **Gaps worth a note:** your notes describe the TDD skills only by their one-line descriptions. Saving the full `SKILL.md` files (or a hands-on TDD walkthrough) would let this lesson drop its skill-file notes. Mutation testing is only named, in [r].

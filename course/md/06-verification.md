@@ -90,11 +90,28 @@ From strongest to weakest: a deterministic result (tests exit 0, the build compi
 | Kind | Use when | Example from your notes |
 |---|---|---|
 | **End-to-end run** | Always, if you pick only one | "user adds item → checks out → sees confirmation", driven in a real browser [a] |
-| **Property test** | Logic with edge cases | round-trip `decode(encode(x)) = x`; "balance never negative"; a migration run twice = once [a] |
+| **Integration test, real services** | Code that talks to a database or another service | a real Postgres in a container catches invalid queries and missing constraints a mocked database lets through [at] |
+| **Property test** | Logic with edge cases | round-trip `decode(encode(x)) = x`; "balance never negative"; a migration run twice = once [a] [at] |
 | **Differential test** | Rewrites and migrations | Python → Rust API rewrite checked against live shadow traffic [k] |
 | **Existing independent suite** | Anything with a spec or prior suite | Bun's AOT compiler run against Bun, WebKit and Test262 suites [j] |
 | **Repeated runs** | Flaky or racy behaviour | full suite run 40 times in a row, 0 failures [c] |
 | **Formal verification** | Critical flows and algorithms | TLA+ for cross-device notifications; Lean for a virtualised list that must never flicker [l]; TLA+ catching a finish → restart race that lost a score [x] |
+
+### What an agent needs from a check
+
+A check only helps if the agent can run it alone and act on the result. Addy's five tests for one: [at]
+
+- **One step.** No manual login, no service to start by hand.
+- **A clear pass or fail.** The agent shouldn't have to interpret the output.
+- **A useful failure message.** "Expected total $40, got $45", not "Test failed".
+- **Deterministic.** If re-running can turn it green, the agent will learn to re-run.
+- **Fast enough to run many times.** A test that takes an hour only runs at the end.
+
+Type checkers, linters and builds already meet all five, so turn those on first. Then add tests for what they can't see: whether the app is correct. [at]
+
+### Integration tests: use the real thing
+
+Integration tests find the bugs that belong to no single part: a column renamed in the code but not in the migration, a date stored in one timezone and read in another, an API returning `null` where the consumer expects an empty list. Run them against real services where you can (a Postgres container, not a mocked database). Mock only what you don't control, like a payment provider, and use its test mode if it has one. [at]
 
 ### End-to-end: give the agent hands and eyes
 
@@ -103,6 +120,9 @@ The agent boots the app, drives it like a user, and reports what it saw: the Chr
 - **A feature map as rubric.** A user-facing list of features, with paths, selectors, shortcuts and expected results, tells the agent what to exercise and what "correct" looks like. [a] [l]
 - **Named verification skills at Anthropic:** `signup-flow-driver` (signup → email verify → onboarding in a headless browser, asserting state at each step), `checkout-verifier` (Stripe test cards, checks the invoice lands in the right state), `tmux-cli-driver` (CLIs that need a real terminal). Verification skills had "the most measurable impact" on output quality, worth an engineer spending a week on. [s]
 - **It takes time, and that's fine.** In Factory's Missions, most wall-clock time goes to a validator clicking through the app, not to writing code. Building a Slack clone, validation *never* passed on the first try. [f]
+- **An end-to-end test is a contract:** "don't change the test, just make this pass". The agent can rewrite the cart and swap the state library and the test still asks one thing: can a user buy a product? That makes it a good way to hand off a big change. It can still be gamed (hard-code the response, special-case the test user), so check at two points: the total on the confirmation page *and* the order in the order history. [at]
+- **Pick journeys by what you'd want to be woken up for** at night: signing up, logging in, paying, yes; changing an avatar, no. Then add how they fail: a declined payment, an item out of stock. [at]
+- **Flaky end-to-end tests are usually underinvestment.** Give every test its own seeded user and data, find buttons by their label as a user would, run the app, database and mocks locally, and wait for the confirmation message instead of sleeping two seconds. [at]
 
 ### Build the app so the agent can drive it
 
@@ -136,6 +156,8 @@ test("slugify is idempotent", () => {
   fc.assert(fc.property(fc.string(), (s) => slugify(slugify(s)) === slugify(s)));
 });
 ```
+
+**One property is rarely enough.** A cart total that always returns zero also never goes negative. Pair "total ≥ 0" with "with no coupon, total = Σ price × quantity". The agent can propose properties, but you decide which are true for your app; look first at pricing, permissions, parsing and dates. When one fails, the library shrinks it to the smallest case ("no items, 1 cent coupon") that you can hand straight to the agent. [at]
 
 ### Differential tests: the old system is the oracle
 
@@ -218,6 +240,18 @@ A **high-effort** run (~33 min) reviewed its own draft adversarially, read the p
 
 In a multi-hour session you can't review every line. Pass/fail checkpoints (tests, builds, screenshots) catch the regression mid-flight instead of at the end.
 
+### 5Have Claude build the end-to-end suite [at]
+
+1. Find the critical user journeys in the codebase.
+2. You check the list. This step matters most: code shows what the app can do, not what the business cares about.
+3. Set up the framework (Playwright is a good default).
+4. Make one journey pass with seeded data and a one-line command. Pick a complex one, like checkout, so login, seeding and third-party services get solved at once, and read that test closely: it's the pattern for the rest.
+5. Add the other journeys one at a time. When a new test fails, ask whether the test or the app is wrong before anything changes. Break each feature on purpose to see its test fail.
+6. Run in a real browser, finding things by label.
+7. Put the command in `CLAUDE.md`, then add a hook that stops edits to tests and one that runs them when Claude finishes.
+
+The edit-blocking hook only covers Claude's edit tools; `sed` still changes a test file. So also run the suite in CI and require review on PRs that touch the e2e folder.
+
 ## Keeping your verifiers honest
 
 Second read: skip this on your first pass and come back after the capstone.
@@ -250,7 +284,7 @@ A candidate rule must appear in ≥2 PRs and be visible from a diff; three agent
 
 ### Flaky tests
 
-No skipping, sleeps or retry-until-green. If the root cause can't be found, delete the test and write down why.
+No skipping, sleeps or retry-until-green. If the root cause can't be found, delete the test and write down why. Agents can't tell a flake from a real bug, so treat every flake as a bug. [at]
 
 ## Pitfalls
 
@@ -293,7 +327,7 @@ Default (Addy): skip reading only where an automatic check covers the behaviour;
 ## In Claude Code
 
 - **The single most useful line in `CLAUDE.md`** is the exact command that verifies a change. [m]
-- **`verify` skill.** Put it in `.claude/skills/verify/SKILL.md`, as close to the code as you can. Template from the notes [g], then have Claude run it several times and fix anything flaky:
+- **`verify` skill.** The built-in `/verify` works without setup and writes this skill for you if the repo has none. [lh] Put it in `.claude/skills/verify/SKILL.md`, as close to the code as you can. Template from the notes [g], then have Claude run it several times and fix anything flaky:
 
 ```
 ---
@@ -308,11 +342,33 @@ description: Run the web app and exercise a change end to end. Use before commit
 ```
 
 - **Browser verification:** the Claude in Chrome extension; for mobile, an iOS/Android MCP.
-- **Enforce cheap checks:** a hook that runs tests when Claude finishes, or `/goal` with a passing test suite. [a]
+- **Enforce cheap checks:** a hook that runs tests when Claude finishes, or `/goal` with a passing test suite. [a] A prompt or a `CLAUDE.md` line can be lost after compaction; a hook can't. Script below. [lh]
 - **Evidence in the PR.** Matt Pocock's `PR` skill attaches screenshots and scores "merge danger" by blast radius and one-way vs. two-way doors. [p]
 - **Heavy proof in the cloud.** `claude --cloud` sessions don't tie up your machine, so ask for more: run the suite 200 times, bisect across 50 commits. [c]
 - **Fresh-context review.** A separate Claude session (not the author) plus verification agents review every PR; human review is tiered by risk: 0 people for docs, 1 for normal changes, 2 for risky ones. [h]
 - **Skills you have installed:** `superpowers:verification-before-completion`, `agent-skills:browser-testing-with-devtools`, `mattpocock-skills:diagnosing-bugs`, `superpowers:systematic-debugging`.
+
+### A Stop hook that won't let Claude finish red
+
+Register a `Stop` hook in the repo's `.claude/settings.json` that runs `.claude/hooks/on-stop.sh`. The script's exit code decides what happens: [lh]
+
+| Exit code | What happens |
+|---|---|
+| **0** | The check passed; Claude stops. |
+| **2** | The check failed; Claude reads stderr and keeps working. |
+| **1 or anything else** | Claude Code assumes the *hook* broke, shows an error and lets Claude finish. A failing test usually exits 1, so a naive hook lets red code through. |
+
+```
+#!/bin/bash
+# .claude/hooks/on-stop.sh  (put your test, build and lint commands in scripts/check.sh)
+[ "$CLAUDE_CODE_REMOTE" = "true" ] || exit 0   # cloud sessions only
+cd "$CLAUDE_PROJECT_DIR" || exit 2
+bash scripts/check.sh >&2 && exit 0         # checks pass: Claude may stop
+echo "Checks failed"
+exit 2                                         # send Claude back with the output
+```
+
+It runs only in the cloud because hooks run outside the sandbox: locally your tests could reach everything. Have the script give up after three tries so a check that can never pass doesn't hold a session for hours. That lets failing code through, so run the checks once more before you merge. Check it loaded with `/hooks`; debug with `claude --debug`. [lh]
 
 ### Prompts to copy
 
@@ -389,6 +445,8 @@ Before you call a change done
 - **[r]** [讓 AI 值得放手 (Making AI worth letting go): Lauren Tan's method, compiled by Cab](../../notes/X/Lauren/2026-11-18-lauren-tan-let-ai-work.md), third-party summary, English translation
 - **[x]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
 - **[y]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
+- **[lh]** [Rethinking Claude Code best practices (article)](../../notes/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md), Lydia Hallie, Anthropic, Dec 2026
+- **[at]** [Testing for coding agents](../../notes/X/AddyOsmani/2026-12-18-testing-for-coding-agents.md), Addy Osmani, Dec 2026
 - **[fv]** [App verification setup checklist](../../notes/field-notes/app-verification-setup-checklist.md), your field notes, Dec 2026
 - **[ft]** [TLA+: checking every order of events](../../notes/field-notes/tla-plus.md), your field notes, Dec 2026. Its TLA+ sample has not been run in TLC
 - **[fd]** [Dynamic workflows in Claude Code](../../notes/field-notes/dynamic-workflows.md), your field notes, Dec 2026
