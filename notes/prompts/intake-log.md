@@ -1,0 +1,7 @@
+# Prompt intake log
+
+One line per note checked by the `prompt-intake` skill (`.github/skills/prompt-intake/SKILL.md`), run by `.github/workflows/prompt-intake.yml` on every push to main that adds notes.
+
+2026-12-19  all 115 notes in notes/  first full scan, ~90 candidates; see suggested-prompts.md "What was filtered out"
+2026-12-19  notes/X/AddyOsmani/2026-12-18-testing-for-coding-agents.md  found 2, added 1 (10) | dropped: "$100 order should cost $100, $101 → $90.90" is an example of a spec, not a prompt
+2026-12-19  sweep of all notes for prose prompts (no new notes since last run)  found 3, added 1 (4) | added: notes/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md issue-to-draft-PR loop | dropped: notes/claude/blog/2026-07-24-the-new-rules-of-context-engineering-for-claude-5-generation-models.md two system-prompt lines quoted as then/now examples; notes/claude/blog/2026-09-28-building-with-claude-sonnet-5-5.md verify-before-done system-prompt text for API builders, not a user prompt
