@@ -1,5 +1,5 @@
 # Checks the GitHub star lists twice a week; new repos get notes written by Claude
-# and are committed straight to main. GitHub has no "starred into a list" event, so it polls.
+# and arrive as a pull request. GitHub has no "starred into a list" event, so it polls.
 name: Sync star lists
 
 on:
@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: sync-star-lists
@@ -34,11 +35,14 @@ jobs:
           GH_TOKEN: ${{ secrets.STAR_LISTS_PAT }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
-      - name: Commit to main (only if something changed)
-        run: |
-          git add github_repositories
-          git diff --cached --quiet && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Sync star list notes" -m "See github_repositories/sync-report.md for the list."
-          git push origin HEAD:main
+      - name: Open pull request (only if something changed)
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: star-list-sync
+          delete-branch: true
+          commit-message: "Sync star list notes"
+          title: "Star list sync"
+          body: |
+            New or removed repos in the GitHub star lists.
+            See `github_repositories/sync-report.md` for the list.
+          add-paths: github_repositories/**
