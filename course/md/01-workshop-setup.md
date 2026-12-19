@@ -282,7 +282,7 @@ In `~/.claude/settings.json`: commands still go through your rules and the class
 
 ### The lethal trifecta
 
-Simon Willison's test: an agent can be turned against you when it has all three of **private data**, ** untrusted content** and ** a way to send data out**. Any text the model reads can carry instructions, so remove one leg. [wwil] OWASP's Top 10 for agentic applications ranks agent goal hijack first. [wowa]
+Simon Willison's test: an agent can be turned against you when it has all three of **private data**, **untrusted content** and **a way to send data out**. Any text the model reads can carry instructions, so remove one leg. [wwil] OWASP's Top 10 for agentic applications ranks agent goal hijack first. [wowa]
 
 **Untrusted content** is anything you didn't write: issues, PR comments, web pages, dependency READMEs, MCP tool output, and third-party skills and plugins.
 
@@ -478,7 +478,7 @@ Claude Code has seven ways to steer it. Each differs in when it loads, whether i
 
 - **CLAUDE.md:** under 200 lines. In monorepos, give each team a subdirectory `CLAUDE.md`; developers can skip other teams' files with `claudeMdExcludes`. Org-wide policy can be deployed as a managed `CLAUDE.md` via MDM. [s]
 - **Skills** live in `.claude/skills/<name>/SKILL.md`. Add `disable-model-invocation: true` for a skill only you should trigger. Persistent skill data can go in `${CLAUDE_PLUGIN_DATA}`. [k] [w]
-- **Hooks** are registered in `settings.json`, managed settings, or skill/agent frontmatter. A `PreToolUse` hook can inspect any tool call and exit with code ** 2** to deny it. Exit code 1 is read as a broken hook, so Claude carries on and finishes; turn a failing check into exit 2 with the output on stderr (full Stop-hook script in lesson 6). [s] [y] [lh]
+- **Hooks** are registered in `settings.json`, managed settings, or skill/agent frontmatter. A `PreToolUse` hook can inspect any tool call and exit with code **2** to deny it. Exit code 1 is read as a broken hook, so Claude carries on and finishes; turn a failing check into exit 2 with the output on stderr (full Stop-hook script in lesson 6). [s] [y] [lh]
 - **Permissions:** commit deny rules for irreversible actions (reading `.env` or keys, force-push). Auto mode can be configured in plain English with trusted repos, buckets and domains. Enable the sandbox so deny rules also apply to child processes. [y]
 - **Subagents** are markdown files in `.claude/agents/`; they can nest up to five levels deep. [s]
 - **Auto memory** replaced the old `#` hotkey. Toggle it in `/memory`, per project with `{ "autoMemoryEnabled": false }` in `.claude/settings.json`, or with `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`. See what's loaded with `/context all`. [c] [n]

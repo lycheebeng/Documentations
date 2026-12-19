@@ -76,9 +76,9 @@ Before writing a spec, find what you don't know. Thariq sorts unknowns into four
 | Unknown | What it means | Technique |
 |---|---|---|
 | **Known knowns** | What's already in your prompt | Just write it down |
-| **Known unknowns** | Questions you know you haven't answered | ** Interview**: the agent asks, you answer |
-| **Unknown knowns** | So obvious you'd never write it, but you'd recognise it | ** Brainstorm and prototype**: react to options |
-| **Unknown unknowns** | Things you haven't considered at all | ** Blind spot pass**: the agent teaches you the territory |
+| **Known unknowns** | Questions you know you haven't answered | **Interview**: the agent asks, you answer |
+| **Unknown knowns** | So obvious you'd never write it, but you'd recognise it | **Brainstorm and prototype**: react to options |
+| **Unknown unknowns** | Things you haven't considered at all | **Blind spot pass**: the agent teaches you the territory |
 
 ### The interview (grilling)
 
@@ -195,7 +195,7 @@ Grove's call to action: start your next AI feature with a written spec, define t
 
 ### A template, assembled from your notes
 
-Your workflow note says the spec (a PRD) holds the **destination, user stories and implementation notes**. [w] Addy's brief adds ** why, constraints, out of scope and the check**. [m] Grove adds ** numbered clauses with hard examples**; Factory adds ** assertions written before code**. [g] [f] Put together:
+Your workflow note says the spec (a PRD) holds the **destination, user stories and implementation notes**. [w] Addy's brief adds **why, constraints, out of scope and the check**. [m] Grove adds **numbered clauses with hard examples**; Factory adds **assertions written before code**. [g] [f] Put together:
 
 ```
 # Spec: <feature>
@@ -305,7 +305,7 @@ Grill (done when goal, scope and edge cases are confirmed) → Spec (PRD file, d
 
 ### 6Two specs, reviewed by humans [l]
 
-At Warp, an agent writes a **product spec** (the product invariants) and a ** tech spec** (architecture and code shape). Humans review both before cloud agents write any code.
+At Warp, an agent writes a **product spec** (the product invariants) and a **tech spec** (architecture and code shape). Humans review both before cloud agents write any code.
 
 ## Pitfalls
 

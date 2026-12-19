@@ -144,7 +144,7 @@ Print the standings each round. Or stop after 25 turns.
 
 ### Property tests: let a library find the edge cases
 
-You state something that must always hold, and a library (fast-check for JS/TS, Hypothesis for Python, proptest for Rust) throws thousands of generated inputs at it, unbiased by the agent's assumptions. Four properties almost every project has: **round-trip**, ** invariants** (balance ≥ 0), ** idempotency** (twice = once), ** equivalence** (fast version = simple correct version). [a]
+You state something that must always hold, and a library (fast-check for JS/TS, Hypothesis for Python, proptest for Rust) throws thousands of generated inputs at it, unbiased by the agent's assumptions. Four properties almost every project has: **round-trip**, **invariants** (balance ≥ 0), **idempotency** (twice = once), **equivalence** (fast version = simple correct version). [a]
 
 ```
 // Example code written for this lesson (fast-check + Vitest)

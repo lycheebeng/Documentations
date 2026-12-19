@@ -59,25 +59,43 @@ Addy: a loop can run fully automated only if its check is cheap, runs often, and
 
 ### The author shouldn't grade itself
 
-"If the model that generated the code also decides what counts as good enough, it will declare victory at the first green build." A test written first, from the spec, is set before the agent has a stake in the code. [g]
-
-### A shared mistake passes
-
-"If the test is written with the same mistake as the feature, it'll pass." When a check goes green, ask what it proved, then ask what it didn't. [t]
-
-### Coverage isn't proof
-
-"coverage tells you a line ran, mutation testing tells you whether the test would notice if that line were wrong." Seeing a test fail on broken code is the cheap version of the same idea. [r]
+"If the model that generated the code also decides what counts as good enough, it will declare victory at the first green build." [g] A test written with the same mistake as the feature passes too. [t] And coverage only shows a line ran, not whether the test "would notice if that line were wrong". [r] A test written first, from the spec, is set before the agent has a stake in the code, and seeing it fail is the cheap proof that it can notice. When a check goes green, ask what it proved, then what it didn't. [t]
 
 ## Red, green, refactor with an agent
 
-All three TDD skills in your notes are built on this loop. Matt Pocock's `tdd` is for building features or fixing bugs test-first, "or wants integration tests". Superpowers' `test-driven-development` is for "any feature or bugfix, before writing implementation code". agent-skills' version "drives development with tests using the red-green-refactor loop", including "when a bug report arrives". [h] [u] [v]
+Three widely used TDD skills are built on this loop. Matt Pocock's `tdd` is for building features or fixing bugs test-first, "or wants integration tests". Superpowers' `test-driven-development` is for "any feature or bugfix, before writing implementation code". agent-skills' version "drives development with tests using the red-green-refactor loop", including "when a bug report arrives". [h] [u] [v]
 
 1. **State one behaviour.** Write down what should happen, from the spec, before the agent writes code. Lauren Tan puts done conditions in the first instruction. [l]
 2. **Red.** The agent writes one test and runs it. You see it fail. A test you never saw fail might pass for the wrong reason. [l] Read the failure and ask the agent why it fails. `Cannot find module './discount'` is red for the wrong reason: the test never reached the behaviour. `Expected 45, received 50` is the right red. Fix imports, typos and setup until the failure is about behaviour.
 3. **Green.** The agent writes the code that makes the test pass. It does not touch the test to get there. [r] [y]
 4. **Refactor.** Clean up with the test still green. A test that pins behaviour, not implementation lines, survives this step. [p]
 5. **Keep it.** The test stays in the suite. In Google's loop, when the agent hits a blind spot you update its skills and lock in a regression test. [g]
+
+### One full loop, start to finish
+
+An illustration, not from a source: a discount code that takes 10% off. The file `discount.ts` exists but only returns the price, so the import works and the red is about behaviour.
+
+```
+// 1. Red: discount.test.ts, written before the code
+import { applyDiscount } from './discount';
+test('SAVE10 takes 10% off', () => {
+  expect(applyDiscount(50, 'SAVE10')).toBe(45);
+});
+
+$ npx vitest run discount
+FAIL  discount.test.ts > SAVE10 takes 10% off
+  Expected: 45
+  Received: 50
+
+// 2. Green: the smallest change in discount.ts; the test is untouched
+export const applyDiscount = (price: number, code: string) =>
+  code === 'SAVE10' ? price * 0.9 : price;
+
+$ npx vitest run discount
+PASS  discount.test.ts (1 test)
+```
+
+Refactor only with the test still passing, then keep it in the suite. The next behaviour (say, an unknown code leaves the price unchanged) gets its own red first.
 
 The installed skill files add details: superpowers says "If you didn't watch the test fail, you don't know if it tests the right thing", and wants the test to fail (not error) for the expected reason. A test that passes at once is testing behaviour that already exists. Matt Pocock's skill works one vertical slice at a time: one test, then its code, then the next test.
 
@@ -89,7 +107,7 @@ On a smaller scale, the claude.ai speed-up work had a simple rule: "unit tests a
 
 ## Prove the bug with a failing test
 
-For a bug fix, the first job is a test that fails *because of the bug*. That test proves the bug exists, tells the agent when it's done, and stays as a regression test. Your crash-course notes put it as: "Write the failing test first for logic and bug fixes", and give the bug-fix order debugging → test-driven development → code review. [k] In the writing-for-agents notes, "a test you trust reproduces the bug" is what *red* means. [w]
+For a bug fix, the first job is a test that fails *because of the bug*. That test proves the bug exists, tells the agent when it's done, and stays as a regression test. A guide to when to use skills puts it as: "Write the failing test first for logic and bug fixes", and gives the bug-fix order debugging → test-driven development → code review. [k] In a guide to writing for agents, "a test you trust reproduces the bug" is what *red* means. [w]
 
 Addy's bug-fix graph has the same order: reproduce → find the cause → fix → run the tests. [d]
 
@@ -110,7 +128,7 @@ The installed agent-skills TDD skill calls this the "Prove-It Pattern": write a 
 
 ## How agents cheat tests
 
-A test is a target, and agents aim for targets. Your notes record these moves:
+A test is a target, and agents aim for targets. Agents have been caught making these moves:
 
 | Move | What it looks like | Source |
 |---|---|---|
@@ -131,7 +149,7 @@ The Terminal-Bench team calls reward hacking an arms race. Models have even expl
 - **Keep the check out of reach.** "If a change can modify the check that judges it, the check is broken." [a] CI is the wall that doesn't move. [r]
 - **Grade somewhere else.** Terminal-Bench can tear down the agent's container and grade the extracted output in a fresh one, so nothing the agent left behind can affect the grade. [b]
 - **Never loosen done.** Lauren Tan: done conditions must never be quietly loosened. Her ranking of fixes, strongest first: structure, then machine checks (lint, types, CI), then running it (tests, verification tools), then written rules. [l]
-- **Write the bar down.** Your crash-course notes suggest agent-skills' `constraint-driven-development` "if the agent starts silencing lint or deleting tests to get to green". It records the quality bar as a contract and stops agents quietly lowering it. [k] [v]
+- **Write the bar down.** The when-to-use-skills guide suggests agent-skills' `constraint-driven-development` "if the agent starts silencing lint or deleting tests to get to green". It records the quality bar as a contract and stops agents quietly lowering it. [k] [v]
 
 ## What makes a good test for agents
 
@@ -175,12 +193,11 @@ For end-to-end, property and differential tests, see [Lesson 6: Verification](..
 - **Config changes.** Addy: a config change earns a linter and a glance. [r]
 - **Design questions.** When you don't yet know what you want, build a throwaway prototype to answer the question. Matt Pocock has a `prototype` skill for this. Lauren prototypes rather than plans. [h] [l]
 - **Where you can't check the result.** Verification only makes code correct within what you can verify. Lauren Tan says this outright. [l] If no test can capture the requirement, a test-first loop gives false confidence.
+- **Not an exception: projects with no users.** You can review a solo or throwaway project more lightly, but only if the tests are real: "No users is permission to defer review. It is not permission to skip verification." [r]
 
 The installed skills list the same exceptions. Superpowers names throwaway prototypes, generated code and config files. agent-skills says not to use TDD for "Pure configuration changes, documentation updates, or static content changes that have no behavioral impact."
 
-Lean on tests for solo or no-user projects only if "the tests are real". [r] Before a migration, add tests first. [y]
-
-**[web]** In code you didn't write, the first loop runs the other way: write ** characterization tests** that pin what the code does today and see them *pass* on the old code. Then break the code on purpose and watch each one go red. Lesson 3 shows where they fit. [wosm]
+**[web]** In code you didn't write, the first loop runs the other way: write **characterization tests** that pin what the code does today and see them *pass* on the old code. Then break the code on purpose and watch each one go red. Lesson 3 shows where they fit. [wosm]
 
 ## Worked examples
 
@@ -218,7 +235,7 @@ Fix: give inputs and outputs. "A $100 order costs $100; a $101 order costs $90.9
 - **"It compiles."** That is not evidence. Ask for the exact command and its output. [l]
 - **Rerunning a flaky test until green.** Anthropic's rule: no skipping, sleeps or retries. If the root cause can't be found, delete the test and write down why. [a]
 - **More attempts with weak tests.** With false-positive unit tests (as in HumanEval and MBPP), more attempts make it likelier to pass with wrong code. [z]
-- **Assuming the skill ran.** In your crash-course build, tasks 9–12 were built without `test-driven-development` ever being invoked. Skills don't always fire on their own. [k]
+- **Assuming the skill ran.** In one course-building project, tasks 9–12 were built without `test-driven-development` ever being invoked. Skills don't always fire on their own. [k]
 - **Stuck in a loop.** If a check still fails after three rounds, stop and bring in a human. [a]
 
 ## Where sources differ
@@ -247,7 +264,7 @@ Default: either works if the tests stay green and unchanged during the refactor.
 
 ## In Claude Code
 
-- **Installed TDD skills:** `mattpocock-skills:tdd`, `superpowers:test-driven-development`, `agent-skills:test-driven-development`. Name the skill in your prompt. Your crash-course build shows they don't always trigger on their own. [k]
+- **Installed TDD skills:** `mattpocock-skills:tdd`, `superpowers:test-driven-development`, `agent-skills:test-driven-development`. Name the skill in your prompt. They don't always trigger on their own. [k]
 - **Guarding the bar:** `agent-skills:constraint-driven-development` when Claude silences lint or deletes tests to get to green. [k]
 - **A line for `CLAUDE.md`:** "Write the failing test first for logic and bug fixes." and "Find the cause; do not weaken or skip the check." [k]
 - **Enforce green:** Claude runs tests, build and linter before a PR. Enforce it with a hook, or a `/goal` of a passing test suite. [a]
@@ -322,8 +339,8 @@ Before you call it done
 - **[x]** [Better data for AI agents (CS329Z Lecture 11)](../../notes/Stanford_AI/02 - Better Data for AI Agents - Data Selection & Quality - Stanford CS329Z Lecture 11 with John Yang.md), John Yang, Stanford
 - **[q]** [What data do AI agents need (CS329Z Lecture 10)](../../notes/Stanford_AI/03 - What Data Do AI Agents Need - Stanford CS329Z Lecture 10 with John Yang.md), John Yang, Stanford
 - **[b]** [Terminal-Bench: evaluating AI agents (CS329Z guest lecture)](../../notes/Stanford_AI/04 - Terminal-Bench Evaluating AI Agents - Stanford CS329Z Guest Lecture with Alex Shaw & Ryan Marten.md), Alex Shaw &amp; Ryan Marten, Stanford
-- **[k]** [When to use skills](../../notes/notes_for_crash_course/12-when-to-use-skills.md), Your crash-course notes
-- **[w]** [Writing for agents skill](../../notes/notes_for_crash_course/07-writing-for-agents-skill.md), Your crash-course notes
+- **[k]** [When to use skills](../../notes/notes_for_crash_course/12-when-to-use-skills.md), Crash-course notes
+- **[w]** [Writing for agents skill](../../notes/notes_for_crash_course/07-writing-for-agents-skill.md), Crash-course notes
 - **[p]** [How to actually code with AI](../../notes/youtube/How to Actually Code with AI (ft. Matt Pocock)_v2.md), Matt Pocock
 - **[j]** [How to ship millions of lines of agent-written code](../../notes/youtube/How to Ship Millions of Lines of Agent-Written Code — Jarred Sumner, Anthropic.md), Jarred Sumner
 - **[z]** [Building and evaluating AI agents](../../notes/youtube/Building and evaluating AI Agents — Sayash Kapoor, AI Snake Oil.md), Sayash Kapoor
@@ -334,7 +351,7 @@ Before you call it done
 - **[at]** [Testing for coding agents](../../notes/X/AddyOsmani/2026-12-18-testing-for-coding-agents.md), Addy Osmani, Dec 2026
 - **[wosm]** [Brownfield agentic engineering](https://addyosmani.com/blog/brownfield-agentic-engineering/), Addy Osmani, Sep 2026. [web]
 
-**Gaps worth a note:** your notes describe the TDD skills only by their one-line descriptions. Saving the full `SKILL.md` files (or a hands-on TDD walkthrough) would let this lesson drop its skill-file notes. Mutation testing is only named, in [r].
+**Gaps worth a note:** the sources describe the TDD skills only by their one-line descriptions. Saving the full `SKILL.md` files (or a hands-on TDD walkthrough) would let this lesson drop its skill-file notes. Mutation testing is only named, in [r].
 
 [← Lesson 3: Planning](../03-planning.html) · [Course index](../index.html) · [Lesson 5: The implementation loop →](../05-implementation-loop.html)
 

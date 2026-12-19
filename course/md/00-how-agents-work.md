@@ -87,14 +87,14 @@ Each trip round the loop is one API request, and each request resends the whole 
 
 ### Five parts in one trace
 
-Stanford's agents lecture takes a ReAct trace for "put a pepper shaker in a jar" and splits it into five parts: **the LLM core**, ** planning and reasoning**, ** memory** (the trace so far), ** tool calls / actions**, and ** observations** from the environment. [y]
+Stanford's agents lecture takes a ReAct trace for "put a pepper shaker in a jar" and splits it into five parts: **the LLM core**, **planning and reasoning**, **memory** (the trace so far), **tool calls / actions**, and **observations** from the environment. [y]
 
 - **Why the loop beats one big answer.** On HotpotQA, ReAct (think → act → observe) had 0 hallucinated reasoning traces; Chain-of-Thought alone had 56. Looking things up grounds the reasoning. [y]
 - **Workflow or agent?** A workflow runs fixed steps; an agent picks its own path. Prefer a workflow when the steps are known and predictability matters. AlphaCode 2 is a fixed workflow and still beat about 87% of human competitors. [y]
 
 ## Harness vs model
 
-The **model** is a function: text in, text out. It has no memory between requests and its weights never change while you use it. The ** harness** is the program around it. It keeps the history, builds each request, runs tools, reads instruction files and stores session logs. [h]
+The **model** is a function: text in, text out. It has no memory between requests and its weights never change while you use it. The **harness** is the program around it. It keeps the history, builds each request, runs tools, reads instruction files and stores session logs. [h]
 
 > "The model is like a brilliant expert with no memory: every time, you hand them the complete file and they answer from it. The harness is the assistant who keeps that file up to date." [h]
 
@@ -107,7 +107,7 @@ The **model** is a function: text in, text out. It has no memory between request
 
 ### Two layers of a harness
 
-Jediah Katz (ex-Cursor) splits the harness into the **runtime** (where the loop runs and how resumable state is stored, ordinary software engineering) and the ** context and orchestration layer** (model routing, prompts, tools, compaction: the "wild west"). [j]
+Jediah Katz (ex-Cursor) splits the harness into the **runtime** (where the loop runs and how resumable state is stored, ordinary software engineering) and the **context and orchestration layer** (model routing, prompts, tools, compaction: the "wild west"). [j]
 
 - **The data flywheel.** Harnesses make harder tasks possible → people attempt them → labs get the data → models learn the skill → harnesses delete the scaffolding. Cursor deleted its edit-application models; Anthropic cut Claude Code's system prompt. [j]
 - **What models can't absorb:** a runtime that survives a sleeping laptop, scoped permissions and spend limits, and cost and latency (cache hit rate, token efficiency, model mix). [j]
@@ -128,7 +128,7 @@ Switching *is* right when the task needs more reasoning, a bigger context, a mis
 
 ### Which layer is broken?
 
-Mori splits an agent system into three layers: the **harness** (the space it works in: tools, memory, walls), the ** loop** (how long it keeps trying, and the check that says done) and the ** graph** (the route work follows across steps). Before changing anything, find the first symptom from the top of this list. That is your next fix, not the one below it. [mo]
+Mori splits an agent system into three layers: the **harness** (the space it works in: tools, memory, walls), the **loop** (how long it keeps trying, and the check that says done) and the **graph** (the route work follows across steps). Before changing anything, find the first symptom from the top of this list. That is your next fix, not the one below it. [mo]
 
 | Symptom | Fix the |
 |---|---|
@@ -156,7 +156,7 @@ The context window is everything the model sees in one request. "Tokens in the c
 
 ### Context rot: the smart zone and the dumb zone
 
-Models do worse as the window fills, even when the answer is in there. The phase-boundary notes call the early part of a session the **smart zone** and the late part the ** dumb zone**; there is no exact cutoff. [p] On OOLONG, accuracy fell from about 90–100% on short contexts to about 10% on long ones. [r]
+Models do worse as the window fills, even when the answer is in there. The phase-boundary notes call the early part of a session the **smart zone** and the late part the **dumb zone**; there is no exact cutoff. [p] On OOLONG, accuracy fell from about 90–100% on short contexts to about 10% on long ones. [r]
 
 **[web]** With 1M-token windows and auto-compaction, running out of room is now rare. Anthropic's 2026 best-practices page lists "manage the context window aggressively" among things you can stop doing. Keep the smart-zone idea, but clear between tasks for focus and cost, not because the window is full. [wbp]
 
@@ -195,10 +195,10 @@ Because every request resends the same beginning, the provider caches it. A cach
 
 A task runs in phases, for example grilling → implementation → QA → human review. Between phases you choose what happens to the context. Ask these in order and take the first yes. [p]
 
-1. **Can you continue?** Still in the smart zone and the context helps the next phase → ** continue**.
-2. **Is the context disposable?** Everything that matters is in files or commits → ** clear**. Cheapest option.
-3. **Does the work need to move?** To another tool, another directory or repo, or a colleague → ** handoff** file.
-4. **Can it run unattended?** Exploration, log reading, a side task → ** subagent**, which gets its own window and returns a short result.
+1. **Can you continue?** Still in the smart zone and the context helps the next phase → **continue**.
+2. **Is the context disposable?** Everything that matters is in files or commits → **clear**. Cheapest option.
+3. **Does the work need to move?** To another tool, another directory or repo, or a colleague → **handoff** file.
+4. **Can it run unattended?** Exploration, log reading, a side task → **subagent**, which gets its own window and returns a short result.
 5. **Otherwise → compact.** The lossy default. [p]
 
 - **The order is deliberate.** It starts with options that lose nothing. [p]
@@ -214,7 +214,7 @@ A task runs in phases, for example grilling → implementation → QA → human 
 
 ### What a task costs
 
-A task is a loop, so its cost comes from four things: **how many turns**, ** how much is cached**, ** how many output tokens** (5× the input price; thinking counts as output), and ** which model**. [t]
+A task is a loop, so its cost comes from four things: **how many turns**, **how much is cached**, **how many output tokens** (5× the input price; thinking counts as output), and **which model**. [t]
 
 - **Turns.** A context growing from 20K to 120K over 40 turns averages ~70K, so ~2.8M input tokens: about $1.62 at 90% cached. Finishing in 25 turns: ~1.75M tokens, about $1.02. [t]
 - **Output.** One output token costs 100× a cache read. 60K output tokens on Opus 5.5 is $1.20. [t]
@@ -239,7 +239,7 @@ Effort sets roughly how much compute the model spends: low, medium, high, xhigh 
 
 Prices and roles from [m], Nov 2026. All four have a 1M-token context.
 
-When the model isn't good enough, in this order: **1.** make sure it can verify its own work; ** 2.** raise effort one level; ** 3.** move to the next model up at a lower effort. [m] On SWE-bench Pro, medium scores ~2.5 points below high for ~70% of the cost. [m]
+When the model isn't good enough, in this order: **1.** make sure it can verify its own work; **2.** raise effort one level; **3.** move to the next model up at a lower effort. [m] On SWE-bench Pro, medium scores ~2.5 points below high for ~70% of the cost. [m]
 
 ## Seeing like an agent
 

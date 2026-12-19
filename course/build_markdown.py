@@ -97,7 +97,7 @@ def convert(html):
     if srcs:
         lines = "\n".join(f"- **[{s[0]}]** [{s[1]}]({s[3]}), {s[2]}" + (f". {s[4]}" if len(s) > 4 else "") for s in srcs)
         md = md.replace("## Sources", "## Sources\n\n" + lines, 1)
-    md = re.sub(r"\*\*([^*\n]+)\*\*(?=[A-Za-z0-9])", r"**\1** ", md)  # CSS shows a bold title as its own line
+    md = re.sub(r"\*\*([^*\s](?:[^*\n]*[^*\s])?)\*\*(?=[A-Za-z0-9])", r"**\1** ", md)  # CSS shows a bold title as its own line
     md = re.sub(r"[ \t]+\n", "\n", md)
     return md + "\n"
 

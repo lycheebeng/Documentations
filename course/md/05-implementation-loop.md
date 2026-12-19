@@ -39,7 +39,7 @@ This lesson ends with a checklist you can tick off ↓
 
 **Verdict** you can answer for it
 
-**Off course** → hit Esc and correct. ** Two failed corrections** → fresh session, better prompt. ** Corrected twice** → a line in CLAUDE.md.
+**Off course** → hit Esc and correct. **Two failed corrections** → fresh session, better prompt. **Corrected twice** → a line in CLAUDE.md.
 
 You stop being the person who prompts each step. You design the loop, set its limits, and judge what comes out. Checking the result in depth is [lesson 6](../06-verification.html).
 
@@ -129,9 +129,9 @@ What a loop doesn't fix: verification, comprehension debt and cognitive surrende
 
 ## Autonomy levels and the run contract
 
-Autonomy has two axes. **Agency** runs from suggest-and-wait, to scoped work that reports with evidence, to goal-seeking. ** Orchestration** runs from one thread, to several worktrees, to an orchestrator over a queue that manages by exception. [u]
+Autonomy has two axes. **Agency** runs from suggest-and-wait, to scoped work that reports with evidence, to goal-seeking. **Orchestration** runs from one thread, to several worktrees, to an orchestrator over a queue that manages by exception. [u]
 
-- **L0 Assist** and ** L1 Supervised action**: suggestions, then step-by-step approval. Watch for approval fatigue.
+- **L0 Assist** and **L1 Supervised action**: suggestions, then step-by-step approval. Watch for approval fatigue.
 - **L2 Scoped delegation**: a bounded task done with evidence; the "center of gravity".
 - **L3 Goal-driven**: "reduce this page's time-to-interactive below 1 second", not "make the codebase more testable".
 - **L4 Parallel delegation**: decomposition is the bottleneck; watch for false parallelism.
@@ -199,7 +199,7 @@ In a Google study cited by Stanford's lecture, single agents beat multi-agent se
 
 A loop becomes a harness, and harnesses become a factory: "It is not a bigger agent; it is an org chart made of loops." The review gate is the one expensive box. [f]
 
-**Dark** means "code ships that no human has read", like a nightly cron that fixes exactly one anti-pattern and opens one small PR. ** Lit** moves judgement upstream: "a quick read of a two-hundred-line plan" instead of two thousand lines of code. [f]
+**Dark** means "code ships that no human has read", like a nightly cron that fixes exactly one anti-pattern and opens one small PR. **Lit** moves judgement upstream: "a quick read of a two-hundred-line plan" instead of two thousand lines of code. [f]
 
 A check earns the dark when it is cheap, high-frequency, hard to fake and answers at once. Keep auth, billing and public API contracts lit. Dex Horthy ran a fully automated factory for about four months with no human reading the code, and its failures took painstaking manual debugging. Addy: "All dark, and you're stuck tearing everything down four months later." All lit, and reviews become the bottleneck. [f]
 
@@ -253,12 +253,12 @@ The machine is disposable; what leaves it isn't. Scope every key as narrowly as 
 
 ### One session that starts the others
 
-Instead of talking to eight sessions, talk to one main session that splits the work, starts a session per task and tracks what comes back. In Claude Code Projects (beta) that main session is the **coordinator** and each task a ** thread**, which runs in the cloud and watches its own PR. Without Projects, run `claude --cloud` once per task and be the coordinator yourself. [lh]
+Instead of talking to eight sessions, talk to one main session that splits the work, starts a session per task and tracks what comes back. In Claude Code Projects (beta) that main session is the **coordinator** and each task a **thread**, which runs in the cloud and watches its own PR. Without Projects, run `claude --cloud` once per task and be the coordinator yourself. [lh]
 
 |  | Your machine | Cloud session, one repo | Project thread |
 |---|---|---|---|
 | **Root CLAUDE.md** | Yes | Yes | Yes |
-| **Repo deny rules and hooks** | Yes | Yes | ** No** |
+| **Repo deny rules and hooks** | Yes | Yes | **No** |
 | **Repo skills** | Yes | Yes | Usually |
 | **CI on the PR** | Yes | Yes | Yes |
 
@@ -268,7 +268,7 @@ Threads skip the repo's deny rules and hooks, so CI and review are what catch th
 
 Effort sets how many tokens the model spends per turn on thinking, text and tool calls. Opus 5.5 has low, medium, high and xhigh, plus max for a single session. [p]
 
-**low** for mechanical work like renames; ** medium** (the default) for well-scoped daily work; ** high** when medium stalls, such as a fix that stops at one layer; ** xhigh** and ** max** only where you've measured a gain. [p]
+**low** for mechanical work like renames; **medium** (the default) for well-scoped daily work; **high** when medium stalls, such as a fix that stops at one layer; **xhigh** and **max** only where you've measured a gain. [p]
 
 Thariq's feature loop: have Claude interview you about the spec, implement at low effort, review and iterate at low, then verify and test at high. Higher effort "will get more work done but Claude will also make more assumptions on my behalf." [e]
 

@@ -18,7 +18,10 @@ def rows(html, name):
 
 def build():
     pages = sorted(p for p in HERE.glob("[0-9][0-9]-*.html"))
-    style = '<link rel="stylesheet" href="course.css">'
+    # same font links as the lessons, so this page renders in Geist too
+    style = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+             '<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">\n'
+             '<link rel="stylesheet" href="course.css">')
     items = {g: [] for g, _ in GROUPS}
     for p in pages:
         html = p.read_text(encoding="utf-8")

@@ -39,7 +39,7 @@ This lesson ends with a checklist you can tick off ↓
 
 **Climb** keep a change only if test rises
 
-**A new miss in production** → a new task. ** A task that never passes** → check the task and grader before blaming the agent.
+**A new miss in production** → a new task. **A task that never passes** → check the task and grader before blaming the agent.
 
 An eval is a spec you can run. Once you have one, a new model, prompt or skill becomes an experiment you can settle in days instead of weeks of manual testing.
 
@@ -155,7 +155,7 @@ graders:
 
 ## Grading the path vs the outcome
 
-**Outcome** grading checks the end state: tests pass, the refund is processed. ** Path** (trajectory) grading checks how it got there: the right skills and tools, in the right order.
+**Outcome** grading checks the end state: tests pass, the refund is processed. **Path** (trajectory) grading checks how it got there: the right skills and tools, in the right order.
 
 ### Default: grade the outcome
 
@@ -175,7 +175,7 @@ Scores hide how an agent passed. Read transcripts until failures seem fair. Publ
 
 ## pass@k vs pass^k, and cost
 
-**pass@k**: at least one of k tries succeeds. ** pass^k**: all k tries succeed. At k=1 they're equal. Then they split. [a]
+**pass@k**: at least one of k tries succeeds. **pass^k**: all k tries succeed. At k=1 they're equal. Then they split. [a]
 
 | Per-trial success 75% | k = 1 | k = 3 | k = 10 |
 |---|---|---|---|
@@ -184,7 +184,7 @@ Scores hide how an agent passed. Read transcripts until failures seem fair. Publ
 
 The 42% figure is the article's ((0.75)³). The other cells are plain arithmetic for this lesson.
 
-- **Use pass@k** when one success is enough: a tool where you pick the best of several drafts. ** Use pass^k** for customer-facing agents, where every user gets one try. [a]
+- **Use pass@k** when one success is enough: a tool where you pick the best of several drafts. **Use pass^k** for customer-facing agents, where every user gets one try. [a]
 - **80% is a bad product.** Kapoor: the Humane AI Pin and Rabbit R1 failed because 80% accuracy on everyday tasks like ordering food is a terrible experience. Capability is "it can"; reliability is "it does", and the goal is closer to "five nines". He calls this "a system design problem rather than just a modeling problem". [k]
 - **Some failures are useful.** Uber: "evals that pass 70%-90% of runs can be more useful than those that pass 100%", because they still tell you something when you change things. [u]
 - **Weak graders get worse with more tries.** HumanEval and MBPP contain unit tests that pass wrong code. More attempts raise the chance of passing with wrong code, which bends scaling curves down. [k]
@@ -199,7 +199,7 @@ Greg runs every case three times and looks at the spread, because a case that pa
 
 ## Hill climbing without fooling yourself
 
-Hill climbing means: make one change, re-run the eval, keep the change if the score rises. It works best on a surface that's **cheap to change** (prompts and skills, not harness code), ** attributable** (a skill's description drives its trigger rate) and has a ** clear objective** (cost at equal quality). [h]
+Hill climbing means: make one change, re-run the eval, keep the change if the score rises. It works best on a surface that's **cheap to change** (prompts and skills, not harness code), **attributable** (a skill's description drives its trigger rate) and has a **clear objective** (cost at equal quality). [h]
 
 ### How it overfits
 
@@ -285,7 +285,7 @@ Terminal-Bench tests agents on long computer tasks through a terminal. It has be
 
 ### A task is a package
 
-Their Harbor format: an **instruction**, a ** config**, an ** environment** (usually a Dockerfile), an optional ** reference solution**, and ** tests** (the verifier). Every trial runs in its own container or sandbox. [t]
+Their Harbor format: an **instruction**, a **config**, an **environment** (usually a Dockerfile), an optional **reference solution**, and **tests** (the verifier). Every trial runs in its own container or sandbox. [t]
 
 - **Instructions:** fully specified, short, natural like a real prompt, and without hints that give away the solution, such as software versions the agent should discover. [t]
 - **Environments:** real software, not mocks. One task got harder and more realistic by adding distractor files. [t]
