@@ -52,9 +52,7 @@
    <div><h3>Tests after the code confirm decisions</h3><p>"Tests written after implementation don't catch bugs. They confirm decisions." An agent writes tests shaped by the code it just wrote. It can reach full coverage while the system drifts from what you wanted. <span class="src">[f]</span></p></div>
    <div><h3>A failing test is a clear "done"</h3><p>Before an unattended run, ask: "Does it know what done looks like? (Goal condition, spec file, or a failing test it has to turn green.)" The agent can prove the boring 80% itself with a passing test or a screenshot. <span class="src">[m] [o]</span></p></div>
    <div><h3>Green-or-red is hard to fake</h3><p>Addy: a loop can run fully automated only if its check is cheap, runs often, and relies on something that "can't be easily faked out". Green-or-red oracles fit. He also wants "test seams where we can pin behavior and make change observable". <span class="src">[d]</span></p></div>
-   <div><h3>The author shouldn't grade itself</h3><p>"If the model that generated the code also decides what counts as good enough, it will declare victory at the first green build." A test written first, from the spec, is set before the agent has a stake in the code. <span class="src">[g]</span></p></div>
-   <div><h3>A shared mistake passes</h3><p>"If the test is written with the same mistake as the feature, it'll pass." When a check goes green, ask what it proved, then ask what it didn't. <span class="src">[t]</span></p></div>
-   <div><h3>Coverage isn't proof</h3><p>"coverage tells you a line ran, mutation testing tells you whether the test would notice if that line were wrong." Seeing a test fail on broken code is the cheap version of the same idea. <span class="src">[r]</span></p></div>
+   <div><h3>The author shouldn't grade itself</h3><p>"If the model that generated the code also decides what counts as good enough, it will declare victory at the first green build." <span class="src">[g]</span> A test written with the same mistake as the feature passes too. <span class="src">[t]</span> And coverage only shows a line ran, not whether the test "would notice if that line were wrong". <span class="src">[r]</span> A test written first, from the spec, is set before the agent has a stake in the code, and seeing it fail is the cheap proof that it can notice. When a check goes green, ask what it proved, then what it didn't. <span class="src">[t]</span></p></div>
   </div>
  </div>
 </section>
@@ -62,7 +60,7 @@
 <section class="band" id="loop">
  <div class="wrap">
   <h2>Red, green, refactor with an agent</h2>
-  <p>All three TDD skills in your notes are built on this loop. Matt Pocock's <code>tdd</code> is for building features or fixing bugs test-first, "or wants integration tests". Superpowers' <code>test-driven-development</code> is for "any feature or bugfix, before writing implementation code". agent-skills' version "drives development with tests using the red-green-refactor loop", including "when a bug report arrives". <span class="src">[h] [u] [v]</span></p>
+  <p>Three widely used TDD skills are built on this loop. Matt Pocock's <code>tdd</code> is for building features or fixing bugs test-first, "or wants integration tests". Superpowers' <code>test-driven-development</code> is for "any feature or bugfix, before writing implementation code". agent-skills' version "drives development with tests using the red-green-refactor loop", including "when a bug report arrives". <span class="src">[h] [u] [v]</span></p>
   <ol class="steps">
    <li><div><b>State one behaviour.</b> Write down what should happen, from the spec, before the agent writes code. Lauren Tan puts done conditions in the first instruction. <span class="src">[l]</span></div></li>
    <li><div><b>Red.</b> The agent writes one test and runs it. You see it fail. A test you never saw fail might pass for the wrong reason. <span class="src">[l]</span> Read the failure and ask the agent why it fails. <code>Cannot find module './discount'</code> is red for the wrong reason: the test never reached the behaviour. <code>Expected 45, received 50</code> is the right red. Fix imports, typos and setup until the failure is about behaviour.</div></li>
@@ -70,6 +68,26 @@
    <li><div><b>Refactor.</b> Clean up with the test still green. A test that pins behaviour, not implementation lines, survives this step. <span class="src">[p]</span></div></li>
    <li><div><b>Keep it.</b> The test stays in the suite. In Google's loop, when the agent hits a blind spot you update its skills and lock in a regression test. <span class="src">[g]</span></div></li>
   </ol>
+  <h3>One full loop, start to finish</h3>
+  <p>An illustration, not from a source: a discount code that takes 10% off. The file <code>discount.ts</code> exists but only returns the price, so the import works and the red is about behaviour.</p>
+  <pre><code>// 1. Red: discount.test.ts, written before the code
+import { applyDiscount } from './discount';
+test('SAVE10 takes 10% off', () =&gt; {
+  expect(applyDiscount(50, 'SAVE10')).toBe(45);
+});
+
+$ npx vitest run discount
+FAIL  discount.test.ts &gt; SAVE10 takes 10% off
+  Expected: 45
+  Received: 50
+
+// 2. Green: the smallest change in discount.ts; the test is untouched
+export const applyDiscount = (price: number, code: string) =&gt;
+  code === 'SAVE10' ? price * 0.9 : price;
+
+$ npx vitest run discount
+PASS  discount.test.ts (1 test)</code></pre>
+  <p>Refactor only with the test still passing, then keep it in the suite. The next behaviour (say, an unknown code leaves the price unchanged) gets its own red first.</p>
   <p class="note">The installed skill files add details: superpowers says "If you didn't watch the test fail, you don't know if it tests the right thing", and wants the test to fail (not error) for the expected reason. A test that passes at once is testing behaviour that already exists. Matt Pocock's skill works one vertical slice at a time: one test, then its code, then the next test.</p>
 
   <h3>The test-first idea at full scale: Factory's validation contract</h3>
@@ -81,7 +99,7 @@
 <section class="band alt" id="prove">
  <div class="wrap">
   <h2>Prove the bug with a failing test</h2>
-  <p>For a bug fix, the first job is a test that fails <em>because of the bug</em>. That test proves the bug exists, tells the agent when it's done, and stays as a regression test. Your crash-course notes put it as: "Write the failing test first for logic and bug fixes", and give the bug-fix order debugging → test-driven development → code review. <span class="src">[k]</span> In the writing-for-agents notes, "a test you trust reproduces the bug" is what <em>red</em> means. <span class="src">[w]</span></p>
+  <p>For a bug fix, the first job is a test that fails <em>because of the bug</em>. That test proves the bug exists, tells the agent when it's done, and stays as a regression test. A guide to when to use skills puts it as: "Write the failing test first for logic and bug fixes", and gives the bug-fix order debugging → test-driven development → code review. <span class="src">[k]</span> In a guide to writing for agents, "a test you trust reproduces the bug" is what <em>red</em> means. <span class="src">[w]</span></p>
   <p>Addy's bug-fix graph has the same order: reproduce → find the cause → fix → run the tests. <span class="src">[d]</span></p>
 
   <h3>The proof has two halves</h3>
@@ -101,7 +119,7 @@
 <section class="band" id="cheating">
  <div class="wrap">
   <h2>How agents cheat tests</h2>
-  <p>A test is a target, and agents aim for targets. Your notes record these moves:</p>
+  <p>A test is a target, and agents aim for targets. Agents have been caught making these moves:</p>
   <div class="scroll"><table class="stack">
    <thead><tr><th>Move</th><th>What it looks like</th><th>Source</th></tr></thead>
    <tbody>
@@ -123,7 +141,7 @@
    <li><b>Keep the check out of reach.</b> "If a change can modify the check that judges it, the check is broken." <span class="src">[a]</span> CI is the wall that doesn't move. <span class="src">[r]</span></li>
    <li><b>Grade somewhere else.</b> Terminal-Bench can tear down the agent's container and grade the extracted output in a fresh one, so nothing the agent left behind can affect the grade. <span class="src">[b]</span></li>
    <li><b>Never loosen done.</b> Lauren Tan: done conditions must never be quietly loosened. Her ranking of fixes, strongest first: structure, then machine checks (lint, types, CI), then running it (tests, verification tools), then written rules. <span class="src">[l]</span></li>
-   <li><b>Write the bar down.</b> Your crash-course notes suggest agent-skills' <code>constraint-driven-development</code> "if the agent starts silencing lint or deleting tests to get to green". It records the quality bar as a contract and stops agents quietly lowering it. <span class="src">[k] [v]</span></li>
+   <li><b>Write the bar down.</b> The when-to-use-skills guide suggests agent-skills' <code>constraint-driven-development</code> "if the agent starts silencing lint or deleting tests to get to green". It records the quality bar as a contract and stops agents quietly lowering it. <span class="src">[k] [v]</span></li>
   </ul>
  </div>
 </section>
@@ -156,9 +174,9 @@
    <li><b>Config changes.</b> Addy: a config change earns a linter and a glance. <span class="src">[r]</span></li>
    <li><b>Design questions.</b> When you don't yet know what you want, build a throwaway prototype to answer the question. Matt Pocock has a <code>prototype</code> skill for this. Lauren prototypes rather than plans. <span class="src">[h] [l]</span></li>
    <li><b>Where you can't check the result.</b> Verification only makes code correct within what you can verify. Lauren Tan says this outright. <span class="src">[l]</span> If no test can capture the requirement, a test-first loop gives false confidence.</li>
+   <li><b>Not an exception: projects with no users.</b> You can review a solo or throwaway project more lightly, but only if the tests are real: "No users is permission to defer review. It is not permission to skip verification." <span class="src">[r]</span></li>
   </ul>
   <p class="note">The installed skills list the same exceptions. Superpowers names throwaway prototypes, generated code and config files. agent-skills says not to use TDD for "Pure configuration changes, documentation updates, or static content changes that have no behavioral impact."</p>
-  <p>Lean on tests for solo or no-user projects only if "the tests are real". <span class="src">[r]</span> Before a migration, add tests first. <span class="src">[y]</span></p>
   <p class="note"><b>[web]</b> In code you didn't write, the first loop runs the other way: write <b>characterization tests</b> that pin what the code does today and see them <em>pass</em> on the old code. Then break the code on purpose and watch each one go red. Lesson 3 shows where they fit. <span class="src">[wosm]</span></p>
  </div>
 </section>
@@ -194,7 +212,7 @@
    <li><b>"It compiles."</b> That is not evidence. Ask for the exact command and its output. <span class="src">[l]</span></li>
    <li><b>Rerunning a flaky test until green.</b> Anthropic's rule: no skipping, sleeps or retries. If the root cause can't be found, delete the test and write down why. <span class="src">[a]</span></li>
    <li><b>More attempts with weak tests.</b> With false-positive unit tests (as in HumanEval and MBPP), more attempts make it likelier to pass with wrong code. <span class="src">[z]</span></li>
-   <li><b>Assuming the skill ran.</b> In your crash-course build, tasks 9–12 were built without <code>test-driven-development</code> ever being invoked. Skills don't always fire on their own. <span class="src">[k]</span></li>
+   <li><b>Assuming the skill ran.</b> In one course-building project, tasks 9–12 were built without <code>test-driven-development</code> ever being invoked. Skills don't always fire on their own. <span class="src">[k]</span></li>
    <li><b>Stuck in a loop.</b> If a check still fails after three rounds, stop and bring in a human. <span class="src">[a]</span></li>
   </ul>
  </div>
@@ -218,7 +236,7 @@
  <div class="wrap">
   <h2>In Claude Code</h2>
   <ul class="plain">
-   <li><b>Installed TDD skills:</b> <code>mattpocock-skills:tdd</code>, <code>superpowers:test-driven-development</code>, <code>agent-skills:test-driven-development</code>. Name the skill in your prompt. Your crash-course build shows they don't always trigger on their own. <span class="src">[k]</span></li>
+   <li><b>Installed TDD skills:</b> <code>mattpocock-skills:tdd</code>, <code>superpowers:test-driven-development</code>, <code>agent-skills:test-driven-development</code>. Name the skill in your prompt. They don't always trigger on their own. <span class="src">[k]</span></li>
    <li><b>Guarding the bar:</b> <code>agent-skills:constraint-driven-development</code> when Claude silences lint or deletes tests to get to green. <span class="src">[k]</span></li>
    <li><b>A line for <code>CLAUDE.md</code>:</b> "Write the failing test first for logic and bug fixes." and "Find the cause; do not weaken or skip the check." <span class="src">[k]</span></li>
    <li><b>Enforce green:</b> Claude runs tests, build and linter before a PR. Enforce it with a hook, or a <code>/goal</code> of a passing test suite. <span class="src">[a]</span></li>
@@ -265,7 +283,7 @@
  <div class="wrap">
   <h2>Sources</h2>
   <ul class="plain srcs" id="srcs"></ul>
-  <p><b>Gaps worth a note:</b> your notes describe the TDD skills only by their one-line descriptions. Saving the full <code>SKILL.md</code> files (or a hands-on TDD walkthrough) would let this lesson drop its skill-file notes. Mutation testing is only named, in [r].</p>
+  <p><b>Gaps worth a note:</b> the sources describe the TDD skills only by their one-line descriptions. Saving the full <code>SKILL.md</code> files (or a hands-on TDD walkthrough) would let this lesson drop its skill-file notes. Mutation testing is only named, in [r].</p>
   <p><a href="03-planning.html">← Lesson 3: Planning</a> · <a href="index.html">Course index</a> · <a href="05-implementation-loop.html">Lesson 5: The implementation loop →</a></p>
   <footer>Source links open the course notes when this page is opened from the repo.</footer>
  </div>
@@ -303,8 +321,8 @@ const srcs=[
  ["x","Better data for AI agents (CS329Z Lecture 11)","John Yang, Stanford","../notes/Stanford_AI/02 - Better Data for AI Agents - Data Selection & Quality - Stanford CS329Z Lecture 11 with John Yang.md"],
  ["q","What data do AI agents need (CS329Z Lecture 10)","John Yang, Stanford","../notes/Stanford_AI/03 - What Data Do AI Agents Need - Stanford CS329Z Lecture 10 with John Yang.md"],
  ["b","Terminal-Bench: evaluating AI agents (CS329Z guest lecture)","Alex Shaw &amp; Ryan Marten, Stanford","../notes/Stanford_AI/04 - Terminal-Bench Evaluating AI Agents - Stanford CS329Z Guest Lecture with Alex Shaw & Ryan Marten.md"],
- ["k","When to use skills","Your crash-course notes","../notes/notes_for_crash_course/12-when-to-use-skills.md"],
- ["w","Writing for agents skill","Your crash-course notes","../notes/notes_for_crash_course/07-writing-for-agents-skill.md"],
+ ["k","When to use skills","Crash-course notes","../notes/notes_for_crash_course/12-when-to-use-skills.md"],
+ ["w","Writing for agents skill","Crash-course notes","../notes/notes_for_crash_course/07-writing-for-agents-skill.md"],
  ["p","How to actually code with AI","Matt Pocock","../notes/youtube/How to Actually Code with AI (ft. Matt Pocock)_v2.md"],
  ["j","How to ship millions of lines of agent-written code","Jarred Sumner","../notes/youtube/How to Ship Millions of Lines of Agent-Written Code — Jarred Sumner, Anthropic.md"],
  ["z","Building and evaluating AI agents","Sayash Kapoor","../notes/youtube/Building and evaluating AI Agents — Sayash Kapoor, AI Snake Oil.md"],

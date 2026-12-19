@@ -39,7 +39,7 @@ This lesson ends with a checklist you can tick off ↓
 
 **Merge** flags, staged release, rollback
 
-**Same finding round after round** → after three rounds, rethink the approach. ** A bug got through** → it becomes a rule in `REVIEW.md` and a case in the reviewer's eval.
+**Same finding round after round** → after three rounds, rethink the approach. **A bug got through** → it becomes a rule in `REVIEW.md` and a case in the reviewer's eval.
 
 No single layer has to be perfect. Each one catches what the others miss, and you can see which layer should have caught a bug that slipped past them all.
 
@@ -208,7 +208,7 @@ Descriptions come from each repo's own catalogue: what the tool claims to do, no
 |---|---|---|
 | **code-review-graph** | A local code graph that gives the reviewer callers, dependents, tests and blast radius over MCP. Skills include `review-pr` and `review-delta`. [o] | Big repos, when you want fewer tokens and an impact analysis |
 | **security-audit-skill** (Cloudflare) | Six phases: recon (`architecture.md`, a coverage ledger), isolated hunters per unit, a verifier that tries to disprove, structured findings, an independent record check, a report. [p] | A real security review, not a quick scan |
-| **Matt Pocock `code-review`** | Two parallel sub-agents: ** Standards** (does it follow the repo's documented standards?) and ** Spec** (does it match the issue or spec?). [s] | You have a spec and written standards |
+| **Matt Pocock `code-review`** | Two parallel sub-agents: **Standards** (does it follow the repo's documented standards?) and **Spec** (does it match the issue or spec?). [s] | You have a spec and written standards |
 | **agent-skills** (Addy) | `code-reviewer` agent on five axes (correctness, readability, architecture, security, performance); `security-auditor`; `doubt-driven-development`. [r] | A thorough pre-merge review |
 | **Superpowers** | `requesting-code-review` before merging; `receiving-code-review` when feedback arrives. [q] | Inside the Superpowers workflow |
 | **ponytail** | `ponytail-review`: right, safe, tested, fast, and is every line needed? `ponytail-audit` for a whole repo. [t] | Hunting bloat and over-engineering |

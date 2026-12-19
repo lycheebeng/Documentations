@@ -212,7 +212,7 @@ A persistent agent works toward a goal that outlasts any single run. It is alway
 - **Observed:** traces, evals and agent-assisted analysis, because most of the work happens where you can't see it.
 - **Governed:** limits on what it can do for each person, enforced by code. Modern platforms keep the agent loop (the "brain") apart from the sandbox where its code runs (the "hands"). The note credits this term to Anthropic.
 
-The AI Agents full course reaches a similar setup for non-engineers: **context** in Markdown files you own, ** tools** via MCP (start read-only or draft-only), and ** skills** as repeatable SOPs. The agent runs an observe → think → act loop. [p]
+The AI Agents full course reaches a similar setup for non-engineers: **context** in Markdown files you own, **tools** via MCP (start read-only or draft-only), and **skills** as repeatable SOPs. The agent runs an observe → think → act loop. [p]
 
 ## Worked examples
 
@@ -278,7 +278,7 @@ Write the rules that must survive compaction into CLAUDE.md, not just this chat.
 This is a reflection task. You don't need to write any code.
 
 1. Start Cadence (`npm run db:migrate; npm run db:seed; npm run dev`, then `http://localhost:5173`). Ask your agent, in read-only mode, to list Cadence's features: courses, progress tracking and anything else it finds.
-2. For each feature, decide which fits best: **plain code**, a ** workflow**, an ** agent**, a ** tool**, ** RAG** or ** memory**. For example: should progress tracking ever involve an LLM? Would a search over course content need BM25, embeddings or both?
+2. For each feature, decide which fits best: **plain code**, a **workflow**, an **agent**, a **tool**, **RAG** or **memory**. For example: should progress tracking ever involve an LLM? Would a search over course content need BM25, embeddings or both?
 3. Pick one feature that should use an LLM. Write it as a Terminal-Bench-style task: an instruction, the environment (the seeded database), a reference solution and a verifier the agent can't edit.
 4. Write down which lecture changed your answer. Keep the note for [Lesson 9](../09-evals.html).
 

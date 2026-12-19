@@ -269,7 +269,7 @@ Validation includes the decision to stop. Make that decision easy before you bui
 
 Before you build, ask who needs it, how you'll know it worked, and what would make you stop. Limit how much is in progress at once, so the product doesn't turn into a "junk drawer". "If it's cheap to build the hard question is not 'can we?' but 'should we?'" [m]
 
-Addy tracks three signals, one for each part of validation: **revert rate** (checking the work), ** time from evidence to decision** (deciding), and ** the share of experiments that missed their threshold and were killed on time** (killing). "Revert rate is your slop meter." If it climbs, drop back a level. [v]
+Addy tracks three signals, one for each part of validation: **revert rate** (checking the work), **time from evidence to decision** (deciding), and **the share of experiments that missed their threshold and were killed on time** (killing). "Revert rate is your slop meter." If it climbs, drop back a level. [v]
 
 ## Worked examples
 
