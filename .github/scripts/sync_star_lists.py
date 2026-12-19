@@ -118,7 +118,10 @@ def main():
             f"'captured {today}', What it is for, Use it when, mermaid diagram, Skills table, Agents table). "
             "Then add rows to that list's README.md and update github_repositories/README.md "
             "(the Lists counts, the 'When to use what' table where relevant, and the mermaid map, adding a subgraph "
-            "for a list that has none yet). Do not touch other notes."
+            "for a list that has none yet). Then check every new repo's skills and agents against the build-workflow steps in "
+            "github_repositories/SOP-skill-alternatives.md and SOP-build-workflow-playbook-alternatives.md: add the ones that fit "
+            "a step, in those files' formats, and add a dated line to the Notes section of SOP-skill-alternatives.md naming the repos "
+            "checked and why any were left out. Do not touch other notes."
         )
         r = subprocess.run([CLAUDE, "-p", prompt, "--permission-mode", "acceptEdits",
                             "--allowedTools", "Read,Write,Edit,Glob,Grep"], cwd=ROOT, text=True, encoding="utf-8")
