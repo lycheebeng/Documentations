@@ -541,3 +541,13 @@
 **Evidence:** `pypdfium2` extracted the text (`pdftotext` drops CJK). Headless screenshots at 1280 and 390 px show no horizontal overflow. `course/check_course.py` prints "course OK".
 
 **Next steps:** Check the translation against the PDF's diagrams, which were rebuilt from text only.
+
+## [2026-12-19] Track the new "tools" star list
+
+**What was done:** Added `github_repositories/tools/` so `sync_star_lists.py` tracks the new GitHub list (it syncs every list that has a folder; `misc` and `project` stay untracked). The sync wrote 17 notes: 11 in tools, 4 in coding-like-engineer, 2 in writing-videoediting. The catalogue README now lists 7 lists. Renamed Egonex-AI/Understand-Anything to KnowifyLab/Understand-Anything, its new owner, so the sync stops flagging it. The sync prompt now asks for a new mermaid subgraph when a list has none. The skill-finder skill now knows about `tools`.
+
+**Why:** The user added https://github.com/stars/lycheebeng/lists/tools.
+
+**Evidence:** The dry run listed the 17 new repos. `course/check_course.py` prints "course OK".
+
+**Next steps:** Skim the minimax-code and worldmonitor notes; some skill descriptions were inferred or cut off. Run course intake to see whether any new note belongs in a lesson.

@@ -117,7 +117,8 @@ def main():
             "github_repositories/uiux-diagram-design/archify.md (header line '# owner/repo', link + list + "
             f"'captured {today}', What it is for, Use it when, mermaid diagram, Skills table, Agents table). "
             "Then add rows to that list's README.md and update github_repositories/README.md "
-            "(the Lists counts, the 'When to use what' table where relevant, and the mermaid map). Do not touch other notes."
+            "(the Lists counts, the 'When to use what' table where relevant, and the mermaid map, adding a subgraph "
+            "for a list that has none yet). Do not touch other notes."
         )
         r = subprocess.run([CLAUDE, "-p", prompt, "--permission-mode", "acceptEdits",
                             "--allowedTools", "Read,Write,Edit,Glob,Grep"], cwd=ROOT, text=True, encoding="utf-8")

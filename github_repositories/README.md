@@ -1,6 +1,6 @@
 # GitHub starred repositories: skills & agents overview
 
-Captured 2026-12-03 from 6 GitHub star lists (updated 2026-12-09). Each list has its own folder; each repo note has a summary, a mermaid diagram and every skill/agent with its description.
+Captured 2026-12-03 from 7 GitHub star lists (updated 2026-12-19). Each list has its own folder; each repo note has a summary, a mermaid diagram and every skill/agent with its description.
 
 Skill counts exclude translated copies, tests and per-tool duplicates. Where a repo's skills/agents only help maintain that repo (archify, REA, career-ops agents), its summary says so.
 
@@ -8,12 +8,13 @@ Skill counts exclude translated copies, tests and per-tool duplicates. Where a r
 
 | List | Repos | Skills | Agents |
 |---|---|---|---|
-| [Writing & video editing](writing-videoediting/README.md) | 8 | 192 | 3 |
-| [Coding like an engineer](coding-like-engineer/README.md) | 15 | 610 | 91 |
+| [Writing & video editing](writing-videoediting/README.md) | 10 | 192 | 3 |
+| [Coding like an engineer](coding-like-engineer/README.md) | 19 | 815 | 106 |
 | [UI/UX, diagrams & design](uiux-diagram-design/README.md) | 12 | 33 | 9 |
 | [Saving tokens & agent workflows](save-tokens/README.md) | 7 | 230 | 46 |
 | [Research & understanding](research-and-understanding/README.md) | 13 | 61 | 18 |
 | [AI learning](ai-learning/README.md) | 9 | 43 | 0 |
+| [Tools](tools/README.md) | 11 | 131 | 4 |
 
 ## When to use what
 
@@ -38,6 +39,14 @@ Skill counts exclude translated copies, tests and per-tool duplicates. Where a r
 | Cutting token spend in chat | caveman (`/caveman`, `ultracave`), i-have-adhd for terse answers |
 | Cutting tokens in your own LLM app | headroom `compress()` |
 | Remembering context across sessions | claude-mem |
+| Big tool output flooding the context window | context-mode |
+| Turning a one-line idea into a /goal brief an agent can run alone | khazix-skills `leader` |
+| A second opinion from another local AI CLI (Codex, Gemini...) | khazix-skills `agent-cast` |
+| Syncing docs, CLAUDE.md and memory after a work session | khazix-skills `neat-freak` |
+| Learning how each Claude Code feature is meant to be used | claude-code-best-practice |
+| An always-on personal agent reachable from chat apps | hermes-agent |
+| An alternative open-source coding harness (cheaper models, headless) | minimax-code |
+| A bot for a community or team chat (Discord, Telegram, WeChat, Lark...) | LangBot |
 | Understanding a new codebase | Understand-Anything, graphify, code-review-graph, archify |
 | Explaining a repo or PR visually | archify / `archify-pr` |
 | A polished diagram for docs | diagram-design (HTML/SVG), archify; Mermaid for quick notes |
@@ -52,10 +61,18 @@ Skill counts exclude translated copies, tests and per-tool duplicates. Where a r
 | Making AI text sound human | humanizer |
 | Marketing copy, SEO, launch, emails | marketingskills |
 | Making a video from a prompt | OpenMontage (end-to-end), HyperFrames (HTML to MP4) |
+| Editing raw footage into a finished video by chat | video-use |
+| Converting, trimming or merging media files | FFmpeg |
+| Scheduling posts across social networks | postiz-app |
+| Writing a research paper / making its figures and tables | zlab writing-guide / figure-guide |
 | Job applications | ai-job-search (CV / cover letter / interview), career-ops (scoring, H-1B) |
 | Recent news / trends on a topic | last30days |
 | Downloading a video, audio or subtitles from a URL | yt-dlp |
+| Downloading Instagram posts, stories or captions | instaloader |
+| Transcribing audio or video locally and fast | faster-whisper |
 | Dictating text offline into any app | Handy |
+| Live world news, conflicts, markets or country risk | worldmonitor (`world-brief`, `country-briefing`) |
+| A VRM avatar from one character image | Charakuru |
 | Transcript / summary of a Douyin, Bilibili or XHS video | video-to-subtitle-summary-skill |
 | Turning a topic into a learning game | Game-Anything |
 | Content from social or Chinese platforms | Agent-Reach |
@@ -83,6 +100,8 @@ flowchart LR
     writing_videoediting_hyperframes["heygen-com/hyperframes"]
     writing_videoediting_VideoCode["MarkTechStation/VideoCode"]
     writing_videoediting_OpenMontage["OpenMontageInc/OpenMontage"]
+    writing_videoediting_figure_guide["zlab-princeton-internal/figure-guide"]
+    writing_videoediting_writing_guide["zlab-princeton-internal/writing-guide"]
   end
   subgraph coding_like_engineer["Coding like an engineer"]
     coding_like_engineer_anthropics_skills["anthropics/skills"]
@@ -100,6 +119,10 @@ flowchart LR
     coding_like_engineer_paperclip["paperclipai/paperclip"]
     coding_like_engineer_cursor_plugins["cursor/plugins (pstack)"]
     coding_like_engineer_orca["stablyai/orca"]
+    coding_like_engineer_khazix_skills["KKKKhazix/khazix-skills"]
+    coding_like_engineer_claude_code_best_practice["shanraisshan/claude-code-best-practice"]
+    coding_like_engineer_hermes_agent["NousResearch/hermes-agent"]
+    coding_like_engineer_context_mode["mksglu/context-mode"]
   end
   subgraph uiux_diagram_design["UI/UX, diagrams & design"]
     uiux_diagram_design_diagram_design["cathrynlavery/diagram-design"]
@@ -127,7 +150,7 @@ flowchart LR
   subgraph research_and_understanding["Research & understanding"]
     research_and_understanding_career_ops["career-ops-hq/career-ops"]
     research_and_understanding_Scrapling["D4Vinci/Scrapling"]
-    research_and_understanding_Understand_Anything["Egonex-AI/Understand-Anything"]
+    research_and_understanding_Understand_Anything["KnowifyLab/Understand-Anything"]
     research_and_understanding_graphify["Graphify-Labs/graphify"]
     research_and_understanding_rea["morluto/rea"]
     research_and_understanding_last30days_skill["mvanhorn/last30days-skill"]
@@ -149,5 +172,18 @@ flowchart LR
     ai_learning_system_design_primer["donnemartin/system-design-primer"]
     ai_learning_agent_skills["janestreet/agent_skills"]
     ai_learning_cs329z_learning_notes["bohr109/cs329z-learning-notes"]
+  end
+  subgraph tools["Tools"]
+    tools_instaloader["instaloader/instaloader"]
+    tools_yt_dlp["yt-dlp/yt-dlp"]
+    tools_faster_whisper["SYSTRAN/faster-whisper"]
+    tools_video_use["browser-use/video-use"]
+    tools_hyperframes["heygen-com/hyperframes"]
+    tools_postiz_app["gitroomhq/postiz-app"]
+    tools_FFmpeg["FFmpeg/FFmpeg"]
+    tools_Charakuru["nanocle/Charakuru"]
+    tools_minimax_code["MiniMax-AI/minimax-code"]
+    tools_worldmonitor["koala73/worldmonitor"]
+    tools_LangBot["langbot-app/LangBot"]
   end
 ```
