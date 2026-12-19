@@ -81,11 +81,18 @@ Running example, same as the SOP: *"I want my Pokédex app to find Pokémon even
 - `gsd-discuss-phase` and `gsd-explore` (need GSD).
 - `autoplan` (gstack).
 - `codex` gets a second opinion from another model.
+- `agent-cast` (khazix, installed) asks another AI CLI on your machine (Codex, Gemini) for its own plan or a critique.
 - `to-questionnaire` (mattpocock, installed) turns the open questions into a form you fill in.
 
 ### 4. Deepen the prompt (SOP: `/sharpen`)
 
-Nothing installed replaces `/sharpen`. Keep it.
+Keep `/sharpen` for expert depth. The closest installed swap is `leader`.
+
+**`leader`** (khazix, installed)
+- **Swap when:** you want to hand the task to an agent that runs on its own, for example with `/goal`.
+- **Prompt:** `/leader make the Pokédex search find misspelled names`
+- **You get:** Claude researches the repo first, asks at most 5 questions, then writes a goal brief under 4000 characters. The brief has the done-state, the commands that prove it, the no-go areas and the calls it made for you.
+- **Differs:** `/sharpen` deepens your own prompt with expert methods and sources; `leader` turns the idea into a self-contained brief with acceptance checks. It overlaps with step 5.
 
 **`prompt-optimizer`** (ECC, catalogue only)
 - **Use it when:** you already have a written prompt and want it critiqued and rewritten.
@@ -217,6 +224,7 @@ Nothing installed replaces `/sharpen`. Keep it.
 - `verify-and-stop` (caveman) verifies, then stops.
 - `qa` (gstack) tests in a real browser and fixes what it finds. `qa-only` reports without fixing.
 - The `gsd-verifier` agent checks from the goal backward that the phase did what it promised (needs GSD).
+- `dogfood` (hermes-agent) does exploratory QA on a web app and reports bugs with evidence.
 - `delivery-gate` is a Stop hook that blocks "done" without evidence.
 
 ### 10. Review (SOP: `/ponytail-review` or `requesting-code-review`)
@@ -237,6 +245,8 @@ Nothing installed replaces `/sharpen`. Keep it.
 - **Variant:** `review-delta` (code-review-graph) does the same from a knowledge graph.
 
 **`interrogate`** (pstack, installed) is an adversarial review that needs proof for each finding.
+
+**`agent-cast`** (khazix, installed) has another model, such as Codex or Gemini, review the diff. Use it for a second opinion from a different model family; it needs those CLIs installed.
 
 **Catalogue only:**
 - `review` (gstack) is a pre-landing review with optional specialist agents.
@@ -263,10 +273,13 @@ Nothing installed replaces `/sharpen`. Keep it.
 
 **`retro`** (mattpocock, installed) runs a retrospective that improves the agent's set-up for next time.
 
+**`neat-freak`** (khazix, installed) brings the docs, CLAUDE.md/AGENTS.md and agent memory in line with the code after the work, and clears temp files.
+
 **Catalogue only:**
 - `gstack-ship` runs tests, review, the version bump and the PR in one go. Follow it with `land-and-deploy` and `canary` to merge, deploy and watch production.
 - `prcheckloop` (Paperclip) loops until every PR check is green. `check-pr` also deals with review comments.
 - `babysit` (claude-mem) stays with the PR until it is clean.
+
 **Also installed:** `shipping-and-launch` (agent-skills) is a pre-launch checklist with a staged rollout.
 
 ---
@@ -282,6 +295,7 @@ Nothing installed replaces `/sharpen`. Keep it.
 | Build errors only | — | ECC `build-error-resolver` agent: minimal-change fixes |
 | Failing Playwright tests | — | `playwright-test-healer` agent (Playwright) |
 | The agent itself loops or drifts | — | `agent-introspection-debugging` (ECC) |
+| You need a real debugger on a Python or Node process, or an API repro | — | `python-debugpy`, `node-inspect-debugger`, `rest-graphql-debug` (hermes-agent) |
 
 ---
 
