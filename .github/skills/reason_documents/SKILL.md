@@ -12,18 +12,20 @@ Gemini Hydrogen from a YouTube video. Do not depend on a particular summarizer.
 ## Required model
 
 Run document analysis only with **GPT-6 Astra** (`gpt-6-astra`) or
-**Claude Opus 5.5** (`claude-opus-5.5`). This restriction applies to the analysis,
+**Claude Opus 5.5 or a newer Opus**. This restriction applies to the analysis,
 not to the model that originally summarized the video.
 
 - If the current agent's model is explicitly known to be either allowed model,
   perform the analysis directly. Do not delegate merely to change between them.
 - Otherwise, delegate the complete analysis to one capable subagent using an
   explicit `model: "gpt-6-astra"` in the task call. Use
-  `model: "claude-opus-5.5"` if the user requests Opus or Astra is unavailable.
+  the newest Opus the CLI offers (5.5 or newer; `model: "opus"` in Claude Code)
+  if the user requests Opus or Astra is unavailable.
   Pass this skill's instructions, the input, and any requested output paths.
 - Do not use `auto`, inherit an unknown model, or silently substitute another
   model. If neither allowed model can be selected, stop and explain the blocker.
-  The user can select `/model gpt-6-astra` or `/model claude-opus-5.5` and retry.
+  The user can select `/model gpt-6-astra` or an Opus model (`/model opus` in
+  Claude Code) and retry.
 - A delegated agent already running an allowed model must do the work itself;
   do not create a chain of model-selection delegates.
 - Distinguish a requested model from a runtime-confirmed model. Do not claim

@@ -1,0 +1,25 @@
+[
+ {
+  "id": "pstack",
+  "label": "pstack map",
+  "short": "pstack",
+  "path": "pstack/",
+  "dir": "pstack",
+  "blurb": "pstack's 60 skills on the 6-stage SDLC layout, Plan to Maintain. Pan, zoom, click a skill.",
+  "thumb": "assets/pstack.png",
+  "nav": true,
+  "logo": "assets/logos/poteto.png",
+  "kind": "map"
+ },
+ {
+  "id": "sop-alternatives",
+  "label": "SOP skill alternatives",
+  "short": "SOP alternatives",
+  "path": "sop-alternatives/",
+  "dir": "sop-alternatives",
+  "blurb": "The 11-step SOP as a drill-down map: phase, then step, then every catalogue skill that could do it, boxed by fit. Plus the whole-flow tracks.",
+  "thumb": "assets/sop-alternatives.png",
+  "nav": true,
+  "kind": "page"
+ }
+]

@@ -55,6 +55,13 @@ jobs:
           claude -p "Follow .github/skills/prompt-intake/SKILL.md exactly. Notes to check: ${files:-none given, find them as the skill says}" \
             --permission-mode acceptEdits --allowedTools "Read,Write,Edit,Glob,Grep,Bash(git log:*)"
 
+      - name: Rebuild the SOP skill map (new prompts go on its phase views)
+        if: steps.added.outputs.skip != 'true'
+        run: |
+          if ! git diff --quiet -- notes/prompts/suggested-prompts.md; then
+            python3 skill-maps/sop-alternatives/build_map.py --no-check
+          fi
+
       - name: Open pull request (only if something changed)
         if: steps.added.outputs.skip != 'true'
         uses: peter-evans/create-pull-request@v7
@@ -66,4 +73,6 @@ jobs:
           body: |
             New notes were checked for suggested prompts.
             See `notes/prompts/intake-log.md` for what was found, added and dropped.
-          add-paths: notes/prompts/**
+          add-paths: |
+            notes/prompts/**
+            skill-maps/sop-alternatives/**

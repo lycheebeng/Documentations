@@ -1,5 +1,7 @@
 # SOP steps: alternative skills from the catalogue
 
+Interactive version: [skill-maps/sop-alternatives/index.html](../skill-maps/sop-alternatives/index.html), a drill-down map from phase to step to every skill. It is generated from this file: after editing the tables, run `python skill-maps/sop-alternatives/build_map.py`.
+
 For each step of [SOP-build-workflow-checklist.md](SOP-build-workflow-checklist.md), every skill in this catalogue that does the same or a similar job. 
 Fit: **SOP** = the skill the SOP already uses; **strong** = could replace it; **partial** = covers part of the step or needs extra set-up; **weak** = only loosely related; **guard** = protects rather than does the step.
 Rows that merge several skills list the others under *also*. Status is matched by skill name against what is installed, so a name shared by two repos can show 'installed' for the copy you do not have.

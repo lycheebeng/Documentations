@@ -12,17 +12,18 @@ date_added: "2026-02-27"
 
 ## Required model
 
-Generate summaries only with **Claude Opus 5.5** (`claude-opus-5-5`).
+Generate summaries only with **Claude Opus 5.5 or a newer Opus**
+(`claude-opus-5-5`, `claude-opus-5-6`, ...).
 
-- If the current agent's model is explicitly known to be Opus 5.5, do the work
-  directly.
+- If the current agent's model is explicitly known to be Opus 5.5 or newer, do
+  the work directly.
 - Otherwise, delegate the summarization workflow to one capable subagent with
   explicit `model: "opus"` in the task call. Pass this skill's instructions, the
   video URL or available transcript, and any requested output paths.
 - Do not use `auto`, inherit an unknown model, or silently substitute another
-  model. If Opus 5.5 cannot be selected, stop and explain the blocker.
+  model. If no Opus 5.5 or newer can be selected, stop and explain the blocker.
   The user can select `/model opus` and retry.
-- A delegated agent already on Opus 5.5 must do the work itself rather than
+- A delegated agent already on Opus 5.5 or newer must do the work itself rather than
   creating another model-selection delegate.
 - Distinguish a requested model from a runtime-confirmed model. Do not claim
   runtime verification without runtime evidence.
