@@ -1266,7 +1266,7 @@
       el.addEventListener('pointermove', e => this.onMove(e));
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, e => this.onUp(e)));
       el.addEventListener('click', e => { if (this.dragged) { e.stopPropagation(); e.preventDefault(); this.dragged = false; } }, true);
-      el.addEventListener('dblclick', e => { if (e.target.closest('.node')) return; const r = el.getBoundingClientRect(); this.zoomAt(2, e.clientX - r.left, e.clientY - r.top, true); });
+      el.addEventListener('dblclick', e => { if (e.target.closest('.node') || (this.o.dbl && this.o.dbl(e))) return; const r = el.getBoundingClientRect(); this.zoomAt(2, e.clientX - r.left, e.clientY - r.top, true); });
     }
     setSvg(svg, bounds) { this.svg = svg; this.b = bounds; }
     size() { return [this.el.clientWidth || 800, this.el.clientHeight || 500]; }
@@ -2122,7 +2122,7 @@
         stage.insertAdjacentHTML('afterbegin', markup); geo = g;
       }
       svg = stage.querySelector('svg'); svg.classList.add('map-svg'); if (paused) svg.pauseAnimations();
-      if (!cam) cam = new Camera(stage, svg, { wheel: 'zoom', maxFit: 1.15, max: 4, mapDepth: 0.3, onChange: onCam, inset: () => { const top = Math.max(58, 26 + $('m-vpill').offsetHeight); if (innerWidth <= 820) return { t: top, r: 12, b: 12, l: 12 }; const lg = $('m-legend'), on = lg && !lg.hidden; // the legend box sits bottom-left: keep the map above it or beside it
+      if (!cam) cam = new Camera(stage, svg, { wheel: 'zoom', maxFit: 1.15, max: 4, mapDepth: 0.3, onChange: onCam, dbl: e => { const n = recentTap(); if (!n) return false; e.preventDefault(); open(n); return true; }, inset: () => { const top = Math.max(58, 26 + $('m-vpill').offsetHeight); if (innerWidth <= 820) return { t: top, r: 12, b: 12, l: 12 }; const lg = $('m-legend'), on = lg && !lg.hidden; // the legend box sits bottom-left: keep the map above it or beside it
         return [{ t: top, r: 20, b: 40 + (on ? lg.offsetHeight + 8 : 0), l: 20 }, { t: top, r: 20, b: 40, l: 20 + (on ? lg.offsetWidth + 8 : 0) }]; } });
       cam.setSvg(svg, geo.bounds);
       renderChrome(); buildMini(); sel = null; hidePanel(); stage.classList.remove('focusing');
@@ -2333,18 +2333,16 @@
       else if (mode === 'in' && prev) stack = [...stack, vid];
       else stack = chain(vid);
       if (prev && !reduce()) {
-        if (mode === 'in' && via && geo.byId[via]) { const n = geo.byId[via]; await cam.animate(cam.zoomTo({ x: n.x, y: n.y, w: n.w, h: n.h }, 1.1), 420); }
-        else await cam.animate({ k: cam.s.k * (mode === 'out' ? 0.6 : 1) }, mode === 'out' ? 260 : 1);
+        if (mode !== 'in') await cam.animate({ k: cam.s.k * (mode === 'out' ? 0.6 : 1) }, mode === 'out' ? 260 : 1);
         stage.classList.add('fading'); await sleep(130);
       }
       mount(vid);
       const fitS = startView();
       if (prev && !reduce()) {
-        if (mode === 'in') cam.set({ ...fitS, k: fitS.k * 0.55 });
-        else if (mode === 'out') { const back = geo.nodes.find(n => childOf(n.id) === prev); cam.set(back ? cam.zoomTo({ x: back.x, y: back.y, w: back.w, h: back.h }, 1.1) : { ...fitS, k: fitS.k * 1.6 }); }
+        if (mode === 'out') { const back = geo.nodes.find(n => childOf(n.id) === prev); cam.set(back ? cam.zoomTo({ x: back.x, y: back.y, w: back.w, h: back.h }, 1.1) : { ...fitS, k: fitS.k * 1.6 }); }
         else cam.set(fitS);
         stage.classList.remove('fading');
-        await cam.animate(fitS, mode === 'jump' ? 1 : 460);
+        if (mode === 'out') await cam.animate(fitS, 460);
       } else { cam.set(fitS); stage.classList.remove('fading'); }
       cam.touched = false;
       if (mode === 'out') { const back = geo.nodes.find(n => childOf(n.id) === prev); if (back) flash(back.id); }
@@ -2365,15 +2363,22 @@
     const findNode = nid => { if (geo.byId[nid]) return select(nid); const vs = viewsWith(nid); const v = vs.find(x => chain(x.id).includes(cur)) || vs[0]; if (v) go(v.id, { select: nid }); };
 
     /* events */
+    // a double-click opens the card its first click hit, even when the details strip opening
+    // in between moved the map, or covered the card, so the second click lands elsewhere
+    let lastTap = null;
+    const recentTap = () => lastTap && performance.now() - lastTap.t < 700 ? lastTap.id : null;
     stage.addEventListener('click', e => {
       const g = e.target.closest('.node');
-      if (g) return select(g.dataset.id);
+      if (g) { lastTap = { id: g.dataset.id, t: performance.now() }; return select(g.dataset.id); }
+      if (e.detail < 2) lastTap = null; // keep it for the second click of a double-click
       if (e.target.closest('#m-pillbtn')) return togglePill();
       if (e.target.closest('#m-lfold')) { legendFolded = !legendFolded; try { localStorage.setItem('visual-legend', legendFolded ? '0' : '1'); } catch (_) {} renderLegend(); if (!cam.touched) cam.set(startView()); return; }
       const bv = e.target.closest('.vpop [data-v], .empty-view [data-v]'); if (bv) return go(bv.dataset.v);
       if (!e.target.closest('.ctl, .minimap, .vpill, .m-legend, .hint')) { togglePill(false); deselect(); }
     });
-    stage.addEventListener('dblclick', e => { const g = e.target.closest('.node'); if (g) { e.preventDefault(); open(g.dataset.id); } });
+    stage.addEventListener('dblclick', e => { const g = e.target.closest('.node'); if (g) { e.preventDefault(); lastTap = null; open(g.dataset.id); } });
+    addEventListener('mousedown', e => { if (e.detail > 1 && (stage.contains(e.target) || recentTap())) e.preventDefault(); }); // no word selection on double-click
+    addEventListener('dblclick', e => { if (stage.contains(e.target)) return; const n = recentTap(); if (n) { e.preventDefault(); lastTap = null; open(n); } });
     stage.addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('.node'); if (!g) return; if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); sel === g.dataset.id ? open(g.dataset.id) : select(g.dataset.id); } });
     stage.addEventListener('pointerover', e => { const g = e.target.closest('.node'); if (!g) return; svg.querySelectorAll('.edge-g').forEach(x => x.classList.toggle('hov', x.dataset.from === g.dataset.id || x.dataset.to === g.dataset.id)); });
     stage.addEventListener('pointerout', e => { if (e.target.closest('.node')) svg.querySelectorAll('.edge-g.hov').forEach(x => x.classList.remove('hov')); });

@@ -50,4 +50,5 @@ Local patches to the vendored renderer:
 - Windows Chrome paths and UTF-8 reading of Chrome's output.
 - A `prompt` node kind (orange card) and, for nodes with a `prompt` field, a Prompt tab with the full text and a copy button.
 - Clicking a card with no wires no longer dims the rest of the view, so boxed alternatives stay readable.
+- Double-clicking a card opens its inner view straight away, with a short fade and no zoom into the card. The first click opens the details strip, which can move the map or cover the card. So a double-click within 0.7 s of clicking a card opens that card, wherever the second click lands, and double-clicking never selects text.
 - Per-map legend names (`kindLabels`) and card tabs (`kindTabs`). In this map, SOP skill, Installed and Catalogue only replace super-board's own legend names.

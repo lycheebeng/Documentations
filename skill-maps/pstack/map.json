@@ -3182,7 +3182,16 @@
     "Make the smallest diff that solves it",
     "Question any plan to thread a new flag through many layers"
    ],
-   "example": null,
+   "example": {
+    "situation": "the agent plans a new config flag threaded through five layers to skip one email.",
+    "youType": "use the laziness protocol. find the smallest change; check what can be deleted first.",
+    "whatHappens": [
+     "It looks for code to delete before adding any.",
+     "It finds the one call site that sends the email and changes only that.",
+     "It names the principle and the plan it dropped."
+    ],
+    "youGet": "A **few-line diff** instead of a new flag across five files."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3229,7 +3238,16 @@
     "Do shared setup (CI, test infra, types) before features",
     "Before sharing state between actors, ask what happens if another changes it"
    ],
-   "example": null,
+   "example": {
+    "situation": "the agent starts writing the sync logic before deciding what a record looks like.",
+    "youType": "foundational thinking first. define the record types and who can change them, then write the logic.",
+    "whatHappens": [
+     "It writes the core types before any logic.",
+     "It asks what happens if two writers change the same record.",
+     "It builds the sync logic on those types."
+    ],
+    "youGet": "**Types settled first**, so the logic doesn't get rewritten when the shape changes."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3276,7 +3294,16 @@
     "Ask what you would build from scratch",
     "Update every reference: types, docs, examples"
    ],
-   "example": null,
+   "example": {
+    "situation": "you add multi-currency to a checkout built for one currency, and the agent adds a currency parameter beside every price.",
+    "youType": "redesign from first principles. build it as if currencies were there from day one.",
+    "whatHappens": [
+     "It reads every file that touches prices.",
+     "It replaces bare numbers with a money type that carries its currency.",
+     "It updates the types, docs and examples together."
+    ],
+    "youGet": "A design where **currency is part of the price**, not a parameter bolted on beside it."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3323,7 +3350,16 @@
     "Count which actors hold the imbalance with a rerunnable script",
     "Remove the asymmetry instead of compensating for it"
    ],
-   "example": null,
+   "example": {
+    "situation": "two fixes for a flaky upload both assumed the server was slow, and both failed.",
+    "youType": "attack the premise. write down what both fixes assumed and test that directly.",
+    "whatHappens": [
+     "It states the shared assumption in one sentence.",
+     "It writes a rerunnable script that tests it.",
+     "The script shows the real cause, and it fixes that instead."
+    ],
+    "youGet": "The **wrong assumption named and disproved**, and a fix aimed at the real cause."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3370,7 +3406,16 @@
     "Design for what is used, not edge cases nobody hit",
     "Drop references with no new content"
    ],
-   "example": null,
+   "example": {
+    "situation": "the agent is about to bolt a new adapter onto three existing ones.",
+    "youType": "use subtract before you add. delete the obsolete adapters first, then design what's left.",
+    "whatHappens": [
+     "It finds which adapters nothing uses any more and deletes them.",
+     "It designs the new adapter on what is left.",
+     "It says which adapters it removed and why."
+    ],
+    "youGet": "A **smaller base** with one new adapter, instead of four stacked ones."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3417,7 +3462,16 @@
     "Shrink state scope (locals over fields over globals)",
     "Test: can a newcomer answer 'where does X come from' in 30 seconds"
    ],
-   "example": null,
+   "example": {
+    "situation": "a review finds that tracing one value means opening four wrapper files.",
+    "youType": "minimize reader load. inline the one-caller wrappers and keep state local.",
+    "whatHappens": [
+     "It inlines the wrappers that have only one caller.",
+     "It moves shared fields into locals where it can.",
+     "It checks that a newcomer could find where the value comes from in 30 seconds."
+    ],
+    "youGet": "Code you can **follow in one file**, with fewer layers to hold in your head."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3464,7 +3518,16 @@
     "Skip throwaway compatibility code",
     "Run full checks at the end of the plan"
    ],
-   "example": null,
+   "example": {
+    "situation": "a planned migration to a new storage layer keeps gaining temporary compatibility shims.",
+    "youType": "outcome-oriented execution. aim at the final design; skip the throwaway shims and run the full checks at the end.",
+    "whatHappens": [
+     "It drops the temporary compatibility code.",
+     "It breaks things only where the plan says, in steps you can undo.",
+     "It runs the full test suite at the end of the plan."
+    ],
+    "youGet": "The **target design reached** without layers of in-between code to clean up later."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3511,7 +3574,16 @@
     "Ship fewer things, polished",
     "The 'user' can be a colleague importing your library"
    ],
-   "example": null,
+   "example": {
+    "situation": "an import screen could be built in an hour with a raw error dump, or in a day with clear per-row errors.",
+    "youType": "experience first. pick what's best for the person importing, and cut a feature to pay for it.",
+    "whatHappens": [
+     "It weighs the cost to the user against the build time.",
+     "It builds the clear per-row errors.",
+     "It drops a rarely used option to keep the scope small."
+    ],
+    "youGet": "**Fewer features, polished**, with the reason for the choice in the reply."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3558,7 +3630,16 @@
     "Compare them side by side",
     "Skip for mechanical work with one viable way"
    ],
-   "example": null,
+   "example": {
+    "situation": "you need a layout for a new kind of dashboard with no precedent to copy.",
+    "youType": "exhaust the design space. build three real alternatives and compare them side by side.",
+    "whatHappens": [
+     "It builds three working prototypes.",
+     "It puts them side by side against the same data.",
+     "It recommends one and says what the others taught."
+    ],
+    "youGet": "**Three real options** to pick from, not one guess."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3605,7 +3686,16 @@
     "Prefer a script over fan-out to many agents",
     "If you cite this principle, the diff must contain the tool"
    ],
-   "example": null,
+   "example": {
+    "situation": "200 notes need the same front-matter fix, and the agent starts editing them one by one.",
+    "youType": "build the lever. fix one note by hand, then write a script and diff it against your hand fix.",
+    "whatHappens": [
+     "It fixes one note by hand.",
+     "It writes a script and runs it on that same note.",
+     "It diffs the two, then runs the script on the rest."
+    ],
+    "youGet": "A **rerunnable script** in the diff, and every note fixed the same way."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3652,7 +3742,16 @@
     "Pick the structure when you write it, not in a later refactor",
     "Organize modules by knowledge, not by execution order"
    ],
-   "example": null,
+   "example": {
+    "situation": "an order's status is checked by if-statements scattered across ten files.",
+    "youType": "model the domain. put the order states and allowed moves in one state machine.",
+    "whatHappens": [
+     "It lists every status and every allowed move.",
+     "It writes one state machine that holds them.",
+     "It replaces the scattered ifs with calls to it."
+    ],
+    "youGet": "**One place** that holds the rules, so an impossible move can't happen."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3699,7 +3798,16 @@
     "No re-validation inside the system",
     "Keep business logic in pure functions, framework wiring thin"
    ],
-   "example": null,
+   "example": {
+    "situation": "the same input checks are repeated in the handler, the service and the database layer.",
+    "youType": "boundary discipline. validate once at the edge and trust the types inside.",
+    "whatHappens": [
+     "It moves all the checks to where the request comes in.",
+     "It deletes the repeated checks deeper down.",
+     "It keeps the business logic in plain functions with thin framework wiring."
+    ],
+    "youGet": "**One check at the edge**, and simpler code inside."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3746,7 +3854,16 @@
     "Brand IDs and other semantic primitives",
     "Parse outside data once; avoid casts"
    ],
-   "example": null,
+   "example": {
+    "situation": "a payment result type has five optional fields, and code keeps checking combinations that should never happen.",
+    "youType": "type system discipline. make the impossible states fail to compile.",
+    "whatHappens": [
+     "It replaces the optional fields with one type per outcome.",
+     "It gives IDs their own branded types.",
+     "It parses outside data once, with no casts."
+    ],
+    "youGet": "Types where **the compiler rejects the bad combinations**."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3793,7 +3910,16 @@
     "Scan and clean stale state on startup",
     "Use self-healing locks"
    ],
-   "example": null,
+   "example": {
+    "situation": "users report duplicate records after a retry.",
+    "youType": "make operations idempotent. it must reach the same end state if it runs twice or crashes halfway.",
+    "whatHappens": [
+     "It asks what happens on a second run and after a crash halfway.",
+     "It adds a key so a repeat write is skipped.",
+     "It cleans up stale state on startup."
+    ],
+    "youGet": "A command you can **rerun safely**, with a test that runs it twice."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3840,7 +3966,16 @@
     "Keep adapters only if time-boxed",
     "Update tests to the new contract"
    ],
-   "example": null,
+   "example": {
+    "situation": "a new logging API exists, but 30 calls still use the old one.",
+    "youType": "migrate callers then delete the legacy api. move all 30 and delete the old one in this change.",
+    "whatHappens": [
+     "It lists every caller of the old API.",
+     "It moves each one to the new API.",
+     "It deletes the old API and updates the tests."
+    ],
+    "youGet": "**One API left**, not two that drift apart."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3887,7 +4022,16 @@
     "Default: separate files, keys or branches",
     "Lock only when one shared target is a real rule"
    ],
-   "example": null,
+   "example": {
+    "situation": "two parallel attempts are about to write to the same branch.",
+    "youType": "separate before serializing shared state. give each attempt its own worktree, no locks.",
+    "whatHappens": [
+     "It lists what the attempts would share.",
+     "It gives each attempt its own worktree.",
+     "It adds no lock, because nothing is shared any more."
+    ],
+    "youGet": "Parallel work that **can't collide**, without locking code."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3934,7 +4078,16 @@
     "If a check fails, doubt the check first",
     "Prefer a rerunnable script as proof"
    ],
-   "example": null,
+   "example": {
+    "situation": "the agent claims success because the build passed.",
+    "youType": "apply prove it works. run the real import flow and show me the written records.",
+    "whatHappens": [
+     "It runs the real import, not just the build.",
+     "It reads back the records that were written.",
+     "It shows them in the reply."
+    ],
+    "youGet": "**Real evidence** from the actual output, not \"it compiles\"."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -3981,7 +4134,16 @@
     "Keep asking why; don't add guards to silence a crash",
     "Grep for the same pattern elsewhere"
    ],
-   "example": null,
+   "example": {
+    "situation": "the app crashes on an empty cart, and the agent wants to add a null check.",
+    "youType": "fix the root cause. reproduce it first and keep asking why before you add a guard.",
+    "whatHappens": [
+     "It reproduces the crash.",
+     "It traces why the cart is empty there at all.",
+     "It fixes that, and greps for the same pattern elsewhere."
+    ],
+    "youGet": "The **cause fixed**, not the crash silenced."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -4028,7 +4190,16 @@
     "Rebase onto clean trunk first",
     "Stack commits so the story proves itself (failing test, then fix)"
    ],
-   "example": null,
+   "example": {
+    "situation": "a feature touches the schema, the API and the UI.",
+    "youType": "sequence it into verifiable units. finish and check each step before the next.",
+    "whatHappens": [
+     "It splits the work into schema, API and UI.",
+     "It checks each step before starting the next.",
+     "It stacks the commits so each one proves itself, for example a failing test, then the fix."
+    ],
+    "youGet": "**Small commits that each pass** a check, easy to review in order."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -4075,7 +4246,16 @@
     "Assert literal expected values",
     "For a mock, assert the payload it received"
    ],
-   "example": null,
+   "example": {
+    "situation": "the tests would still pass if every function returned nothing.",
+    "youType": "test behavior, not implementation. call the code like a user and assert the exact result.",
+    "whatHappens": [
+     "It deletes the tests that check nothing real.",
+     "It writes tests that call the public function.",
+     "It asserts the exact expected values, and the payload a mock received."
+    ],
+    "youGet": "Tests that **fail when the behaviour breaks** and survive a refactor."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -4122,7 +4302,16 @@
     "Rule out errors, cached or skipped work, untuned sides",
     "Keep run count, spread and limiter with the number"
    ],
-   "example": null,
+   "example": {
+    "situation": "a benchmark says the new version is 3x faster.",
+    "youType": "explain the number. find what limits it and rule out cached or skipped work before we report it.",
+    "whatHappens": [
+     "It profiles the run and asks why it isn't faster still.",
+     "It checks for errors, cached results and skipped work.",
+     "It reports the run count, the spread and the limit next to the number."
+    ],
+    "youGet": "A number you can **trust and explain**, or a correction before anyone repeats it."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -4169,7 +4358,16 @@
     "Keep summaries in the main chat",
     "Cap files per phase"
    ],
-   "example": null,
+   "example": {
+    "situation": "the agent is about to read 40 log files into the main chat.",
+    "youType": "guard the context window. send the log reading to subagents and bring back a summary.",
+    "whatHappens": [
+     "It hands the bulk reading to subagents.",
+     "Each one returns only its findings.",
+     "The main chat keeps a short summary."
+    ],
+    "youGet": "**Room left in the chat** for the real work, and the findings in one place."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -4216,7 +4414,16 @@
     "Ask only before irreversible actions",
     "Product direction still comes from the human"
    ],
-   "example": null,
+   "example": {
+    "situation": "the agent asks \"should I rename this variable?\" on a change that is easy to undo.",
+    "youType": "never block on the human. do the reversible work, then show me.",
+    "whatHappens": [
+     "It makes the change without waiting.",
+     "It shows the result for you to correct.",
+     "It still asks before anything it can't undo, such as a deploy."
+    ],
+    "youGet": "**Progress instead of a waiting question**, with the result ready to review."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
@@ -4263,7 +4470,16 @@
     "Pick the strongest mechanism available",
     "Only judgment calls stay as text"
    ],
-   "example": null,
+   "example": {
+    "situation": "you tell the agent for the second time not to import from the internal folder.",
+    "youType": "encode the lesson in structure. turn that rule into a check.",
+    "whatHappens": [
+     "It picks the strongest check available, such as a lint rule.",
+     "It adds the check and runs it.",
+     "It keeps only judgment calls as written instructions."
+    ],
+    "youGet": "A **rule the build enforces**, so you don't have to say it a third time."
+   },
    "behindTheScenes": [
     [
      "named in the reply",
