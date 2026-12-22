@@ -283,7 +283,19 @@ Explain why you chose this approach in three sentences.
 Which of my sessions need me, and are [change A] and [change B] about to conflict?
 ```
 
-Sources: [Opus 5.5](../claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md) · [how I use Claude Code](../X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md) · [field guide](../claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md)
+**When:** you add something in the middle of a run and don't want it to start over.
+
+```text
+When I add something mid-run, steer, don't restart. Keep the goal and finished work, re-check only what my change affects.
+```
+
+**When:** one part might get stuck, and you want the rest finished anyway.
+
+```text
+If one part is blocked, try another approach inside the task and keep going. Finish everything else, then tell me exactly what you couldn't do and why.
+```
+
+Sources: [Opus 5.5](../claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md) · [how I use Claude Code](../X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md) · [field guide](../claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md) · "Claude Opus 5.6" prompt screenshot (author unknown, saved 2026-12-22)
 
 ---
 
@@ -463,6 +475,12 @@ Add a GitHub Actions workflow that runs scripts/check.sh on every PR, plus the c
 Then write .github/CODEOWNERS with every file that decides what passes, owned by [team]. Show me both, and tell me the name of the job I should require.
 ```
 
+**When:** ⭐ **Important.** You want Claude unable to finish while tests, types or lint fail. Exit code 2 is what matters: with exit 1 Claude just finishes anyway, but with exit 2 it gets the errors and keeps working ([why](../claude/blog/2026-12-16-rethinking-claude-code-best-practices.md)). The last step proves the hook really works.
+
+```text
+Please add a Stop hook in .claude/settings.json that runs our quick tests, types and lint checks whenever you attempt to complete. Please output errors to stderr and return an exit code of 2 when they fail. The checks should run for under a minute, not be run if no code was changed and not be run more than three times in a row. Then, please intentionally break a test and show me that the hook sends you back to fix it.
+```
+
 **When:** the repo has no end-to-end test suite and you want one the agent can check its work against. Step 2 matters most: fix the list of user journeys before anything gets built on it.
 
 ```text
@@ -488,9 +506,15 @@ For each one that CI or REVIEW.md doesn't cover yet, propose a test or a lint ru
 Read this entire project and find everything that's broken, inconsistent, inefficient, or no longer needed. Fix what you're sure about and list the rest for me to review.
 ```
 
+**When:** a new model comes out, and your instructions were written for the old one. It proposes cuts and waits for your yes.
+
+```text
+Before anything, read my project instructions, CLAUDE.md, custom instructions and saved prompts. Keep everything that still works. Flag only rules that fight how you behave now: forced long answers, "always explain every step", rules written to make older models try harder. Quote each line, propose the smallest change, edit nothing until I say yes.
+```
+
 The end of [rethinking Claude Code best practices](../claude/blog/2026-12-16-rethinking-claude-code-best-practices.md) has a long "Set up this repo for long-running sessions" prompt that runs this whole section in one go. Paste it from there.
 
-Sources: [rethinking best practices](../claude/blog/2026-12-16-rethinking-claude-code-best-practices.md) · [testing for coding agents](../X/AddyOsmani/2026-12-18-testing-for-coding-agents.md) · Alex Albert, quoted in [harness, loop and graph](../X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md)
+Sources: [rethinking best practices](../claude/blog/2026-12-16-rethinking-claude-code-best-practices.md) · [testing for coding agents](../X/AddyOsmani/2026-12-18-testing-for-coding-agents.md) · Alex Albert, quoted in [harness, loop and graph](../X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md) · "Claude Opus 5.6" prompt screenshot (author unknown, saved 2026-12-22)
 
 ---
 
