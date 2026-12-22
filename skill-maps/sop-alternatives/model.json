@@ -46,6 +46,10 @@
    "name": "KnowifyLab",
    "url": "https://github.com/KnowifyLab"
   },
+  "MengTo": {
+   "name": "MengTo",
+   "url": "https://github.com/MengTo"
+  },
   "NousResearch": {
    "name": "NousResearch",
    "url": "https://github.com/NousResearch"
@@ -77,6 +81,10 @@
   "danyuchn": {
    "name": "danyuchn",
    "url": "https://github.com/danyuchn"
+  },
+  "gamedev-skills": {
+   "name": "gamedev-skills",
+   "url": "https://github.com/gamedev-skills"
   },
   "garrytan": {
    "name": "garrytan",
@@ -930,6 +938,34 @@
    ]
   },
   {
+   "author": "gamedev-skills",
+   "id": "s-prototype-fast-awesome-gamedev-agent-skills",
+   "label": "prototype-fast",
+   "kind": "external",
+   "origin": "gamedev-skills/awesome-gamedev-agent-skills",
+   "source": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/HEAD/skills/workflows/prototype-fast/SKILL.md",
+   "what": "Games only: a throwaway prototype to answer one question (usually \"is this fun?\"), or a vertical-slice scope.",
+   "when": "Partial fit for step 5 (Spec). Catalogue only, so install it first.",
+   "how": "From `gamedev-skills/awesome-gamedev-agent-skills`, **catalogue only**.",
+   "verbs": [
+    "partial"
+   ]
+  },
+  {
+   "author": "gamedev-skills",
+   "id": "s-game-docs-awesome-gamedev-agent-skills",
+   "label": "game-docs",
+   "kind": "external",
+   "origin": "gamedev-skills/awesome-gamedev-agent-skills",
+   "source": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/HEAD/skills/workflows/game-docs/SKILL.md",
+   "what": "Games only: a one-page design doc and feature notes, checked against the code.",
+   "when": "Partial fit for step 5 (Spec). Catalogue only, so install it first.",
+   "how": "From `gamedev-skills/awesome-gamedev-agent-skills`, **catalogue only**.",
+   "verbs": [
+    "partial"
+   ]
+  },
+  {
    "author": "addyosmani",
    "id": "s-planning-and-task-breakdown-agent-skills",
    "label": "planning-and-task-breakdown",
@@ -1520,6 +1556,20 @@
    ]
   },
   {
+   "author": "gamedev-skills",
+   "id": "s-game-loop-awesome-gamedev-agent-skills",
+   "label": "game-loop",
+   "kind": "external",
+   "origin": "gamedev-skills/awesome-gamedev-agent-skills",
+   "source": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/HEAD/skills/workflows/game-loop/SKILL.md",
+   "what": "Games only: builds a playable game from a short idea, then keeps playtesting and improving it.",
+   "when": "Partial fit for step 8 (Build). Catalogue only, so install it first.",
+   "how": "From `gamedev-skills/awesome-gamedev-agent-skills`, **catalogue only**.",
+   "verbs": [
+    "partial"
+   ]
+  },
+  {
    "author": "obra",
    "id": "s-verification-before-completion-superpowers",
    "label": "verification-before-completion",
@@ -1798,6 +1848,48 @@
    "how": "From `paperclipai/paperclip`, **catalogue only**.\n\nSimilar skills merged into this row: [test-value](https://github.com/tt-a1i/archify/blob/HEAD/.agents/skills/test-value/SKILL.md).",
    "verbs": [
     "weak"
+   ]
+  },
+  {
+   "author": "gamedev-skills",
+   "id": "s-web-game-playtest-awesome-gamedev-agent-skills",
+   "label": "web-game-playtest",
+   "kind": "external",
+   "origin": "gamedev-skills/awesome-gamedev-agent-skills",
+   "source": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/HEAD/skills/web-engines/web-game-playtest/SKILL.md",
+   "what": "Browser games only: plays through real inputs and proves it with screenshots, game state and console errors.",
+   "when": "Partial fit for step 9 (Prove it works). Catalogue only, so install it first.",
+   "how": "From `gamedev-skills/awesome-gamedev-agent-skills`, **catalogue only**.\n\nSimilar skills merged into this row: [test-playable-web-games](https://github.com/MengTo/Skills/blob/HEAD/agent-skills/game-development/test-playable-web-games/SKILL.md).",
+   "verbs": [
+    "partial"
+   ]
+  },
+  {
+   "author": "gamedev-skills",
+   "id": "s-godot-gdscript-headless-testing-awesome-gamedev-agent-skills",
+   "label": "godot-gdscript-headless-testing",
+   "kind": "external",
+   "origin": "gamedev-skills/awesome-gamedev-agent-skills",
+   "source": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/HEAD/skills/godot/godot-gdscript-headless-testing/SKILL.md",
+   "what": "Godot only: headless tests that exit non-zero on failure, for CI.",
+   "when": "Partial fit for step 9 (Prove it works). Catalogue only, so install it first.",
+   "how": "From `gamedev-skills/awesome-gamedev-agent-skills`, **catalogue only**.",
+   "verbs": [
+    "partial"
+   ]
+  },
+  {
+   "author": "MengTo",
+   "id": "s-iterate-until-verified-skills",
+   "label": "iterate-until-verified",
+   "kind": "external",
+   "origin": "MengTo/Skills",
+   "source": "https://github.com/MengTo/Skills/blob/HEAD/agent-skills/codex/iterate-until-verified/SKILL.md",
+   "what": "Loops with independent reviewers until stated quality gates pass; heavier than a single proof check.",
+   "when": "Partial fit for step 9 (Prove it works). Catalogue only, so install it first.",
+   "how": "From `MengTo/Skills`, **catalogue only**.\n\nSimilar skills merged into this row: [workflow-score-to-target](https://github.com/MengTo/Skills/blob/HEAD/agent-skills/workflow/workflow-score-to-target/SKILL.md), [audit-verify-explain-grade-5](https://github.com/MengTo/Skills/blob/HEAD/agent-skills/codex/audit-verify-explain-grade-5/SKILL.md).",
+   "verbs": [
+    "partial"
    ]
   },
   {
@@ -2319,6 +2411,34 @@
    "how": "From `thedotmack/claude-mem`, **catalogue only**.",
    "verbs": [
     "weak"
+   ]
+  },
+  {
+   "author": "MengTo",
+   "id": "s-workflow-ship-change-skills",
+   "label": "workflow-ship-change",
+   "kind": "external",
+   "origin": "MengTo/Skills",
+   "source": "https://github.com/MengTo/Skills/blob/HEAD/agent-skills/workflow/workflow-ship-change/SKILL.md",
+   "what": "The author's own ship routine: screenshots, changelog, tests, then pushes to main and publishes live. Read it before use.",
+   "when": "Partial fit for step 11 (Finish). Catalogue only, so install it first.",
+   "how": "From `MengTo/Skills`, **catalogue only**.",
+   "verbs": [
+    "partial"
+   ]
+  },
+  {
+   "author": "MengTo",
+   "id": "s-ship-web-games-skills",
+   "label": "ship-web-games",
+   "kind": "external",
+   "origin": "MengTo/Skills",
+   "source": "https://github.com/MengTo/Skills/blob/HEAD/agent-skills/game-development/ship-web-games/SKILL.md",
+   "what": "Games only: deploy or publish a release; does not finish a branch.",
+   "when": "Partial fit for step 11 (Finish). Catalogue only, so install it first.",
+   "how": "From `MengTo/Skills`, **catalogue only**.\n\nSimilar skills merged into this row: [itch-publish](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/HEAD/skills/workflows/itch-publish/SKILL.md), [steam-publish](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/HEAD/skills/workflows/steam-publish/SKILL.md).",
+   "verbs": [
+    "partial"
    ]
   },
   {
@@ -3567,7 +3687,9 @@
     "s-codebase-design-skills",
     "s-prototype-skills",
     "s-bmad-agent-pm-bmad-method",
-    "s-spec-miner-ecc"
+    "s-spec-miner-ecc",
+    "s-prototype-fast-awesome-gamedev-agent-skills",
+    "s-game-docs-awesome-gamedev-agent-skills"
    ],
    "containers": [
     {
@@ -3590,7 +3712,7 @@
     },
     {
      "id": "step-5-partial",
-     "label": "Partial fit (9)",
+     "label": "Partial fit (11)",
      "nodeIds": [
       "s-product-manager-claude-code-best-practice",
       "s-constraint-driven-development-agent-skills",
@@ -3600,7 +3722,9 @@
       "s-documentation-and-adrs-agent-skills",
       "s-codebase-design-skills",
       "s-prototype-skills",
-      "s-bmad-agent-pm-bmad-method"
+      "s-bmad-agent-pm-bmad-method",
+      "s-prototype-fast-awesome-gamedev-agent-skills",
+      "s-game-docs-awesome-gamedev-agent-skills"
      ]
     },
     {
@@ -3672,6 +3796,14 @@
      3,
      2
     ],
+    "s-prototype-fast-awesome-gamedev-agent-skills": [
+     3,
+     3
+    ],
+    "s-game-docs-awesome-gamedev-agent-skills": [
+     3,
+     4
+    ],
     "s-spec-miner-ecc": [
      4,
      0
@@ -3726,6 +3858,12 @@
     },
     "s-spec-miner-ecc": {
      "sublabel": "affaan-m/ECC"
+    },
+    "s-prototype-fast-awesome-gamedev-agent-skills": {
+     "sublabel": "gamedev-skills/awesome-gamedev-agent-skills"
+    },
+    "s-game-docs-awesome-gamedev-agent-skills": {
+     "sublabel": "gamedev-skills/awesome-gamedev-agent-skills"
     }
    }
   },
@@ -4358,7 +4496,7 @@
      "opensView": "step-5",
      "what": "The SOP uses `spec-driven-development`. Best installed alternative: `to-spec`. Best catalogue-only alternative: `intent-driven-development` (ECC), `spec` (gstack).",
      "when": "Swap when: The idea is already discussed in the chat, or you track work in an issue tracker.",
-     "how": "16 skills in the catalogue do this job: 1 SOP, 5 strong, 9 partial, 1 weak. Double-click to see them all."
+     "how": "18 skills in the catalogue do this job: 1 SOP, 5 strong, 11 partial, 1 weak. Double-click to see them all."
     },
     {
      "id": "st-6",
@@ -4569,7 +4707,8 @@
     "s-test-engineer-agent-skills",
     "s-gateguard-ecc",
     "s-dyl-mode-plugins",
-    "s-captain-gstack"
+    "s-captain-gstack",
+    "s-game-loop-awesome-gamedev-agent-skills"
    ],
    "containers": [
     {
@@ -4595,7 +4734,7 @@
     },
     {
      "id": "step-8-partial",
-     "label": "Partial fit (11)",
+     "label": "Partial fit (12)",
      "nodeIds": [
       "s-dynamic-workflow-hermes-agent",
       "s-agent-cast-khazix-skills",
@@ -4607,7 +4746,8 @@
       "s-autonomous-loops-ecc",
       "s-test-engineer-agent-skills",
       "s-gateguard-ecc",
-      "s-dyl-mode-plugins"
+      "s-dyl-mode-plugins",
+      "s-game-loop-awesome-gamedev-agent-skills"
      ]
     },
     {
@@ -4699,6 +4839,10 @@
      4,
      4
     ],
+    "s-game-loop-awesome-gamedev-agent-skills": [
+     4,
+     5
+    ],
     "s-captain-gstack": [
      5,
      0
@@ -4768,6 +4912,9 @@
     },
     "s-captain-gstack": {
      "sublabel": "garrytan/gstack"
+    },
+    "s-game-loop-awesome-gamedev-agent-skills": {
+     "sublabel": "gamedev-skills/awesome-gamedev-agent-skills"
     }
    }
   },
@@ -5116,7 +5263,7 @@
      "opensView": "step-8",
      "what": "The SOP uses `subagent-driven-development`, `executing-plans`. Best installed alternative: `implement-spec`, `/poteto-mode`, `dispatching-parallel-agents`. Best catalogue-only alternative: `orch-pipeline` (ECC), `do` (claude-mem).",
      "when": "Swap when: Work comes from tickets, or you want one strict style for the whole run.",
-     "how": "21 skills in the catalogue do this job: 1 SOP, 8 strong, 11 partial, 1 weak. Double-click to see them all."
+     "how": "22 skills in the catalogue do this job: 1 SOP, 8 strong, 12 partial, 1 weak. Double-click to see them all."
     },
     {
      "id": "ps-5",
@@ -5221,7 +5368,10 @@
     "s-explain-the-number-plugins",
     "s-test-collaboration-ecc",
     "s-loop-engineering-ai-agent-book",
-    "s-test-audit-paperclip"
+    "s-test-audit-paperclip",
+    "s-web-game-playtest-awesome-gamedev-agent-skills",
+    "s-godot-gdscript-headless-testing-awesome-gamedev-agent-skills",
+    "s-iterate-until-verified-skills"
    ],
    "containers": [
     {
@@ -5246,7 +5396,7 @@
     },
     {
      "id": "step-9-partial",
-     "label": "Partial fit (11)",
+     "label": "Partial fit (14)",
      "nodeIds": [
       "s-dogfood-hermes-agent",
       "s-create-verification-skill-plugins",
@@ -5258,7 +5408,10 @@
       "s-agent-self-evaluation-ecc",
       "s-explain-the-number-plugins",
       "s-test-collaboration-ecc",
-      "s-loop-engineering-ai-agent-book"
+      "s-loop-engineering-ai-agent-book",
+      "s-web-game-playtest-awesome-gamedev-agent-skills",
+      "s-godot-gdscript-headless-testing-awesome-gamedev-agent-skills",
+      "s-iterate-until-verified-skills"
      ]
     },
     {
@@ -5346,8 +5499,20 @@
      4,
      4
     ],
-    "s-test-audit-paperclip": [
+    "s-web-game-playtest-awesome-gamedev-agent-skills": [
+     4,
+     5
+    ],
+    "s-godot-gdscript-headless-testing-awesome-gamedev-agent-skills": [
      5,
+     0
+    ],
+    "s-iterate-until-verified-skills": [
+     5,
+     1
+    ],
+    "s-test-audit-paperclip": [
+     6,
      0
     ]
    },
@@ -5412,6 +5577,15 @@
     },
     "s-test-audit-paperclip": {
      "sublabel": "paperclipai/paperclip"
+    },
+    "s-web-game-playtest-awesome-gamedev-agent-skills": {
+     "sublabel": "gamedev-skills/awesome-gamedev-agent-skills"
+    },
+    "s-godot-gdscript-headless-testing-awesome-gamedev-agent-skills": {
+     "sublabel": "gamedev-skills/awesome-gamedev-agent-skills"
+    },
+    "s-iterate-until-verified-skills": {
+     "sublabel": "MengTo/Skills"
     }
    }
   },
@@ -5868,7 +6042,7 @@
      "opensView": "step-9",
      "what": "The SOP uses `verification-before-completion`. Best installed alternative: `principle-prove-it-works`, `webapp-testing`, `browser-testing-with-devtools`. Best catalogue-only alternative: `verification-loop` (ECC), `qa` (gstack).",
      "when": "Swap when: The change has a UI, or you want one build/type/lint/test/security pass.",
-     "how": "20 skills in the catalogue do this job: 1 SOP, 7 strong, 11 partial, 1 weak. Double-click to see them all."
+     "how": "23 skills in the catalogue do this job: 1 SOP, 7 strong, 14 partial, 1 weak. Double-click to see them all."
     },
     {
      "id": "st-10",
@@ -5984,7 +6158,9 @@
     "s-handoff-skills",
     "s-gsd-complete-milestone-gsd-core",
     "s-prepare-paperclip-pr-paperclip",
-    "s-build-and-release-claude-mem"
+    "s-build-and-release-claude-mem",
+    "s-workflow-ship-change-skills",
+    "s-ship-web-games-skills"
    ],
    "containers": [
     {
@@ -6006,7 +6182,7 @@
     },
     {
      "id": "step-11-partial",
-     "label": "Partial fit (10)",
+     "label": "Partial fit (12)",
      "nodeIds": [
       "s-shipping-and-launch-agent-skills",
       "s-land-and-deploy-gstack",
@@ -6017,7 +6193,9 @@
       "s-neat-freak-khazix-skills",
       "s-retro-skills",
       "s-handoff-skills",
-      "s-gsd-complete-milestone-gsd-core"
+      "s-gsd-complete-milestone-gsd-core",
+      "s-workflow-ship-change-skills",
+      "s-ship-web-games-skills"
      ]
     },
     {
@@ -6090,6 +6268,14 @@
      3,
      3
     ],
+    "s-workflow-ship-change-skills": [
+     3,
+     4
+    ],
+    "s-ship-web-games-skills": [
+     3,
+     5
+    ],
     "s-prepare-paperclip-pr-paperclip": [
      4,
      0
@@ -6151,6 +6337,12 @@
     },
     "s-build-and-release-claude-mem": {
      "sublabel": "thedotmack/claude-mem"
+    },
+    "s-workflow-ship-change-skills": {
+     "sublabel": "MengTo/Skills"
+    },
+    "s-ship-web-games-skills": {
+     "sublabel": "MengTo/Skills"
     }
    }
   },
@@ -6281,7 +6473,7 @@
      "opensView": "step-11",
      "what": "The SOP uses `finishing-a-development-branch`. Best installed alternative: `pr` (mattpocock). Best catalogue-only alternative: `gstack-ship`, `prcheckloop` (Paperclip).",
      "when": "Swap when: You open a PR and want it written well, or driven until CI is green.",
-     "how": "17 skills in the catalogue do this job: 1 SOP, 4 strong, 10 partial, 2 weak. Double-click to see them all."
+     "how": "19 skills in the catalogue do this job: 1 SOP, 4 strong, 12 partial, 2 weak. Double-click to see them all."
     },
     {
      "id": "ps-8",
