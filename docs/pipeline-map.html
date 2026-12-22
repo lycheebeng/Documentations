@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What triggers what: the repo pipeline</title>
+<style>
+:root{
+  --ground:#e9eaec; --card:#fff; --ink:#0c0d0e; --mute:#55585e; --line:#c9cbcf;
+  --accent:#ff4f00; --accent-deep:#b33700; --dim:.18;
+  --k-you:#0c0d0e; --k-trigger:#2f6fb3; --k-job:#ff4f00; --k-pr:#2e8b57; --k-manual:#8a5cb8;
+  --font:Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"Geist Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --ground:#141517; --card:#1d1f22; --ink:#ececee; --mute:#a3a6ad; --line:#33363b;
+    --accent:#ff7a3d; --accent-deep:#ff9a66; --k-you:#ececee; --k-trigger:#6aa6e8; --k-job:#ff7a3d; --k-pr:#5cc28a; --k-manual:#b48ee0; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.6 var(--font)}
+header,main{max-width:1500px;margin:0 auto;padding:0 clamp(16px,3vw,40px)}
+header{padding-top:clamp(28px,4vw,56px)}
+h1{font-size:clamp(32px,4.5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-size:24px;letter-spacing:-.02em;margin:48px 0 12px}
+.lede{color:var(--mute);max-width:75ch;margin:0}
+code{font:14px/1.5 var(--mono);background:color-mix(in srgb,var(--line) 45%,transparent);padding:1px 5px;border-radius:4px}
+a{color:var(--accent-deep)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0 0;font-size:14px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c);vertical-align:-1px}
+
+/* scenario picker */
+.picker{margin-top:28px}
+.picker h2,.lookup h2{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:500 14px var(--font);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+.chips button:hover{border-color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+
+/* board */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;margin-top:20px;align-items:start}
+@media (max-width:1400px){.wrap{grid-template-columns:1fr}.panel{position:static}}
+.scroller{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.board{position:relative;display:grid;grid-template-columns:repeat(6,minmax(128px,1fr));column-gap:34px;row-gap:14px;padding:18px 18px 70px;min-width:920px}
+.colhead{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);grid-row:1;border-bottom:1px solid var(--line);padding-bottom:6px}
+svg.edges{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.node{position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:6px;padding:8px 10px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:opacity .15s,box-shadow .15s}
+.node:hover{box-shadow:0 0 0 1px var(--c)}
+.node:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.node b{display:block;font-size:14px;line-height:1.3}
+.node small{display:block;font-size:12px;line-height:1.35;color:var(--mute);margin-top:3px}
+.node .tag{position:absolute;top:-8px;right:8px;font:600 10px var(--font);text-transform:uppercase;letter-spacing:.05em;background:var(--c);color:var(--card);padding:1px 6px;border-radius:4px}
+.node.sel{box-shadow:0 0 0 2px var(--c)}
+.board.focus .node:not(.on){opacity:var(--dim)}
+path.e{fill:none;stroke:var(--line);stroke-width:1.6}
+path.e.dash{stroke-dasharray:5 4}
+.board.focus path.e{opacity:.25}
+.board.focus path.e.on{opacity:1;stroke:var(--accent);stroke-width:2.2}
+text.el{font:500 11px var(--font);fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px;display:none}
+.board.focus text.el.on{display:block;fill:var(--ink)}
+
+/* detail panel */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;position:sticky;top:16px}
+.panel h2{margin:4px 0 6px;font-size:19px;line-height:1.25}
+.panel .kind{font:600 11px var(--font);text-transform:uppercase;letter-spacing:.06em;color:var(--c)}
+.panel dl{margin:12px 0 0}
+.panel dt{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-top:12px}
+.panel dd{margin:2px 0 0;font-size:14px}
+.panel ol{margin:8px 0 0;padding-left:20px;font-size:14px}
+.panel ol li{margin:5px 0}
+.panel .empty{color:var(--mute);font-size:14px}
+.panel .none{border-left:3px solid var(--accent);padding:6px 10px;background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:14px;margin-top:10px}
+
+/* lookup + tables */
+.lookup{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 20px}
+.lookup input{width:100%;font:15px var(--mono);padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--ground);color:var(--ink)}
+.lookup .res{margin-top:10px;font-size:15px}
+.lookup .res b{color:var(--accent-deep)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.y{color:var(--k-pr);font-weight:600} td.n{color:var(--mute)}
+footer{max-width:1500px;margin:48px auto 40px;padding:0 clamp(16px,3vw,40px);color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>What triggers what</h1>
+  <p class="lede">Every automatic update in this repo runs from one GitHub Actions workflow, <a href="../.github/workflows/pipeline.yml"><code>.github/workflows/pipeline.yml</code></a>. Each job ends in a pull request, so nothing lands on <code>main</code> until you merge it. Pick something you just did to follow the chain, or click any box to see what it reads and writes.</p>
+  <div class="legend">
+    <span style="--c:var(--k-you)">you do</span>
+    <span style="--c:var(--k-trigger)">GitHub trigger</span>
+    <span style="--c:var(--k-job)">pipeline job (automatic)</span>
+    <span style="--c:var(--k-pr)">pull request it opens</span>
+    <span style="--c:var(--k-manual)">still by hand</span>
+  </div>
+</header>
+
+<main>
+  <section class="picker">
+    <h2>I just…</h2>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <div class="wrap">
+    <div class="scroller"><div class="board" id="board"><svg class="edges" id="edges"></svg></div></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+
+  <section class="lookup">
+    <h2>I changed this file. What happens?</h2>
+    <input id="q" list="paths" placeholder="e.g. notes/claude/blog/new-post.md" autocomplete="off" spellcheck="false">
+    <datalist id="paths"></datalist>
+    <div class="res" id="res"></div>
+  </section>
+
+  <h2>Which commit updates what</h2>
+  <table id="filetable"><thead><tr><th>File</th><th>Written by</th><th>A commit to it on main starts</th></tr></thead><tbody></tbody></table>
+
+  <h2>Not automated: still by hand</h2>
+  <table id="manualtable"><thead><tr><th>Task</th><th>When</th><th>How</th></tr></thead><tbody></tbody></table>
+</main>
+<footer>Source of truth: <code>.github/workflows/pipeline.yml</code>. When you add or change a job there, update the data at the bottom of this page.</footer>
+
+<script>
+const K={you:["you do","--k-you"],trigger:["trigger","--k-trigger"],job:["job","--k-job"],pr:["pull request","--k-pr"],manual:["by hand","--k-manual"]};
+const COLS=["You do","Trigger","Plan","Job (automatic)","Pull request","Then, by hand"];
+
+// ---- the graph -------------------------------------------------------------
+const N={
+  a_star:{c:0,r:2,k:"you",t:"Star a repo into a list",s:"on github.com, in a star list that has a folder here",
+    d:"Adding a repo to one of your GitHub star lists. GitHub sends no event for this, so the pipeline checks the lists on a schedule.",
+    w:["nothing in the repo yet"]},
+  a_newlist:{c:0,r:3,k:"you",t:"Create a new star list",s:"needs a folder before it is synced",
+    d:"The sync only tracks lists that have a folder. Make github_repositories/<slug>/ with a README, or the new list is ignored.",
+    w:["github_repositories/<slug>/README.md (by hand)"]},
+  a_note:{c:0,r:5,k:"you",t:"Add a new note",s:"push a new .md under notes/ to main, e.g. from /web-to-note",
+    d:"Only ADDED notes count. Editing an existing note starts nothing. Notes in notes/prompts/ are excluded: they are prompt-intake's own output.",
+    w:["notes/**.md"]},
+  a_edit:{c:0,r:7,k:"you",t:"Hand-edit the SOP file or prompts",s:"SOP-skill-alternatives.md or suggested-prompts.md",
+    d:"Changing one of the two files the SOP skill map is built from, directly on main.",
+    w:["github_repositories/SOP-skill-alternatives.md","notes/prompts/suggested-prompts.md"]},
+  a_button:{c:0,r:8,k:"you",t:"Press “Run workflow”",s:"Actions tab → Repo pipeline → pick a stage",
+    d:"Manual run. Pick all, star-sync, prompt-intake, course-review or skill-map. A manual run has no file list, so prompt-intake and course-review find unchecked notes from their own logs.",
+    w:[]},
+  t_sched:{c:1,r:2,k:"trigger",t:"schedule",s:"Mon + Thu, 01:00 UTC",
+    d:"cron \"0 1 * * 1,4\". The only way to notice new starred repos.",w:[]},
+  t_push:{c:1,r:5,k:"trigger",t:"push to main",s:"only these paths: notes/**.md (not notes/prompts/), suggested-prompts.md, SOP-skill-alternatives.md",
+    d:"Any push to main that touches one of the filtered paths starts the pipeline. Pushes that touch other files do not start it at all.",w:[]},
+  t_dispatch:{c:1,r:8,k:"trigger",t:"workflow_dispatch",s:"input: stage",d:"The “Run workflow” button.",w:[]},
+  plan:{c:2,r:5,k:"job",t:"plan",s:"decides which stages run, lists the added notes",
+    d:"Diffs the push against the commit before it. Added notes → prompt-intake and course-review. Changed SOP file or suggested-prompts.md → skill-map. Schedule → star-sync. Writes a summary table on the run page.",
+    r_:["git diff of the push"],w:["run summary only"]},
+  star:{c:3,r:2,k:"job",t:"star-sync",s:"Claude writes notes for new repos, checks them against the SOP",
+    d:"Runs .github/scripts/sync_star_lists.py. New repos: headless Claude writes a note per repo, updates the list README and the catalogue README, and adds fitting skills to the two SOP alternative files with a dated Notes line. Removed repos are reported. Then rebuilds the SOP skill map if the SOP file changed.",
+    r_:["your GitHub star lists (STAR_LISTS_PAT)","each repo's README and SKILL.md files"],
+    w:["github_repositories/<list>/<repo>.md","github_repositories/<list>/README.md","github_repositories/README.md","github_repositories/SOP-skill-alternatives.md","github_repositories/SOP-build-workflow-playbook-alternatives.md","github_repositories/sync-report.md","skill-maps/sop-alternatives/ (rebuilt)"]},
+  prompt:{c:3,r:4,k:"job",t:"prompt-intake",s:"Claude checks new notes for prompts worth keeping",
+    d:"Follows .github/skills/prompt-intake/SKILL.md: finds suggested prompts in the new notes, keeps the good ones under the right situation, logs every note it checked. Rebuilds the SOP skill map if prompts were added (they show on its phase views).",
+    r_:["the added notes"],w:["notes/prompts/suggested-prompts.md","notes/prompts/intake-log.md","skill-maps/sop-alternatives/ (rebuilt)"]},
+  course:{c:3,r:6,k:"job",t:"course-review",s:"Claude sorts each idea against the course: report only",
+    d:"The Review phase of .github/skills/course-intake/SKILL.md: labels every idea new / better / duplicate / conflicting / out of scope and writes a batch report. It never edits lessons; that needs your approval (Apply).",
+    r_:["unreviewed notes (check_course.py)","repo files changed since the last INTAKE-LOG.md date","course/md/ lessons"],
+    w:["course/research/batch-<n>-<slug>.md","course/note-map.md","course/INTAKE-LOG.md"]},
+  map:{c:3,r:8,k:"job",t:"skill-map",s:"rebuilds the SOP map after hand edits",
+    d:"Runs skill-maps/sop-alternatives/build_map.py. After a merged star-sync or prompt-intake PR the map is already current, so this finds no change and opens no PR.",
+    r_:["github_repositories/SOP-skill-alternatives.md","notes/prompts/suggested-prompts.md"],w:["skill-maps/sop-alternatives/model.json","skill-maps/sop-alternatives/index.html"]},
+  pr_star:{c:4,r:2,k:"pr",t:"“Star list sync”",s:"branch star-list-sync",d:"Opened only if something changed. Read github_repositories/sync-report.md first.",w:[]},
+  pr_prompt:{c:4,r:4,k:"pr",t:"“Prompt intake”",s:"branch prompt-intake",d:"Opened only if a prompt was added or the log changed. notes/prompts/intake-log.md says what was found, added and dropped.",w:[]},
+  pr_course:{c:4,r:6,k:"pr",t:"“Course intake review”",s:"branch course-intake",d:"Holds the report, note-map rows and the log line. Lessons are untouched.",w:[]},
+  pr_map:{c:4,r:8,k:"pr",t:"“SOP skill map rebuild”",s:"branch skill-map-rebuild",d:"Only when the map was stale after a hand edit.",w:[]},
+  m_finder:{c:5,r:2,k:"manual",t:"Update skill-finder",s:"only when a new list appears",
+    d:"~/.claude/skills/skill-finder/SKILL.md lives on your machine, outside the repo, so Actions cannot reach it. Update its list count and domain names.",w:["~/.claude/skills/skill-finder/SKILL.md"]},
+  m_journal:{c:5,r:3,k:"manual",t:"Journal entry",s:"project-journal skill, docs/JOURNAL.md",d:"Log what the sync or intake changed and why. Not automated.",w:["docs/JOURNAL.md"]},
+  m_merge:{c:5,r:5,k:"manual",t:"Merge the PR",s:"the merge is a push to main",
+    d:"Merging is the only step that changes main. The merge commit is itself a push, so it goes back through the path filter. See the dashed line: it can only reach skill-map, which then finds nothing to do.",w:["main"]},
+  m_apply:{c:5,r:7,k:"manual",t:"Approve items → Apply",s:"locally: “apply items 1, 3 from batch-N”",
+    d:"Read the report in the course-intake PR, merge it, then tell Claude which items to apply. The Apply phase (.github/skills/course-intake/APPLY.md) edits the lesson HTML, regenerates course/md/ with build_markdown.py and runs check_course.py.",
+    w:["course/*.html","course/md/*.md","course/note-map.md"]},
+};
+const E=[
+  ["a_star","t_sched","polled"],["a_newlist","t_sched","once the folder exists"],
+  ["a_note","t_push","adds notes/**.md"],["a_edit","t_push","SOP / prompts path"],["a_button","t_dispatch",""],
+  ["t_sched","plan",""],["t_push","plan",""],["t_dispatch","plan",""],
+  ["plan","star","schedule"],["plan","prompt","notes added"],["plan","course","notes added"],["plan","map","SOP or prompts changed"],
+  ["star","pr_star",""],["prompt","pr_prompt",""],["course","pr_course",""],["map","pr_map",""],
+  ["pr_star","m_merge","you merge"],["pr_prompt","m_merge","you merge"],["pr_course","m_merge","you merge"],["pr_map","m_merge","you merge"],
+  ["pr_star","m_finder","new list?"],["pr_star","m_journal",""],["pr_course","m_apply","read report, approve"],
+  ["m_merge","t_push","merge commit → skill-map only, no-op","loop"],
+];
+
+// ---- scenarios -------------------------------------------------------------
+const S=[
+  {id:"note",label:"saved a new note",nodes:["a_note","t_push","plan","prompt","course","pr_prompt","pr_course","m_merge","m_apply"],
+   steps:["You push a new <code>notes/…/*.md</code> to main.","<b>plan</b> sees an added note and starts <b>prompt-intake</b> and <b>course-review</b> side by side.","prompt-intake opens <b>“Prompt intake”</b> if a prompt was worth keeping (and rebuilds the SOP map).","course-review opens <b>“Course intake review”</b> with a batch report. No lesson is changed.","You merge both. The prompt PR's merge touches suggested-prompts.md, so <b>skill-map</b> runs and finds the map already current.","To change lessons, approve items from the report locally (Apply)."]},
+  {id:"edit",label:"edited an existing note",nodes:["a_note"],none:"Nothing runs. Only notes that are <b>added</b> start prompt-intake and course-review. To re-check an edited note, run the stage by hand (Run workflow) or ask Claude locally.",steps:[]},
+  {id:"star",label:"starred a new repo",nodes:["a_star","t_sched","plan","star","pr_star","m_merge","m_journal"],
+   steps:["You add a repo to a star list. Nothing happens yet.","On the next Monday or Thursday at 01:00 UTC, <b>schedule</b> starts the pipeline and <b>plan</b> runs <b>star-sync</b>.","Claude writes the repo note, updates the READMEs and adds fitting skills to the SOP alternatives; the SOP map is rebuilt.","<b>“Star list sync”</b> PR opens. You merge it; its SOP change sends <b>skill-map</b> a no-op run.","By hand: a journal entry. Can't wait? Press Run workflow → star-sync."]},
+  {id:"newlist",label:"created a new star list",nodes:["a_newlist","t_sched","plan","star","pr_star","m_merge","m_finder","m_journal"],
+   steps:["Make <code>github_repositories/&lt;slug&gt;/README.md</code> first, or the list is ignored.","The next scheduled <b>star-sync</b> picks up the list's repos and opens <b>“Star list sync”</b>.","By hand: update the <b>skill-finder</b> skill (list count, domains) and add a journal entry."]},
+  {id:"sop",label:"hand-edited the SOP file",nodes:["a_edit","t_push","plan","map","pr_map","m_merge"],
+   steps:["You push a change to <code>SOP-skill-alternatives.md</code> or <code>suggested-prompts.md</code>.","<b>plan</b> starts <b>skill-map</b>, which rebuilds the SOP map.","If the map changed, <b>“SOP skill map rebuild”</b> opens. Merge it. If you ran build_map.py yourself before pushing, no PR opens."]},
+  {id:"merge",label:"merged a pipeline PR",nodes:["m_merge","t_push","plan","map"],
+   steps:["The merge commit is a push to main.","Star-sync and prompt-intake PRs touch the SOP file or suggested-prompts.md, so <b>skill-map</b> runs.","Their PRs already carry the rebuilt map, so skill-map finds nothing and opens no PR. The loop stops here.","Course-intake and map PRs touch no filtered path: nothing runs."]},
+  {id:"button",label:"pressed Run workflow",nodes:["a_button","t_dispatch","plan","star","prompt","course","pr_star","pr_prompt","pr_course","m_merge"],
+   steps:["Stage <b>all</b> runs star-sync, prompt-intake and course-review (not skill-map). Pick one stage to run just that.","With no file list, prompt-intake and course-review use their logs to find notes not yet checked.","Watch out: with <b>all</b>, star-sync and prompt-intake can both rebuild the SOP map; merge one PR, and the other may then need its map rebuilt."]},
+];
+
+// ---- files: which commit updates what -------------------------------------
+const F=[
+  {p:"notes/prompts/suggested-prompts.md",re:/^notes\/prompts\/suggested-prompts\.md$/,by:"prompt-intake",starts:"skill-map"},
+  {p:"notes/prompts/intake-log.md",re:/^notes\/prompts\//,by:"prompt-intake",starts:null},
+  {p:"notes/**/*.md (a new file)",re:/^notes\/.+\.md$/,by:"you (e.g. /web-to-note)",starts:"prompt-intake + course-review (only when added; an edit starts nothing)"},
+  {p:"notes/**/media/*",re:/^notes\/.*media\//,by:"web-to-note (localize_images.py)",starts:null},
+  {p:"github_repositories/SOP-skill-alternatives.md",re:/^github_repositories\/SOP-skill-alternatives\.md$/,by:"star-sync, or you",starts:"skill-map"},
+  {p:"github_repositories/SOP-build-workflow-playbook-alternatives.md",re:/^github_repositories\/SOP-build-workflow/,by:"star-sync, or you",starts:null},
+  {p:"github_repositories/sync-report.md",re:/^github_repositories\/sync-report\.md$/,by:"star-sync",starts:null},
+  {p:"github_repositories/<list>/*.md, READMEs",re:/^github_repositories\//,by:"star-sync",starts:null},
+  {p:"skill-maps/sop-alternatives/*",re:/^skill-maps\/sop-alternatives\//,by:"build_map.py (star-sync, prompt-intake, skill-map). Don't hand-edit",starts:null},
+  {p:"skill-maps/pstack/*, skill-maps/_shared/*",re:/^skill-maps\//,by:"you: build_skillmap.py, sync_explore.py",starts:null},
+  {p:"course/research/batch-*.md",re:/^course\/research\//,by:"course-review",starts:null},
+  {p:"course/note-map.md, course/INTAKE-LOG.md",re:/^course\/(note-map|INTAKE-LOG)\.md$/,by:"course-review; Apply updates note-map",starts:null},
+  {p:"course/md/*.md",re:/^course\/md\//,by:"build_markdown.py (during Apply)",starts:null},
+  {p:"course/*.html (lessons)",re:/^course\//,by:"you, through course-intake Apply",starts:null},
+  {p:"docs/JOURNAL.md",re:/^docs\/JOURNAL\.md$/,by:"you, through project-journal",starts:null},
+  {p:".github/workflows/pipeline.yml",re:/^\.github\/workflows\//,by:"you",starts:null},
+  {p:".github/skills/*, .github/scripts/*",re:/^\.github\//,by:"you",starts:null},
+];
+const M=[
+  ["Course lesson edits (Apply)","After a “Course intake review” PR","Merge the PR, then tell Claude locally which items to apply. Edits course/*.html, runs build_markdown.py and check_course.py."],
+  ["skill-finder skill","A new star list appears","Edit ~/.claude/skills/skill-finder/SKILL.md (list count, domains). It's outside the repo."],
+  ["New star list folder","Before a new list can sync","Create github_repositories/&lt;slug&gt;/README.md."],
+  ["Journal entry","After a sync, an intake, or a design decision","project-journal skill → docs/JOURNAL.md."],
+  ["pstack and other skill maps","When a map.json or _shared/maps.json changes","python skill-maps/_shared/build_skillmap.py &lt;id&gt;, then sync_explore.py."],
+  ["Re-checking an edited note","Edits never trigger the pipeline","Run workflow → prompt-intake or course-review, or ask Claude locally."],
+];
+
+// ---- render ----------------------------------------------------------------
+const board=document.getElementById("board"),svg=document.getElementById("edges"),panel=document.getElementById("panel");
+COLS.forEach((h,i)=>{const d=document.createElement("div");d.className="colhead";d.style.gridColumn=i+1;d.textContent=h;board.appendChild(d);});
+const el={};
+for(const [id,n] of Object.entries(N)){
+  const b=document.createElement("button");b.className="node";b.dataset.id=id;
+  b.style.gridColumn=n.c+1;b.style.gridRow=n.r;b.style.setProperty("--c",`var(${K[n.k][1]})`);
+  b.innerHTML=`${n.k==="manual"?'<span class="tag">by hand</span>':""}<b>${n.t}</b><small>${n.s.replace(/</g,"&lt;")}</small>`;
+  b.addEventListener("click",()=>selectNode(id));board.appendChild(b);el[id]=b;
+}
+const pe=[];
+function draw(){
+  svg.innerHTML="";pe.length=0;
+  const br=board.getBoundingClientRect();
+  const box=id=>{const r=el[id].getBoundingClientRect();return{l:r.left-br.left,r:r.right-br.left,t:r.top-br.top,b:r.bottom-br.top,cx:(r.left+r.right)/2-br.left,cy:(r.top+r.bottom)/2-br.top};};
+  const bottom=Math.max(...Object.keys(el).map(id=>box(id).b))+34;
+  svg.setAttribute("width",board.scrollWidth);svg.setAttribute("height",board.scrollHeight);
+  E.forEach(([a,b,label,kind],i)=>{
+    const A=box(a),B=box(b);let d,lx,ly;
+    if(kind==="loop"){
+      const x1=A.cx,x2=B.cx,y1=A.b,y2=B.b;
+      d=`M${x1},${y1} V${bottom-8} Q${x1},${bottom} ${x1-8},${bottom} H${x2+8} Q${x2},${bottom} ${x2},${bottom-8} V${y2+2}`;
+      lx=(x1+x2)/2;ly=bottom-6;
+    }else{
+      const x1=A.r,y1=A.cy,x2=B.l-2,y2=B.cy,m=(x2-x1)/2;
+      d=`M${x1},${y1} C${x1+m},${y1} ${x2-m},${y2} ${x2},${y2}`;lx=(x1+x2)/2;ly=(y1+y2)/2-5;
+    }
+    const p=document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("d",d);p.setAttribute("class","e"+(kind==="loop"||label==="polled"?" dash":""));p.setAttribute("marker-end","url(#ah)");svg.appendChild(p);
+    let t=null;if(label){t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",lx);t.setAttribute("y",ly);t.setAttribute("text-anchor","middle");t.setAttribute("class","el");if(kind==="loop")t.dataset.loop="1";t.textContent=label;svg.appendChild(t);}
+    pe.push({a,b,p,t});
+  });
+  svg.insertAdjacentHTML("afterbegin",'<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--mute)"/></marker></defs>');
+  applyFocus();
+}
+let focus=null; // {nodes:Set, sel:id}
+function applyFocus(){
+  board.classList.toggle("focus",!!focus);
+  for(const [id,b] of Object.entries(el)){b.classList.toggle("on",!!focus&&focus.nodes.has(id));b.classList.toggle("sel",!!focus&&focus.sel===id);}
+  pe.forEach(({a,b,p,t})=>{const on=!!focus&&focus.nodes.has(a)&&focus.nodes.has(b)&&(!focus.sel||a===focus.sel||b===focus.sel||focus.scenario);p.classList.toggle("on",on);t&&t.classList.toggle("on",on&&t.dataset.loop==='1');});
+}
+const esc=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const list=a=>a&&a.length?`<ul style="margin:2px 0 0;padding-left:18px">${a.map(x=>`<li><code>${esc(x)}</code></li>`).join("")}</ul>`:'<span class="empty">—</span>';
+function selectNode(id){
+  setChip(null);const n=N[id];
+  const inE=E.filter(e=>e[1]===id),outE=E.filter(e=>e[0]===id),ins=inE.map(e=>e[0]),outs=outE.map(e=>e[1]);
+  focus={nodes:new Set([id,...ins,...outs]),sel:id};applyFocus();
+  const link=(x,l)=>`<a href="#" data-go="${x}">${N[x].t}</a>${l?` <span class="empty">(${l})</span>`:""}`;
+  panel.style.setProperty("--c",`var(${K[n.k][1]})`);
+  panel.innerHTML=`<div class="kind">${K[n.k][0]}</div><h2>${n.t}</h2><div style="font-size:14px;color:var(--mute)">${n.s}</div>
+  <p style="font-size:15px;margin:12px 0 0">${esc(n.d)}</p><dl>
+  <dt>Started by</dt><dd>${inE.length?inE.map(e=>link(e[0],e[2])).join("<br>"):'<span class="empty">you</span>'}</dd>
+  <dt>Leads to</dt><dd>${outE.length?outE.map(e=>link(e[1],e[2])).join("<br>"):'<span class="empty">end of the chain</span>'}</dd>
+  ${n.r_?`<dt>Reads</dt><dd>${list(n.r_)}</dd>`:""}
+  ${n.w&&n.w.length?`<dt>Writes</dt><dd>${list(n.w)}</dd>`:""}</dl>`;
+}
+panel.addEventListener("click",e=>{const g=e.target.dataset.go;if(g){e.preventDefault();selectNode(g);el[g].scrollIntoView({block:"nearest",inline:"nearest"});}});
+function intro(){panel.style.removeProperty("--c");panel.innerHTML=`<div class="kind" style="color:var(--mute)">How to read this</div><h2>Five jobs, one workflow</h2>
+<p style="font-size:15px;margin:10px 0 0">Left to right: what you do, the GitHub event it causes, the <b>plan</b> job that decides what runs, the automatic job, the pull request it opens, and what is still yours to do.</p>
+<p style="font-size:15px">The dashed line along the bottom is the merge loop: merging a PR is a push to main, but it can only wake <b>skill-map</b>, which then has nothing to do. No job can start itself again.</p>
+<p class="empty">Pick “I just…” above, or click a box.</p>`;}
+
+// chips
+const chips=document.getElementById("chips");
+function setChip(id){[...chips.children].forEach(c=>c.setAttribute("aria-pressed",c.dataset.id===id));}
+S.forEach(s=>{const b=document.createElement("button");b.textContent=s.label;b.dataset.id=s.id;b.setAttribute("aria-pressed","false");
+  b.onclick=()=>{if(b.getAttribute("aria-pressed")==="true"){setChip(null);focus=null;applyFocus();intro();return;}
+    setChip(s.id);focus={nodes:new Set(s.nodes),scenario:true};applyFocus();panel.style.removeProperty("--c");
+    panel.innerHTML=`<div class="kind" style="color:var(--accent)">I just ${s.label}</div><h2>What happens, in order</h2>${s.none?`<div class="none">${s.none}</div>`:""}${s.steps.length?`<ol>${s.steps.map(x=>`<li>${x}</li>`).join("")}</ol>`:""}`;};
+  chips.appendChild(b);});
+const clear=document.createElement("button");clear.textContent="show everything";clear.onclick=()=>{setChip(null);focus=null;applyFocus();intro();};chips.appendChild(clear);
+
+// lookup
+const q=document.getElementById("q"),res=document.getElementById("res");
+document.getElementById("paths").innerHTML=["notes/claude/blog/new-post.md","notes/prompts/suggested-prompts.md","github_repositories/SOP-skill-alternatives.md","github_repositories/tools/README.md","course/03-planning.html","course/research/batch-11.md","skill-maps/sop-alternatives/model.json","skill-maps/pstack/map.json","docs/JOURNAL.md"].map(p=>`<option value="${p}">`).join("");
+function look(){
+  const v=q.value.trim().replace(/\\/g,"/").replace(/^\.?\//,"");if(!v){res.innerHTML="";return;}
+  const f=F.find(r=>r.re.test(v));
+  if(!f){res.innerHTML=`Not watched by the pipeline. A commit to <code>${v}</code> starts <b>nothing</b>.`;return;}
+  res.innerHTML=`Matches <code>${esc(f.p)}</code>. Usually written by: ${f.by}. A commit to it on main starts: ${f.starts?`<b>${f.starts}</b>`:"<b>nothing</b>"}.`;
+}
+q.addEventListener("input",look);
+
+// tables
+document.querySelector("#filetable tbody").innerHTML=F.map(f=>`<tr><td><code>${esc(f.p)}</code></td><td>${f.by}</td><td class="${f.starts?"y":"n"}">${f.starts||"nothing"}</td></tr>`).join("");
+document.querySelector("#manualtable tbody").innerHTML=M.map(m=>`<tr><td><b>${m[0]}</b></td><td>${m[1]}</td><td>${m[2]}</td></tr>`).join("");
+
+intro();draw();addEventListener("resize",draw);document.fonts&&document.fonts.ready.then(draw);
+</script>
+</body>
+</html>
