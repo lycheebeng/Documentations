@@ -177,6 +177,8 @@ Checker: Someone claims this is a bug. Try to prove them wrong.
    <li><b>Screenshot against the mockup.</b> For UI work, give the agent the design, have it compare its own screenshot side by side, and list every difference. <span class="src">[wbp]</span></li>
    <li><b>Accessibility.</b> Add an automated accessibility check (axe-core or similar) to the verify skill, and tab through the new UI yourself once.</li>
   </ul>
+  <h3>Decide how much checking a task gets</h3>
+  <p>Newer models check more by default and wait for the checks: write a fix, test it, see it fail, write a second fix. You want that for a migration, not for a line of copy. Decide before a big task: if people will see the result, ask for a second round (lesson 7); if it's a minor fix, say when to stop. Lesson 1 has a <code>CLAUDE.md</code> block for this. Some things no test can judge, such as whether an animation looks right: a person has to look, though Claude can take the first pass. <span class="src">[op]</span></p>
  </div>
 </section>
 
@@ -206,6 +208,9 @@ Checker: Someone claims this is a bug. Try to prove them wrong.
      <li>Put the command in <code>CLAUDE.md</code>, then add a hook that stops edits to tests and one that runs them when Claude finishes.</li>
     </ol>
     <p>The edit-blocking hook only covers Claude's edit tools; <code>sed</code> still changes a test file. So also run the suite in CI and require review on PRs that touch the e2e folder.</p></div>
+   <div><h3><span class="n">6</span>Measure first, then fix <span class="src">[op]</span></h3>
+    <p>Both models got Python-Markdown and one prompt: "Converting long documents with this library is slow. Find out why. Measure it first, then fix the biggest cause. Keep a change only if it's clearly faster and every test still passes, and show me the times before and after."</p>
+    <p>The real cause: after each link, the library re-read the whole paragraph. Opus 5.6 found it in 5 of 5 runs (a 1,000-link paragraph went from about 4 s to 0.03 s); Opus 5.5 found it in 2, and in the others sped up a smaller footnote path. The prompt names what's slow, how to measure and what must stay the same, so the agent can prove each change.</p></div>
   </div>
  </div>
 </section>
@@ -309,6 +314,7 @@ exit 2                                         # send Claude back with the outpu
   <div class="prompts">
    <div class="prompt"><p>Before you say it's done: run the app, exercise the flow you changed, and show me the steps you ran and a screenshot. If a check fails three times, stop and tell me.</p><button type="button" class="copy">Copy prompt</button></div>
    <div class="prompt"><p>Fix the root cause in the code, not the test, and prove it by running the suite 30 times in a row.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>Converting long documents with this library is slow. Find out why. Measure it first, then fix the biggest cause. Keep a change only if it's clearly faster and every test still passes, and show me the times before and after.</p><button type="button" class="copy">Copy prompt</button></div>
    <div class="prompt"><p>Run the auth tests after, and continue until they pass.</p><button type="button" class="copy">Copy prompt</button></div>
   </div>
  </div>
@@ -354,7 +360,8 @@ exit 2                                         # send Claude back with the outpu
 <script>
 {
 const before=[
- ["Define \"done\" up front.","Name the command, test or screenshot that proves the task is finished before the agent starts. Decided afterwards, you'll rationalise any outcome.","t, c"]
+ ["Define \"done\" up front.","Name the command, test or screenshot that proves the task is finished before the agent starts. Decided afterwards, you'll rationalise any outcome.","t, c"],
+ ["Decide how much checking this task gets.","A risky change gets as many checks as it needs; a minor fix gets a stopping point (run the changed tests once, the full suite once at the end).","op"]
 ];
 const done=[
  ["Run the real thing.","The agent started the app and exercised the changed flow end to end, for example in the browser via the Chrome extension.","a"],
@@ -398,7 +405,8 @@ const srcs=[
  ["ft","TLA+: checking every order of events","your field notes, Dec 2026","../notes/field-notes/tla-plus.md","Its TLA+ sample has not been run in TLC"],
  ["fd","Dynamic workflows in Claude Code","your field notes, Dec 2026","../notes/field-notes/dynamic-workflows.md"],
  ["wsec","Claude Code security","Anthropic docs","https://code.claude.com/docs/en/security","[web]"],
- ["wbp","Claude Code best practices","Anthropic docs","https://code.claude.com/docs/en/best-practices","[web]"]
+ ["wbp","Claude Code best practices","Anthropic docs","https://code.claude.com/docs/en/best-practices","[web]"],
+ ["op","Getting the most out of Opus 5.6","Addy Osmani, Dec 2026","../notes/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"]
 ];
 const KEY="ai101-l6-checks-v2";
 let saved={};

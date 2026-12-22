@@ -97,6 +97,10 @@ Addy's version: give the reviewer almost nothing but the diff and the question, 
 
 The reviewer should not be the session that wrote the code. A subagent that never saw your conversation reviews the diff, "like how authors don't approve their own PRs". [k] An `adversarial-review` skill at Anthropic spawns a fresh-eyes subagent, fixes what it finds, and repeats "until findings degrade to nitpicks". [u]
 
+**For work people will see** (a page, a chart, a game), add a blind comparison. Fresh subagents critique the result; the agent fixes the worst part, then runs a blind test between new and old and keeps the new one only if it wins. Cap the rounds for small work ("two rounds max"). Long runs of this can take hours, so run them overnight. [op]
+
+**Make the follow-up specific.** Not "improve it", but what better looks like: "Make every crop look good enough to eat", "Give each part of the season its own light and mood". Then ask for a pass over every state (each week of a 23-week planner) to fix anything crowded, clipped or repeated, keeping what already works. If a quick first pass is enough, say so up front. [op]
+
 ### Verifiers that try to disprove
 
 - **Vote before posting.** In Anthropic's AI review, several agents look for bugs, then a separate group votes. A finding is posted only if enough of them agree. [a]
@@ -272,11 +276,13 @@ Default unchanged: a fresh-context reviewer with a narrow question. Spend tokens
 
 ### Prompts to copy
 
-The first prompt is from your notes [n]; the second is written for this lesson.
+The first prompt is from your notes [n], the third from Alex Albert via [op]; the second is written for this lesson.
 
 Review the diff on this branch against main. List only problems you'd block the merge for. For each one, give the file and line, why it's wrong, and how to show it fails.
 
 Before I review this PR, write a short decision log for it: what the change is for, what you tried, what you ruled out and why, and the test output that proves it runs.
+
+Get a rough version working end to end. Then spend most of your time looking at what you made and improving it. Render it, zoom in, and fix whatever looks worst. If it's interactive, play with it like I would. When you think you're done, treat that as your first draft. Have a fresh subagent critique it like a picky expert would, and then take another full pass. At the end, tell me what's still weak or what you couldn't check.
 
 ## Quick exercise · Cadence, about 15 min
 
@@ -353,6 +359,7 @@ Before you call a change done
 - **[wslo]** [Slopsquatting: when AI agents hallucinate malicious packages](https://www.trendmicro.com/vinfo/tr/security/news/cybercrime-and-digital-threats/slopsquatting-when-ai-agents-hallucinate-malicious-packages), Trend Micro. [web]
 - **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
 - **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
+- **[op]** [Getting the most out of Opus 5.6](../../notes/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md), Addy Osmani, Dec 2026
 
 **Gaps worth a note:** how to set up a second, differently built reviewer in practice; a worked incident-eval example with its answer key; how the `receiving-code-review` skill works step by step.
 

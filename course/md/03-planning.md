@@ -155,9 +155,15 @@ HTML plans can carry mockups, data flow and the code you'll want to review. The 
 
 Model estimates and step lists recite how humans used to work. "Give the agent the bigger goal, guardrails, and a clear definition of done. Don't script the steps." [v] Lauren Tan gives agents five things: the goal, a pass/fail done-check, the evidence to bring back, the facts already known, and the constraints. [lt]
 
+Why not the steps: asked only to "implement a strong chess engine" in an hour, Opus 5.6 built a basic engine, played it against itself and trained a small neural network on those games, in every run, without being asked. It beat the older model's engines 98 times out of 100. A step list would have described the engine the prompt writer imagined. When there's a score, a failing test or a number to beat, give that and leave the method open. Also say what you'll judge, how long it has and whether anyone will answer questions. [op]
+
 ### Keep the plan alive in a checklist file
 
 "Keep a checklist in TASKS.md. Tick each item when it's done, and add anything new you find." The file survives when the conversation is summarised. [e]
+
+### When the requirements change midway
+
+Send the change as a marked-up copy of what exists, and say "whatever is not marked stays as it was." Ask for the result in a new folder so old and new can be compared, and point at the checks you already gave ("the pass list is the same as in the last request") instead of retyping them. With a marked-up housing drawing that widened a circuit board's centre hole from 12 to 22 mm, Opus 5.6's reworked board passed all 70 checks in three of five runs; the older model's passed in none. The same pattern works for a schema, a layout or an API. [op]
 
 ### Review the plan in a fresh session
 
@@ -424,6 +430,7 @@ Before you call the plan done
 - **[wdor]** [State of AI-assisted software development (DORA 2025)](https://dora.dev/dora-report-2025/), Google Cloud DORA. [web]
 - **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
 - **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
+- **[op]** [Getting the most out of Opus 5.6](../../notes/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md), Addy Osmani, Dec 2026
 
 **Gaps worth a note:** a worked example of estimating ticket size in tokens; how to slice data migrations (the brownfield section above comes from web sources); plan templates in the notes themselves (the ones quoted above come from installed skill files).
 

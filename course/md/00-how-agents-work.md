@@ -222,7 +222,7 @@ A task is a loop, so its cost comes from four things: **how many turns**, **how 
 
 ### Effort: how hard the model works
 
-Effort sets roughly how much compute the model spends: low, medium, high, xhigh and max. Medium is the default on Opus 5.5. [f] [t] On "build a personal fitness tracker", low took 1.5 min, medium 4, high 11 and max 67. [f]
+Effort sets roughly how much compute the model spends: low, medium, high, xhigh and max. Medium is the default. [f] [t] [op] The levels don't carry over between models: a level you settled on for one model has to be retested on the next. [op] On "build a personal fitness tracker", low took 1.5 min, medium 4, high 11 and max 67. [f]
 
 - **It fixes missed edge cases, not a wrong approach.** On a storage-engine bug fix (`mvcc-lsm-compaction`) Opus 5.5 went from 0/5 at low to 4/5 at xhigh. More effort won't give a model knowledge it lacks. [f] [m]
 - **Mix levels in one task:** interview → implement at low → review → verify at high. [f]
@@ -234,10 +234,21 @@ Effort sets roughly how much compute the model spends: low, medium, high, xhigh 
 |---|---|---|
 | **Haiku 5.5** | $0.10 / $0.50 (≤100K) | High volume, subagents, lookups |
 | **Sonnet 5.5** | $2 / $10 | Well-scoped tasks |
-| **Opus 5.5** | $4 / $20 | Default; start at medium |
-| **Fable 5.2** | $8 / $40 | The hardest problems |
+| **Opus 5.5** | $4 / $20 | Prompts already tuned on it; compare with Opus 5.6 before switching |
+| **Fable 5.2** | $8 / $40 | The hardest problems; leading other agents; days of unattended work |
 
-Prices and roles from [m], Nov 2026. All four have a 1M-token context.
+Prices and roles from [m], Nov 2026. All four have a 1M-token context. Opus 5.6 and Sonnet 5.6 came out in Dec 2026 [op]; check their prices on the provider's pricing page.
+
+Where to start, by task, as of Opus 5.6 [op]:
+
+| Task | Start with | Why |
+|---|---|---|
+| Drawings, screenshots, 3D or a mouse | Opus 5.6 | Its clearest lead: it got all 31 quantities right from 12 repair drawings, five times out of five |
+| Open problems with a score to beat | Opus 5.6 | Finds approaches nobody suggested |
+| Common features and bug fixes | Opus 5.6 at medium | Cap its testing in `CLAUDE.md` if you're waiting on it (lesson 1) |
+| Fast back-and-forth, reading every reply | Opus 5.6 or Sonnet 5.6, low effort | You are doing the checking |
+| A large team of agents, or days unattended | Fable 5.2 | Still the one to lead other agents |
+| A prompt that already works on Opus 5.5 | Run both | Compare time and cost on your own tasks first |
 
 When the model isn't good enough, in this order: **1.** make sure it can verify its own work; **2.** raise effort one level; **3.** move to the next model up at a lower effort. [m] On SWE-bench Pro, medium scores ~2.5 points below high for ~70% of the cost. [m]
 
@@ -297,7 +308,7 @@ Run everything at low effort and rerun only the failures at high: ~97% solved at
 
 Second read: skip this on your first pass and come back after the capstone.
 
-**Default effort.** Addy Osmani: start Opus 5.5 at medium, the shipped default. Lance Martin: without an eval, start with a stronger model at *low* effort and scale up only if needed. [m] [l]
+**Default effort.** Addy Osmani: start Opus at medium, the shipped default, on Opus 5.5 and again on Opus 5.6. Lance Martin: without an eval, start with a stronger model at *low* effort and scale up only if needed. [m] [l] [op]
 
 Default (Addy): medium. Try low on tasks you can check cheaply.
 
@@ -398,6 +409,7 @@ Before you call it done
 - **[wkal]** [Expertise reversal effect](https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf), Kalyuga, 2007. [web]
 - **[wsk]** [When problem solving followed by instruction works](https://escholarship.org/content/qt89k7p1wr/qt89k7p1wr.pdf), Sinha &amp; Kapur. [web]
 - **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
+- **[op]** [Getting the most out of Opus 5.6](../../notes/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md), Addy Osmani, Dec 2026
 
 **Gaps worth a note:** measured numbers for context rot in coding agents specifically; how other harnesses (Codex, Cursor) cache and compact; a hands-on guide to reading a request log.
 

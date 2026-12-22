@@ -58,3 +58,6 @@ The first statuses were copied from the Addy course's `note-map.md`. `check_cour
 | notes/X/AddyOsmani/2026-11-17-how-the-claude-code-team-thinks-about-verification.md | Same article as lesson 6 [a]; named there as a copy | unused |
 | notes/field-notes/sample.md | Empty placeholder | out-of-scope |
 | notes/X/Lauren/lauren-tan-let-ai-work.pdf | Chinese original; lessons cite its English translation `2026-11-18-lauren-tan-let-ai-work.md` instead | out-of-scope |
+| notes/online_resources/how-to-use-first-principles-thinking.md | general problem-solving, not coding agents | out-of-scope |
+| notes/prompts/intake-log.md | prompt-intake run log | out-of-scope |
+| notes/prompts/suggested-prompts.md | generated prompt library; lessons cite the original notes | out-of-scope |

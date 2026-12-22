@@ -92,6 +92,8 @@
   <h2>Who reviews: fresh eyes, verifiers, and different builds</h2>
   <h3>Fresh context</h3>
   <p>The reviewer should not be the session that wrote the code. A subagent that never saw your conversation reviews the diff, "like how authors don't approve their own PRs". <span class="src">[k]</span> An <code>adversarial-review</code> skill at Anthropic spawns a fresh-eyes subagent, fixes what it finds, and repeats "until findings degrade to nitpicks". <span class="src">[u]</span></p>
+  <p><b>For work people will see</b> (a page, a chart, a game), add a blind comparison. Fresh subagents critique the result; the agent fixes the worst part, then runs a blind test between new and old and keeps the new one only if it wins. Cap the rounds for small work ("two rounds max"). Long runs of this can take hours, so run them overnight. <span class="src">[op]</span></p>
+  <p><b>Make the follow-up specific.</b> Not "improve it", but what better looks like: "Make every crop look good enough to eat", "Give each part of the season its own light and mood". Then ask for a pass over every state (each week of a 23-week planner) to fix anything crowded, clipped or repeated, keeping what already works. If a quick first pass is enough, say so up front. <span class="src">[op]</span></p>
   <h3>Verifiers that try to disprove</h3>
   <ul class="plain">
    <li><b>Vote before posting.</b> In Anthropic's AI review, several agents look for bugs, then a separate group votes. A finding is posted only if enough of them agree. <span class="src">[a]</span></li>
@@ -289,10 +291,11 @@ Style and naming are Nit at most.
    <li><b>Skills you have installed:</b> <code>mattpocock-skills:code-review</code>, <code>agent-skills:code-review-and-quality</code>, <code>agent-skills:doubt-driven-development</code>, <code>superpowers:requesting-code-review</code>, <code>superpowers:receiving-code-review</code>, <code>ponytail:ponytail-review</code>.</li>
   </ul>
   <h3>Prompts to copy</h3>
-  <p class="note">The first prompt is from your notes <span class="src">[n]</span>; the second is written for this lesson.</p>
+  <p class="note">The first prompt is from your notes <span class="src">[n]</span>, the third from Alex Albert via <span class="src">[op]</span>; the second is written for this lesson.</p>
   <div class="prompts">
    <div class="prompt"><p>Review the diff on this branch against main. List only problems you'd block the merge for. For each one, give the file and line, why it's wrong, and how to show it fails.</p><button type="button" class="copy">Copy prompt</button></div>
    <div class="prompt"><p>Before I review this PR, write a short decision log for it: what the change is for, what you tried, what you ruled out and why, and the test output that proves it runs.</p><button type="button" class="copy">Copy prompt</button></div>
+   <div class="prompt"><p>Get a rough version working end to end. Then spend most of your time looking at what you made and improving it. Render it, zoom in, and fix whatever looks worst. If it's interactive, play with it like I would. When you think you're done, treat that as your first draft. Have a fresh subagent critique it like a picky expert would, and then take another full pass. At the end, tell me what's still weak or what you couldn't check.</p><button type="button" class="copy">Copy prompt</button></div>
   </div>
  </div>
 </section>
@@ -382,7 +385,8 @@ const srcs=[
  ["wdor","State of AI-assisted software development (DORA 2025)","Google Cloud DORA","https://dora.dev/dora-report-2025/","[web]"],
  ["wslo","Slopsquatting: when AI agents hallucinate malicious packages","Trend Micro","https://www.trendmicro.com/vinfo/tr/security/news/cybercrime-and-digital-threats/slopsquatting-when-ai-agents-hallucinate-malicious-packages","[web]"],
  ["ad","How I use Claude Code to build apps","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md"],
- ["mo","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"]
+ ["mo","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"],
+ ["op","Getting the most out of Opus 5.6","Addy Osmani, Dec 2026","../notes/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"]
 ];
 const KEY="ai101-l7-checks-v1";
 let saved={};

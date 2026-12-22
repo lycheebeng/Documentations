@@ -72,6 +72,7 @@
     <tr><td data-l="Put in"><b>The verify command</b></td><td data-l="Example">The command that runs your checks is "the single most useful line" in the file. <span class="src">[m]</span></td></tr>
     <tr><td data-l="Put in"><b>Gotchas the agent can't see</b></td><td data-l="Example">"keep types in one monolithic file and nowhere else"; an unreferenced legacy service. <span class="src">[c] [y]</span></td></tr>
     <tr><td data-l="Put in"><b>Facts it needs all the time</b></td><td data-l="Example">Build commands and team conventions. <span class="src">[s]</span> ⚠️ Leave out file layout: Anthropic's 2026 docs list "describe your architecture and file layout in CLAUDE.md" among things you can stop doing, because the agent can read the tree. <span class="src">[wbp]</span></td></tr>
+    <tr><td data-l="Put in"><b>How much checking you want</b></td><td data-l="Example">Newer models test, find a failure and test again by default. Fine for a migration, slow for a one-line copy edit. Say when to stop (template below), and put key rules here yourself rather than relying on another agent to pass them on. <span class="src">[op]</span></td></tr>
     <tr><td data-l="Put in"><b>Pointers</b></td><td data-l="Example">"see docs/testing.md when writing tests": one line that says what the material is and when to load it. <span class="src">[w]</span></td></tr>
    </tbody>
   </table></div>
@@ -438,10 +439,16 @@ CHECK  (CI)                      lint fails if src/ui/** imports src/db/**</code
    <li><b>Subagents</b> are markdown files in <code>.claude/agents/</code>; they can nest up to five levels deep. <span class="src">[s]</span></li>
    <li><b>Auto memory</b> replaced the old <code>#</code> hotkey. Toggle it in <code>/memory</code>, per project with <code>{ "autoMemoryEnabled": false }</code> in <code>.claude/settings.json</code>, or with <code>CLAUDE_CODE_DISABLE_AUTO_MEMORY=1</code>. See what's loaded with <code>/context all</code>. <span class="src">[c] [n]</span></li>
    <li><b>Output styles:</b> check the built-in Proactive, Explanatory and Learning before writing your own. A custom style replaces the default prompt unless you set <code>keep-coding-instructions: true</code>. <span class="src">[s]</span></li>
-   <li><b>Prune after upgrades:</b> <code>/doctor prompt-audit</code> checks your <code>CLAUDE.md</code> and skills against the model you run and proposes cuts; it changes nothing until you approve. Run it again with every new model. <span class="src">[lh] [lm]</span></li>
+   <li><b>Prune after upgrades:</b> <code>/doctor prompt-audit</code> checks your <code>CLAUDE.md</code> and skills against the model you run and proposes cuts; it changes nothing until you approve. Run it again with every new model: an old style rule like "sacrifice grammar" makes a newer model's replies hard to read. <span class="src">[lh] [lm] [op]</span></li>
+   <li><b>A safe task got blocked:</b> a new model's safeguards occasionally block legitimate work. Claude Code usually switches model and carries on; report a wrong block with <code>/feedback</code>. <span class="src">[op]</span></li>
   </ul>
 
   <h3>Templates</h3>
+  <p>Cap the checking, in <code>CLAUDE.md</code> <span class="src">[op]</span>. The third line keeps the agent on the task; drop it for looser runs. The last line opens the cap again where you want thoroughness:</p>
+  <pre><code>Run the tests for what you changed, once. Run the full suite once at the end.
+Don't benchmark, compare old and new, or re-run passing tests unless I ask.
+Do what I asked. If you notice other work worth doing, list it at the end and leave it alone.
+For a bug that's hard to reproduce, or a risky change like a migration, check as much as you need to.</code></pre>
   <p>A path-scoped rule (from the steering article) <span class="src">[s]</span>:</p>
   <pre><code>---
 paths:
@@ -589,7 +596,8 @@ const srcs=[
  ["ad","How I use Claude Code to build apps","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md"],
  ["mo","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"],
  ["gi","How to get dangerously good with AI agents","Greg Isenberg, Dec 2026","../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md"],
- ["ps","pstack (cursor/plugins)","Repo note","../github_repositories/coding-like-engineer/cursor-plugins.md"]
+ ["ps","pstack (cursor/plugins)","Repo note","../github_repositories/coding-like-engineer/cursor-plugins.md"],
+ ["op","Getting the most out of Opus 5.6","Addy Osmani, Dec 2026","../notes/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"]
 ];
 const KEY="ai101-l1-checks-v1";
 let saved={};

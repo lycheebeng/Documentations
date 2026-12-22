@@ -216,6 +216,10 @@ A checker only removes false findings; it can't find missed ones. For those, run
 - **Screenshot against the mockup.** For UI work, give the agent the design, have it compare its own screenshot side by side, and list every difference. [wbp]
 - **Accessibility.** Add an automated accessibility check (axe-core or similar) to the verify skill, and tab through the new UI yourself once.
 
+### Decide how much checking a task gets
+
+Newer models check more by default and wait for the checks: write a fix, test it, see it fail, write a second fix. You want that for a migration, not for a line of copy. Decide before a big task: if people will see the result, ask for a second round (lesson 7); if it's a minor fix, say when to stop. Lesson 1 has a `CLAUDE.md` block for this. Some things no test can judge, such as whether an animation looks right: a person has to look, though Claude can take the first pass. [op]
+
 ## Worked examples
 
 ### 1A flaky test, proven fixed [c]
@@ -251,6 +255,12 @@ In a multi-hour session you can't review every line. Pass/fail checkpoints (test
 7. Put the command in `CLAUDE.md`, then add a hook that stops edits to tests and one that runs them when Claude finishes.
 
 The edit-blocking hook only covers Claude's edit tools; `sed` still changes a test file. So also run the suite in CI and require review on PRs that touch the e2e folder.
+
+### 6Measure first, then fix [op]
+
+Both models got Python-Markdown and one prompt: "Converting long documents with this library is slow. Find out why. Measure it first, then fix the biggest cause. Keep a change only if it's clearly faster and every test still passes, and show me the times before and after."
+
+The real cause: after each link, the library re-read the whole paragraph. Opus 5.6 found it in 5 of 5 runs (a 1,000-link paragraph went from about 4 s to 0.03 s); Opus 5.5 found it in 2, and in the others sped up a smaller footnote path. The prompt names what's slow, how to measure and what must stay the same, so the agent can prove each change.
 
 ## Keeping your verifiers honest
 
@@ -376,6 +386,8 @@ Before you say it's done: run the app, exercise the flow you changed, and show m
 
 Fix the root cause in the code, not the test, and prove it by running the suite 30 times in a row.
 
+Converting long documents with this library is slow. Find out why. Measure it first, then fix the biggest cause. Keep a change only if it's clearly faster and every test still passes, and show me the times before and after.
+
 Run the auth tests after, and continue until they pass.
 
 ## Quick exercise · Cadence, about 15 min
@@ -402,6 +414,7 @@ Build a verify skill for the streak and get it passing twice in a row from a cle
 ### Before you start
 
 - [ ] **Define "done" up front.** Name the command, test or screenshot that proves the task is finished before the agent starts. Decided afterwards, you'll rationalise any outcome. [t, c]
+- [ ] **Decide how much checking this task gets.** A risky change gets as many checks as it needs; a minor fix gets a stopping point (run the changed tests once, the full suite once at the end). [op]
 
 ### Before you call it done
 
@@ -452,6 +465,7 @@ Before you call a change done
 - **[fd]** [Dynamic workflows in Claude Code](../../notes/field-notes/dynamic-workflows.md), your field notes, Dec 2026
 - **[wsec]** [Claude Code security](https://code.claude.com/docs/en/security), Anthropic docs. [web]
 - **[wbp]** [Claude Code best practices](https://code.claude.com/docs/en/best-practices), Anthropic docs. [web]
+- **[op]** [Getting the most out of Opus 5.6](../../notes/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md), Addy Osmani, Dec 2026
 
 **Gaps worth a note:** security verification beyond the secret-scan gate above (which comes from web sources); mutation testing in practice (only named in [q]); a worked property-testing tutorial.
 

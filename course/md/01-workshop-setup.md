@@ -80,6 +80,7 @@ The rules file is the one document the agent reads at the start of every session
 | **The verify command** | The command that runs your checks is "the single most useful line" in the file. [m] |
 | **Gotchas the agent can't see** | "keep types in one monolithic file and nowhere else"; an unreferenced legacy service. [c] [y] |
 | **Facts it needs all the time** | Build commands and team conventions. [s] ⚠️ Leave out file layout: Anthropic's 2026 docs list "describe your architecture and file layout in CLAUDE.md" among things you can stop doing, because the agent can read the tree. [wbp] |
+| **How much checking you want** | Newer models test, find a failure and test again by default. Fine for a migration, slow for a one-line copy edit. Say when to stop (template below), and put key rules here yourself rather than relying on another agent to pass them on. [op] |
 | **Pointers** | "see docs/testing.md when writing tests": one line that says what the material is and when to load it. [w] |
 
 ### What doesn't
@@ -483,9 +484,19 @@ Claude Code has seven ways to steer it. Each differs in when it loads, whether i
 - **Subagents** are markdown files in `.claude/agents/`; they can nest up to five levels deep. [s]
 - **Auto memory** replaced the old `#` hotkey. Toggle it in `/memory`, per project with `{ "autoMemoryEnabled": false }` in `.claude/settings.json`, or with `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`. See what's loaded with `/context all`. [c] [n]
 - **Output styles:** check the built-in Proactive, Explanatory and Learning before writing your own. A custom style replaces the default prompt unless you set `keep-coding-instructions: true`. [s]
-- **Prune after upgrades:** `/doctor prompt-audit` checks your `CLAUDE.md` and skills against the model you run and proposes cuts; it changes nothing until you approve. Run it again with every new model. [lh] [lm]
+- **Prune after upgrades:** `/doctor prompt-audit` checks your `CLAUDE.md` and skills against the model you run and proposes cuts; it changes nothing until you approve. Run it again with every new model: an old style rule like "sacrifice grammar" makes a newer model's replies hard to read. [lh] [lm] [op]
+- **A safe task got blocked:** a new model's safeguards occasionally block legitimate work. Claude Code usually switches model and carries on; report a wrong block with `/feedback`. [op]
 
 ### Templates
+
+Cap the checking, in `CLAUDE.md` [op]. The third line keeps the agent on the task; drop it for looser runs. The last line opens the cap again where you want thoroughness:
+
+```
+Run the tests for what you changed, once. Run the full suite once at the end.
+Don't benchmark, compare old and new, or re-run passing tests unless I ask.
+Do what I asked. If you notice other work worth doing, list it at the end and leave it alone.
+For a bug that's hard to reproduce, or a risky change like a migration, check as much as you need to.
+```
 
 A path-scoped rule (from the steering article) [s]:
 
@@ -628,6 +639,7 @@ Before you call the setup done
 - **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
 - **[gi]** [How to get dangerously good with AI agents](../../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md), Greg Isenberg, Dec 2026
 - **[ps]** [pstack (cursor/plugins)](../github_repositories/coding-like-engineer/cursor-plugins.md), Repo note
+- **[op]** [Getting the most out of Opus 5.6](../../notes/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md), Addy Osmani, Dec 2026
 
 **Gaps worth a note:** the exact hook config format (taken from Claude Code docs, not your notes); Lauren Tan's method is cited in later lessons from an English translation of a third-party Chinese summary, which she has not endorsed; a measured comparison of napkin vs. claude-mem.
 

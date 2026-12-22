@@ -231,7 +231,7 @@
    <li><b>Averages.</b> About $13 per developer per active day; under $30 for 90% of developers. <span class="src">[t]</span></li>
   </ul>
   <h3>Effort: how hard the model works</h3>
-  <p>Effort sets roughly how much compute the model spends: low, medium, high, xhigh and max. Medium is the default on Opus 5.5. <span class="src">[f] [t]</span> On "build a personal fitness tracker", low took 1.5 min, medium 4, high 11 and max 67. <span class="src">[f]</span></p>
+  <p>Effort sets roughly how much compute the model spends: low, medium, high, xhigh and max. Medium is the default. <span class="src">[f] [t] [op]</span> The levels don't carry over between models: a level you settled on for one model has to be retested on the next. <span class="src">[op]</span> On "build a personal fitness tracker", low took 1.5 min, medium 4, high 11 and max 67. <span class="src">[f]</span></p>
   <ul class="plain">
    <li><b>It fixes missed edge cases, not a wrong approach.</b> On a storage-engine bug fix (<code>mvcc-lsm-compaction</code>) Opus 5.5 went from 0/5 at low to 4/5 at xhigh. More effort won't give a model knowledge it lacks. <span class="src">[f] [m]</span></li>
    <li><b>Mix levels in one task:</b> interview → implement at low → review → verify at high. <span class="src">[f]</span></li>
@@ -243,11 +243,23 @@
    <tbody>
     <tr><td data-l="Model"><b>Haiku 5.5</b></td><td data-l="Price">$0.10 / $0.50 (≤100K)</td><td data-l="Use">High volume, subagents, lookups</td></tr>
     <tr><td data-l="Model"><b>Sonnet 5.5</b></td><td data-l="Price">$2 / $10</td><td data-l="Use">Well-scoped tasks</td></tr>
-    <tr><td data-l="Model"><b>Opus 5.5</b></td><td data-l="Price">$4 / $20</td><td data-l="Use">Default; start at medium</td></tr>
-    <tr><td data-l="Model"><b>Fable 5.2</b></td><td data-l="Price">$8 / $40</td><td data-l="Use">The hardest problems</td></tr>
+    <tr><td data-l="Model"><b>Opus 5.5</b></td><td data-l="Price">$4 / $20</td><td data-l="Use">Prompts already tuned on it; compare with Opus 5.6 before switching</td></tr>
+    <tr><td data-l="Model"><b>Fable 5.2</b></td><td data-l="Price">$8 / $40</td><td data-l="Use">The hardest problems; leading other agents; days of unattended work</td></tr>
    </tbody>
   </table></div>
-  <p class="src">Prices and roles from [m], Nov 2026. All four have a 1M-token context.</p>
+  <p class="src">Prices and roles from [m], Nov 2026. All four have a 1M-token context. Opus 5.6 and Sonnet 5.6 came out in Dec 2026 <span class="src">[op]</span>; check their prices on the provider's pricing page.</p>
+  <p>Where to start, by task, as of Opus 5.6 <span class="src">[op]</span>:</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Task</th><th>Start with</th><th>Why</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Task">Drawings, screenshots, 3D or a mouse</td><td data-l="Start">Opus 5.6</td><td data-l="Why">Its clearest lead: it got all 31 quantities right from 12 repair drawings, five times out of five</td></tr>
+    <tr><td data-l="Task">Open problems with a score to beat</td><td data-l="Start">Opus 5.6</td><td data-l="Why">Finds approaches nobody suggested</td></tr>
+    <tr><td data-l="Task">Common features and bug fixes</td><td data-l="Start">Opus 5.6 at medium</td><td data-l="Why">Cap its testing in <code>CLAUDE.md</code> if you're waiting on it (lesson 1)</td></tr>
+    <tr><td data-l="Task">Fast back-and-forth, reading every reply</td><td data-l="Start">Opus 5.6 or Sonnet 5.6, low effort</td><td data-l="Why">You are doing the checking</td></tr>
+    <tr><td data-l="Task">A large team of agents, or days unattended</td><td data-l="Start">Fable 5.2</td><td data-l="Why">Still the one to lead other agents</td></tr>
+    <tr><td data-l="Task">A prompt that already works on Opus 5.5</td><td data-l="Start">Run both</td><td data-l="Why">Compare time and cost on your own tasks first</td></tr>
+   </tbody>
+  </table></div>
   <p>When the model isn't good enough, in this order: <b>1.</b> make sure it can verify its own work; <b>2.</b> raise effort one level; <b>3.</b> move to the next model up at a lower effort. <span class="src">[m]</span> On SWE-bench Pro, medium scores ~2.5 points below high for ~70% of the cost. <span class="src">[m]</span></p>
  </div>
 </section>
@@ -308,7 +320,7 @@
   <h2>Where sources differ</h2>
   <p class="phase">Second read: skip this on your first pass and come back after the capstone.</p>
   <div class="diff">
-   <div><p><b>Default effort.</b> Addy Osmani: start Opus 5.5 at medium, the shipped default. Lance Martin: without an eval, start with a stronger model at <em>low</em> effort and scale up only if needed. <span class="src">[m] [l]</span></p><p class="def">Default (Addy): medium. Try low on tasks you can check cheaply.</p></div>
+   <div><p><b>Default effort.</b> Addy Osmani: start Opus at medium, the shipped default, on Opus 5.5 and again on Opus 5.6. Lance Martin: without an eval, start with a stronger model at <em>low</em> effort and scale up only if needed. <span class="src">[m] [l] [op]</span></p><p class="def">Default (Addy): medium. Try low on tasks you can check cheaply.</p></div>
    <div><p><b>Is compaction bad?</b> The phase-boundary notes call compact the lossy last resort. Addy's cost post treats it as a tool that pays back in ~10 turns when timed before a break. <span class="src">[p] [t]</span></p><p class="def">Default: avoid it mid-phase; when you do compact, do it before a pause and say what to keep.</p></div>
    <div><p><b>How cheap is a cache read?</b> Lance Martin says about a tenth of the base price and points to the pricing page. Addy's pricing: 5% of input ($0.20 vs $4 per M on Opus 5.5). <span class="src">[l] [t]</span></p><p class="def">Default (Addy): 5%. Check your provider's current prices.</p></div>
    <div><p><b>Does the harness matter?</b> Jediah Katz: "A fancy harness in this day and age, no longer adds coding intelligence" (a UC Berkeley study ran 7 models in three harnesses on SWE-bench Lite). The crash-course notes say improving the environment and harness usually beats switching models. <span class="src">[j] [e]</span></p><p class="def">Both hold: harness tricks matter less for raw scores, but your environment (tests, task size, context) and the harness's cost still matter.</p></div>
@@ -418,7 +430,8 @@ const srcs=[
  ["wrk","Test-enhanced learning","Roediger &amp; Karpicke, 2006","https://pubmed.ncbi.nlm.nih.gov/16507066/","[web]"],
  ["wkal","Expertise reversal effect","Kalyuga, 2007","https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf","[web]"],
  ["wsk","When problem solving followed by instruction works","Sinha &amp; Kapur","https://escholarship.org/content/qt89k7p1wr/qt89k7p1wr.pdf","[web]"],
- ["mo","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"]
+ ["mo","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"],
+ ["op","Getting the most out of Opus 5.6","Addy Osmani, Dec 2026","../notes/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"]
 ];
 const KEY="ai101-l0-checks-v1";
 let saved={};
