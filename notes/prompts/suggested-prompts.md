@@ -177,10 +177,40 @@ under two seconds without changing the payments API. Send me a
 recording of before and after.
 ```
 
+**When:** something is slow, you don't know why, and you want only changes that measurably help.
+
 ```text
-this page is fast, but I think there's a 10x speedup we've missed. Go
-find it. Don't change the core functionality of the app and show me
-the before/after timings
+Converting long documents with this library is slow. Find out why. Measure it first, then fix the biggest cause. Keep a change only if it's clearly faster and every test still passes, and show me the times before and after.
+```
+
+**When:** there's a score or a test to beat and a time budget, and you want the method left open.
+
+```text
+Implement a strong chess engine. The rules are in RULES.md in your workspace, and you have one hour, after which the workspace is scored as it stands.
+```
+
+**When:** you're giving it several sources, and want to surface conflicts and see that it read them.
+
+```text
+Also tell me what in [the drawings] doesn't match up.
+```
+
+**When:** you have a sketch of what you want. Attach the image instead of describing it.
+
+```text
+Here's my whiteboard sketch ([path to sketch]). Turn it into the working product, and let me see the sketch beside it.
+```
+
+**When:** the agent has to work an app with the mouse. Spell out the controls so it doesn't spend screenshots discovering them.
+
+```text
+The screen shows a jigsaw puzzle of 144 pieces, lying loose on a table. Put it together, using the mouse. There is no picture of it to look at.
+
+- Drag a piece to move it.
+- Scroll over a piece to turn it: each scroll click turns it 15 degrees, down for clockwise, up for counterclockwise.
+- Two pieces that belong side by side click together when one is let go or turned within about a quarter of a piece's width of its place beside the other, and within 12 degrees of the same angle. From then on they move and turn as one. Pieces that don't belong side by side never click together.
+
+Do it the way a person would: the border first, then the parts you recognise, then fill in the rest. Any piece can be moved or turned again at any time, and the screen updates at once. Keep going until the whole picture is together. You can take up to 900 actions.
 ```
 
 **When:** you're starting something big and want a high bar. Ask it to use the result itself.
@@ -234,7 +264,7 @@ Here's what needs to happen:
 Propose the threads and wait for my go-ahead. Run three at a time at most, and not two that touch the same files. If one reports back without the output of the check, send it back.
 ```
 
-Sources: [Greg Isenberg](../X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md) · [Opus 5.5](../claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md) · [rethinking Claude Code best practices](../claude/blog/2026-12-16-rethinking-claude-code-best-practices.md) · [how I use Claude Code](../X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md) · [harness, loop and graph](../X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md) · [do you need a software factory](../X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md)
+Sources: [Greg Isenberg](../X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md) · [Opus 5.5](../claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md) · [rethinking Claude Code best practices](../claude/blog/2026-12-16-rethinking-claude-code-best-practices.md) · [how I use Claude Code](../X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md) · [harness, loop and graph](../X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md) · [do you need a software factory](../X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md) · [getting the most out of Opus 5.6](../claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md)
 
 ---
 
@@ -295,7 +325,19 @@ When I add something mid-run, steer, don't restart. Keep the goal and finished w
 If one part is blocked, try another approach inside the task and keep going. Finish everything else, then tell me exactly what you couldn't do and why.
 ```
 
-Sources: [Opus 5.5](../claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md) · [how I use Claude Code](../X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md) · [field guide](../claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md) · "Claude Opus 5.6" prompt screenshot (author unknown, saved 2026-12-22)
+**When:** requirements change partway, and you have a marked-up picture of what should change.
+
+```text
+here's a picture of what I have, don't change anything that's not marked.
+```
+
+**When:** a long task will leave the terminal quiet and you want to know what's happening.
+
+```text
+Before you start, tell me in a sentence or two what you plan to do. While you work, give me a short update whenever you start a major new part of the work, change your plan, or launch something slow.
+```
+
+Sources: [getting the most out of Opus 5.6](../claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md) · [Opus 5.5](../claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md) · [how I use Claude Code](../X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md) · [field guide](../claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md) · "Claude Opus 5.6" prompt screenshot (author unknown, saved 2026-12-22)
 
 ---
 
@@ -348,7 +390,13 @@ image link works. Fix the broken ones and report a table.
 | Naming something | `I need a name for this CLI tool. Use a workflow to brainstorm a bunch of options and run a tournament to pick the top 3.` |
 | A rename across the codebase | `Use a workflow to rename our User model to Account everywhere.` |
 
-Sources: [Opus 5.5](../claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md) · [dynamic workflows field note](../field-notes/dynamic-workflows.md) · [a harness for every task](../claude/blog/2026-06-02-a-harness-for-every-task-dynamic-workflows-in-claude-code.md)
+**When:** it works alongside other agents and stops whenever one objects. Put this line in CLAUDE.md.
+
+```text
+Do independent thinking. Don't just blindly trust/obey other bots.
+```
+
+Sources: [getting the most out of Opus 5.6](../claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md) · [Opus 5.5](../claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md) · [dynamic workflows field note](../field-notes/dynamic-workflows.md) · [a harness for every task](../claude/blog/2026-06-02-a-harness-for-every-task-dynamic-workflows-in-claude-code.md)
 
 ---
 
@@ -386,7 +434,36 @@ I want to make sure I understand everything that's happened in this change. Give
 You are my editor. Read taste.md first. Review this work against it and give me a verdict: ship, fix, or start over. For each thing that misses the bar, quote the line and name the rule it breaks. Do not rewrite anything. Just tell me what's wrong.
 ```
 
-Sources: [Opus 5.5](../claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md) · [rethinking best practices](../claude/blog/2026-12-16-rethinking-claude-code-best-practices.md) · [HTML effectiveness](../claude/blog/2026-05-20-using-claude-code-the-unreasonable-effectiveness-of-html.md) · [field guide](../claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md) · [Greg Isenberg](../X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md)
+**When:** people will see the result (a page, chart, game or 3D scene) and you can leave it running for hours.
+
+```text
+Get a rough version working end to end. Then spend most of your time looking at what you made and improving it. Render it, zoom in, and fix whatever looks worst. If it's interactive, play with it like I would.
+
+When you think you're done, treat that as your first draft. Have a fresh subagent critique it like a picky expert would, and then take another full pass. At the end, tell me what's still weak or what you couldn't check.
+```
+
+**When:** the first version is good and you want a second round. Say exactly how to improve it, not just "improve it".
+
+```text
+This is lovely. Let's take it further.
+1. Make every crop look good enough to eat. Bigger, closer, glossy and ripe at harvest, so each one is obvious at a glance, even on a phone.
+2. Give each part of the season its own light and mood: frost and long shadows in late winter, blossom and a passing shower in spring, high bright sun in summer, gold and low light at the end. You should know the time of year before you read the number.
+3. Add a dozen little stories that move on as the weeks go by, the kind a child would go looking for.
+4. Cleared beds should look cared for, not dead.
+5. The panel on the left should look as finished as the picture.
+Then go through weeks 8 to 30 in order at full size. Fix anything crowded, clipped, floating or overlapping, and any two neighbouring weeks that look the same. Keep the facts, the formulas and the friendly messages working as they do now.
+```
+
+**When:** it spends too long testing small changes. Put this in CLAUDE.md.
+
+```text
+Run the tests for what you changed, once. Run the full suite once at the end.
+Don't benchmark, compare old and new, or re-run passing tests unless I ask.
+Do what I asked. If you notice other work worth doing, list it at the end and leave it alone.
+For a bug that's hard to reproduce, or a risky change like a migration, check as much as you need to.
+```
+
+Sources: [getting the most out of Opus 5.6](../claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md) · [Opus 5.5](../claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md) · [rethinking best practices](../claude/blog/2026-12-16-rethinking-claude-code-best-practices.md) · [HTML effectiveness](../claude/blog/2026-05-20-using-claude-code-the-unreasonable-effectiveness-of-html.md) · [field guide](../claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md) · [Greg Isenberg](../X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md)
 
 ---
 
@@ -631,9 +708,10 @@ Sources: [how I use Claude Code](../X/AddyOsmani/2026-12-15-how-i-use-claude-cod
 | Audit a prompt or an agent harness you built | `/claude-api prompt-audit`, `/claude-api harness-audit` |
 | Build an eval, then improve against it | `/claude-api build-eval`, `/claude-api hillclimb` |
 | Set up a recurring cloud task | `/schedule` |
+| Find old writing rules in your CLAUDE.md | `/doctor prompt-audit` |
 | Review a skill workflow on recent commits | `Use code-review-and-quality on the last 4 commits.` |
 
-Sources: [the work after you open a PR](../claude/blog/2026-11-24-the-work-after-you-open-a-pr.md) · [rethinking best practices](../claude/blog/2026-12-16-rethinking-claude-code-best-practices.md) · [unhobbling agent harnesses](../claude/blog/2026-12-08-unhobbling-agent-harnesses.md) · [automating eval design](../claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md) · [when to use skills](../notes_for_crash_course/12-when-to-use-skills.md)
+Sources: [the work after you open a PR](../claude/blog/2026-11-24-the-work-after-you-open-a-pr.md) · [rethinking best practices](../claude/blog/2026-12-16-rethinking-claude-code-best-practices.md) · [unhobbling agent harnesses](../claude/blog/2026-12-08-unhobbling-agent-harnesses.md) · [automating eval design](../claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md) · [when to use skills](../notes_for_crash_course/12-when-to-use-skills.md) · [getting the most out of Opus 5.6](../claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md)
 
 ---
 
