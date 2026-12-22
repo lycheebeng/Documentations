@@ -1,6 +1,6 @@
 # GitHub starred repositories: skills & agents overview
 
-Captured 2026-12-03 from 7 GitHub star lists (updated 2026-12-19). Each list has its own folder; each repo note has a summary, a mermaid diagram and every skill/agent with its description.
+Captured 2026-12-03 from 7 GitHub star lists (updated 2026-12-22). Each list has its own folder; each repo note has a summary, a mermaid diagram and every skill/agent with its description (MengTo/Skills and Anthropic-Cybersecurity-Skills, the two very large ones, list names by group only).
 
 Skill counts exclude translated copies, tests and per-tool duplicates. Where a repo's skills/agents only help maintain that repo (archify, REA, career-ops agents), its summary says so.
 
@@ -9,12 +9,12 @@ Skill counts exclude translated copies, tests and per-tool duplicates. Where a r
 | List | Repos | Skills | Agents |
 |---|---|---|---|
 | [Writing & video editing](writing-videoediting/README.md) | 10 | 192 | 3 |
-| [Coding like an engineer](coding-like-engineer/README.md) | 19 | 815 | 106 |
+| [Coding like an engineer](coding-like-engineer/README.md) | 23 | 1654 | 106 |
 | [UI/UX, diagrams & design](uiux-diagram-design/README.md) | 12 | 33 | 9 |
 | [Saving tokens & agent workflows](save-tokens/README.md) | 7 | 230 | 46 |
 | [Research & understanding](research-and-understanding/README.md) | 13 | 61 | 18 |
-| [AI learning](ai-learning/README.md) | 9 | 43 | 0 |
-| [Tools](tools/README.md) | 11 | 131 | 4 |
+| [AI learning](ai-learning/README.md) | 10 | 43 | 0 |
+| [Tools](tools/README.md) | 19 | 532 | 4 |
 
 ## When to use what
 
@@ -38,14 +38,23 @@ Skill counts exclude translated copies, tests and per-tool duplicates. Where a r
 | Running many agents in parallel worktrees from one app (desktop / mobile) | orca (`orchestration`, `orca-cli`) |
 | Cutting token spend in chat | caveman (`/caveman`, `ultracave`), i-have-adhd for terse answers |
 | Cutting tokens in your own LLM app | headroom `compress()` |
-| Remembering context across sessions | claude-mem |
+| Remembering context across sessions | claude-mem, hindsight |
+| A step-by-step security procedure (forensics, detection, hunting, authorized testing) | mukul975 Anthropic-Cybersecurity-Skills |
+| Structuring a folder, repo or process so an agent can work from it | icm-architect |
+| Setting up evals for an agent or LLM feature | awesome-evals |
 | Big tool output flooding the context window | context-mode |
 | Turning a one-line idea into a /goal brief an agent can run alone | khazix-skills `leader` |
 | A second opinion from another local AI CLI (Codex, Gemini...) | khazix-skills `agent-cast` |
 | Syncing docs, CLAUDE.md and memory after a work session | khazix-skills `neat-freak` |
 | Learning how each Claude Code feature is meant to be used | claude-code-best-practice |
 | An always-on personal agent reachable from chat apps | hermes-agent |
-| An alternative open-source coding harness (cheaper models, headless) | minimax-code |
+| An alternative open-source coding harness (cheaper models, headless) | minimax-code, jcode (many parallel sessions, low memory) |
+| Building a game with an agent | awesome-gamedev-agent-skills (`router`, `game-loop`), MengTo Skills (three.js) |
+| Pixel art sprites and effects for a game | nb3-pixel-character-craft (characters), pixelfx (effects) |
+| Rigging a 2D character for Spine animation | Spine-AI-Generator |
+| Image prompts, or layered AI images turned into web pages | Awesome-Nano-Banana-3 library |
+| A specific web effect, landing-page style or three.js scene | MengTo Skills |
+| Your own industry news site with daily digests | AIHOT |
 | A bot for a community or team chat (Discord, Telegram, WeChat, Lark...) | LangBot |
 | Understanding a new codebase | Understand-Anything, graphify, code-review-graph, archify |
 | Explaining a repo or PR visually | archify / `archify-pr` |
@@ -123,6 +132,10 @@ flowchart LR
     coding_like_engineer_claude_code_best_practice["shanraisshan/claude-code-best-practice"]
     coding_like_engineer_hermes_agent["NousResearch/hermes-agent"]
     coding_like_engineer_context_mode["mksglu/context-mode"]
+    coding_like_engineer_hindsight["hindsightai/hindsight"]
+    coding_like_engineer_Anthropic_Cybersecurity_Skills["mukul975/Anthropic-Cybersecurity-Skills"]
+    coding_like_engineer_icm_architect["RinDig/icm-architect"]
+    coding_like_engineer_awesome_evals["benchflow-ai/awesome-evals"]
   end
   subgraph uiux_diagram_design["UI/UX, diagrams & design"]
     uiux_diagram_design_diagram_design["cathrynlavery/diagram-design"]
@@ -172,6 +185,7 @@ flowchart LR
     ai_learning_system_design_primer["donnemartin/system-design-primer"]
     ai_learning_agent_skills["janestreet/agent_skills"]
     ai_learning_cs329z_learning_notes["bohr109/cs329z-learning-notes"]
+    ai_learning_awesome_evals["benchflow-ai/awesome-evals"]
   end
   subgraph tools["Tools"]
     tools_instaloader["instaloader/instaloader"]
@@ -185,5 +199,13 @@ flowchart LR
     tools_minimax_code["MiniMax-AI/minimax-code"]
     tools_worldmonitor["koala73/worldmonitor"]
     tools_LangBot["langbot-app/LangBot"]
+    tools_AIHOT["KKKKhazix/AIHOT"]
+    tools_jcode["1jehuang/jcode"]
+    tools_MengTo_Skills["MengTo/Skills"]
+    tools_nb3_pixel_character_craft["cayden970207/nb3-pixel-character-craft"]
+    tools_awesome_gamedev_agent_skills["gamedev-skills/awesome-gamedev-agent-skills"]
+    tools_Spine_AI_Generator["funsanity/Spine-AI-Generator"]
+    tools_Nano_Banana_3_library["EvoLinkAI/Awesome-Nano-Banana-3-use-cases-and-prompts-library"]
+    tools_pixelfx["patch-gg/pixelfx"]
   end
 ```

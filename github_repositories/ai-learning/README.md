@@ -15,3 +15,4 @@
 | [donnemartin/system-design-primer](system-design-primer.md) | Organized resources for learning large-scale system design and preparing for system design interviews, with Anki flashcards. | 0 | 0 |
 | [janestreet/agent_skills](agent_skills.md) | Jane Street's exported agent skills; one skill, a Socratic tutor that drills you to mastery on a topic. | 1 | 0 |
 | [bohr109/cs329z-learning-notes](cs329z-learning-notes.md) | Unofficial community study wiki for Stanford's CS 329Z on AI agents: 17 lecture guides, 60+ field notes and study paths for building, testing and debugging agents. | 0 | 0 |
+| [benchflow-ai/awesome-evals](awesome-evals.md) | An annotated library of resources for building and evaluating AI agents: 540+ links, deep reading notes and a runnable patterns playbook. | 0 | 0 |

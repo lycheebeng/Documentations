@@ -1,5 +1,5 @@
-# Star list sync report (2026-12-19)
+# Star list sync report (2026-12-22)
 
-- **Added** to `coding-like-engineer`: KKKKhazix/khazix-skills, shanraisshan/claude-code-best-practice, NousResearch/hermes-agent, mksglu/context-mode
-- **Added** to `tools`: instaloader/instaloader, yt-dlp/yt-dlp, SYSTRAN/faster-whisper, browser-use/video-use, heygen-com/hyperframes, gitroomhq/postiz-app, FFmpeg/FFmpeg, nanocle/Charakuru, MiniMax-AI/minimax-code, koala73/worldmonitor, langbot-app/LangBot
-- **Added** to `writing-videoediting`: zlab-princeton-internal/figure-guide, zlab-princeton-internal/writing-guide
+- **Added** to `ai-learning`: benchflow-ai/awesome-evals
+- **Added** to `coding-like-engineer`: hindsightai/hindsight, mukul975/Anthropic-Cybersecurity-Skills, RinDig/icm-architect, benchflow-ai/awesome-evals
+- **Added** to `tools`: KKKKhazix/AIHOT, 1jehuang/jcode, MengTo/Skills, cayden970207/nb3-pixel-character-craft, gamedev-skills/awesome-gamedev-agent-skills, funsanity/Spine-AI-Generator, EvoLinkAI/Awesome-Nano-Banana-3-use-cases-and-prompts-library, patch-gg/pixelfx
