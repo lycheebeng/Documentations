@@ -178,6 +178,11 @@ class OrderUpdate(BaseModel):
 ## Notes            implementation hints the agent can't read from the repo</code></pre>
   <h3>What to leave out</h3>
   <p>Spend words only on what the agent can't learn by reading the repo: a meeting decision, how you deploy, why the task matters, what done means this time. Padding a brief with folder structure and conventions the agent would read anyway is an anti-pattern. <span class="src">[m]</span> Give the goal, the guardrails, a clear definition of done and a way to check the work, rather than step-by-step instructions. <span class="src">[v]</span></p>
+  <ul class="plain">
+   <li><b>Give the picture, not a description of it.</b> A sketch, photo, screenshot or drawing is the spec and the thing to check against: "Here's my whiteboard sketch (inputs/sketch.jpg). Turn it into the working product, and let me see the sketch beside it." <span class="src">[op]</span></li>
+   <li><b>Ask what doesn't match.</b> With several sources (drawings, documents, a bid sheet), add "Also tell me what in the drawings doesn't match up." You learn about the sources and see whether the agent really read them. In one test an older model read a 25 ft cornice as 15 ft. <span class="src">[op]</span></li>
+   <li><b>Say which kind of result you want.</b> "This has to run at 60 frames a second on a laptop" and "take as long as you need for each frame" get two different builds; so do "quick and dirty first pass" and "people will see this". <span class="src">[op]</span></li>
+  </ul>
   <p>Too specific and the agent follows your instructions even when it should change course; too vague and it falls back on "industry best practices" that may not fit. <span class="src">[u]</span></p>
 
   <h3>Keep the file the single source of truth</h3>
@@ -389,7 +394,8 @@ const srcs=[
  ["b","BMAD-METHOD","repo note","../github_repositories/save-tokens/BMAD-METHOD.md"],
  ["r","first-principles skill","repo note","../github_repositories/coding-like-engineer/first-principles-skill.md"],
  ["ad","How I use Claude Code to build apps","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md"],
- ["gi","How to get dangerously good with AI agents","Greg Isenberg, Dec 2026","../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md"]
+ ["gi","How to get dangerously good with AI agents","Greg Isenberg, Dec 2026","../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md"],
+ ["op","Getting the most out of Opus 5.6","Addy Osmani, Dec 2026","../notes/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"]
 ];
 
 const KEY="ai101-l2-checks-v1";

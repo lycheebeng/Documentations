@@ -132,8 +132,11 @@
   <blockquote>"Create a thorough implementation plan in a HTML file, be sure to make some mockups, show data flow and add important code snippets I might want to review. Make it easy to read and digest."</blockquote>
   <h3>Give a goal and a check, not a script</h3>
   <p>Model estimates and step lists recite how humans used to work. "Give the agent the bigger goal, guardrails, and a clear definition of done. Don't script the steps." <span class="src">[v]</span> Lauren Tan gives agents five things: the goal, a pass/fail done-check, the evidence to bring back, the facts already known, and the constraints. <span class="src">[lt]</span></p>
+  <p>Why not the steps: asked only to "implement a strong chess engine" in an hour, Opus 5.6 built a basic engine, played it against itself and trained a small neural network on those games, in every run, without being asked. It beat the older model's engines 98 times out of 100. A step list would have described the engine the prompt writer imagined. When there's a score, a failing test or a number to beat, give that and leave the method open. Also say what you'll judge, how long it has and whether anyone will answer questions. <span class="src">[op]</span></p>
   <h3>Keep the plan alive in a checklist file</h3>
   <p>"Keep a checklist in TASKS.md. Tick each item when it's done, and add anything new you find." The file survives when the conversation is summarised. <span class="src">[e]</span></p>
+  <h3>When the requirements change midway</h3>
+  <p>Send the change as a marked-up copy of what exists, and say "whatever is not marked stays as it was." Ask for the result in a new folder so old and new can be compared, and point at the checks you already gave ("the pass list is the same as in the last request") instead of retyping them. With a marked-up housing drawing that widened a circuit board's centre hole from 12 to 22 mm, Opus 5.6's reworked board passed all 70 checks in three of five runs; the older model's passed in none. The same pattern works for a schema, a layout or an API. <span class="src">[op]</span></p>
   <h3>Review the plan in a fresh session</h3>
   <p>For larger tasks, open a second session and read the plan "as a staff engineer would". Look for underlying assumptions and ask the agent: "What are you unsure about?" <span class="src">[o]</span> Then start the build in a new session that gets the plan files, not the planning chat. <span class="src">[n] [q]</span></p>
   <div class="note">Superpowers' installed <code>writing-plans</code> skill warns: "A plan longer than the code it describes has written the code instead." Lines that decide nothing ("TBD", "handle edge cases") are the opposite failure.</div>
@@ -393,7 +396,8 @@ const srcs=[
  ["wosm","Brownfield agentic engineering","Addy Osmani, Sep 2026","https://addyosmani.com/blog/brownfield-agentic-engineering/","[web]"],
  ["wdor","State of AI-assisted software development (DORA 2025)","Google Cloud DORA","https://dora.dev/dora-report-2025/","[web]"],
  ["ad","How I use Claude Code to build apps","Addy Osmani, Dec 2026","../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md"],
- ["mo","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"]
+ ["mo","Harness, loop and graph: how to build AI agents that actually finish the job","Mori, Dec 2026","../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md"],
+ ["op","Getting the most out of Opus 5.6","Addy Osmani, Dec 2026","../notes/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"]
 ];
 const KEY="ai101-l3-checks-v1";
 let saved={};

@@ -234,6 +234,10 @@ Pilot first: run a batch job on three files, fix the prompt, then run the rest. 
 A limit the agent can see changes how it works, so make the one you show it the real one. On Anthropic's toy support-desk benchmark, Claude was shown a 6,000-token countdown for a shift of 12 tickets. Nothing enforced it, yet as the count ran low Claude stopped and wrote hand-off notes nobody read: it solved 41% of the last five tickets, against 100% with a 40,000-token countdown. A timeout without a clock fails the other way: Claude starts work it can't finish, or stops with time left to check its work. [lm]
 
 - **Show elapsed time and budget** against the real limits, and say whether to finish fast or use what's there. Keep hard limits as backstops, not as the plan. [lm]
+- **A soft time target.** "Aim for about 60 minutes" sped up long tasks a lot, though a few stopped before they were done, so use it when you'll review the result. You can also ask for a rough estimate before it starts. [op]
+- **Ask for progress notes.** A quiet terminal usually means a command is still running. Ask for a one-line plan up front and an update at each major step, plan change or slow command (prompt below). [op]
+- **Let a long screen task run.** On a 144-piece jigsaw, Opus 5.6 spent almost six minutes planning and turning pieces before joining any, then finished all five runs; the older model started fast and finished none. Watching, you'd have stopped it. Describe the app's controls in the prompt, or you pay for the agent's experiments in screenshots. [op]
+- **Don't let it defer to other agents.** Opus 5.6 sometimes stops when another agent objects, even without a good reason; one team of agents asked another for permission 61,435 times in a day. Add "Do independent thinking. Don't just blindly trust/obey other bots." to `CLAUDE.md`. [op]
 - **Give it a way to report problems.** A missing file, a dead credential or a tool that fails silently should come back as a report, not a workaround: "If you can't reach something you need or a test looks wrong, stop and tell me what's blocking you." Those reports also show you gaps in your setup. [lm] [lh]
 
 ### Cloud runs
@@ -266,7 +270,7 @@ Threads skip the repo's deny rules and hooks, so CI and review are what catch th
 
 ## Effort and model escalation
 
-Effort sets how many tokens the model spends per turn on thinking, text and tool calls. Opus 5.5 has low, medium, high and xhigh, plus max for a single session. [p]
+Effort sets how many tokens the model spends per turn on thinking, text and tool calls. Current Opus models have low, medium, high and xhigh, plus max for a single session. [p] Levels don't map across models, so retest yours after an upgrade. [op]
 
 **low** for mechanical work like renames; **medium** (the default) for well-scoped daily work; **high** when medium stalls, such as a fix that stops at one layer; **xhigh** and **max** only where you've measured a gain. [p]
 
@@ -373,6 +377,8 @@ Here's what needs to happen: 1. [Task and why]. It's done when [check]. 2. [Task
 
 Set up a cloud environment for this repo. Install the dependencies and run the tests as they are, without changing, mocking or skipping anything, because a failure tells us what's missing. Then add only the hosts we really use, setup-script commands, environment variables with test values, and a network secret for every API that needs a real key. If you can't change the environment from here, give me the list instead.
 
+Before you start, tell me in a sentence or two what you plan to do. While you work, give me a short update whenever you start a major new part of the work, change your plan, or launch something slow.
+
 Read-only: search the codebase and list every file that touches this feature, with one line on each. Don't edit anything.
 
 ## Quick exercise · Cadence, about 15 min
@@ -455,6 +461,7 @@ Before you call it done
 - **[wwil]** [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/), Simon Willison, Jun 2025. [web]
 - **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
 - **[mo]** [Harness, loop and graph: how to build AI agents that actually finish the job](../../notes/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md), Mori, Dec 2026
+- **[op]** [Getting the most out of Opus 5.6](../../notes/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md), Addy Osmani, Dec 2026
 
 **Gaps worth a note:** a measured comparison of one agent vs. several on the same task in your own repo; how to set a good spend limit for a solo developer; merging parallel branches in practice.
 

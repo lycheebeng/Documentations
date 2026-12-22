@@ -215,6 +215,10 @@ Your workflow note says the spec (a PRD) holds the **destination, user stories a
 
 Spend words only on what the agent can't learn by reading the repo: a meeting decision, how you deploy, why the task matters, what done means this time. Padding a brief with folder structure and conventions the agent would read anyway is an anti-pattern. [m] Give the goal, the guardrails, a clear definition of done and a way to check the work, rather than step-by-step instructions. [v]
 
+- **Give the picture, not a description of it.** A sketch, photo, screenshot or drawing is the spec and the thing to check against: "Here's my whiteboard sketch (inputs/sketch.jpg). Turn it into the working product, and let me see the sketch beside it." [op]
+- **Ask what doesn't match.** With several sources (drawings, documents, a bid sheet), add "Also tell me what in the drawings doesn't match up." You learn about the sources and see whether the agent really read them. In one test an older model read a 25 ft cornice as 15 ft. [op]
+- **Say which kind of result you want.** "This has to run at 60 frames a second on a laptop" and "take as long as you need for each frame" get two different builds; so do "quick and dirty first pass" and "people will see this". [op]
+
 Too specific and the agent follows your instructions even when it should change course; too vague and it falls back on "industry best practices" that may not fit. [u]
 
 ### Keep the file the single source of truth
@@ -434,6 +438,7 @@ Before you call the spec done
 - **[r]** [first-principles skill](../github_repositories/coding-like-engineer/first-principles-skill.md), repo note
 - **[ad]** [How I use Claude Code to build apps](../../notes/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md), Addy Osmani, Dec 2026
 - **[gi]** [How to get dangerously good with AI agents](../../notes/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md), Greg Isenberg, Dec 2026
+- **[op]** [Getting the most out of Opus 5.6](../../notes/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md), Addy Osmani, Dec 2026
 
 **Gaps worth a note:** an ADR template and examples from a real repo; a complete spec written with `to-spec` or `spec-driven-development`; how many assertions a validation contract needs for a small feature.
 
