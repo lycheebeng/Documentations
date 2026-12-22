@@ -211,7 +211,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Rebuild the SOP skill map
-        run: python3 skill-maps/sop-alternatives/build_map.py --no-check
+        run: |
+          python3 skill-maps/sop-alternatives/build_map.py --no-check
+          # index.html is rendered from model.json plus a build timestamp. If the model is the same,
+          # the only change is the timestamp: drop it, so no PR opens after every merged intake PR.
+          if git diff --quiet -- skill-maps/sop-alternatives/model.json; then
+            git checkout -- skill-maps/sop-alternatives/
+          fi
       - name: Open pull request (only if the map was stale)
         uses: peter-evans/create-pull-request@v7
         with:
