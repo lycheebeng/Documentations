@@ -46,6 +46,10 @@
    "name": "KnowifyLab",
    "url": "https://github.com/KnowifyLab"
   },
+  "MengTo": {
+   "name": "MengTo",
+   "url": "https://github.com/MengTo"
+  },
   "NousResearch": {
    "name": "NousResearch",
    "url": "https://github.com/NousResearch"
@@ -77,6 +81,10 @@
   "danyuchn": {
    "name": "danyuchn",
    "url": "https://github.com/danyuchn"
+  },
+  "gamedev-skills": {
+   "name": "gamedev-skills",
+   "url": "https://github.com/gamedev-skills"
   },
   "garrytan": {
    "name": "garrytan",
@@ -930,6 +938,34 @@
    ]
   },
   {
+   "author": "gamedev-skills",
+   "id": "s-prototype-fast-awesome-gamedev-agent-skills",
+   "label": "prototype-fast",
+   "kind": "external",
+   "origin": "gamedev-skills/awesome-gamedev-agent-skills",
+   "source": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/HEAD/skills/workflows/prototype-fast/SKILL.md",
+   "what": "Games only: a throwaway prototype to answer one question (usually \"is this fun?\"), or a vertical-slice scope.",
+   "when": "Partial fit for step 5 (Spec). Catalogue only, so install it first.",
+   "how": "From `gamedev-skills/awesome-gamedev-agent-skills`, **catalogue only**.",
+   "verbs": [
+    "partial"
+   ]
+  },
+  {
+   "author": "gamedev-skills",
+   "id": "s-game-docs-awesome-gamedev-agent-skills",
+   "label": "game-docs",
+   "kind": "external",
+   "origin": "gamedev-skills/awesome-gamedev-agent-skills",
+   "source": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/HEAD/skills/workflows/game-docs/SKILL.md",
+   "what": "Games only: a one-page design doc and feature notes, checked against the code.",
+   "when": "Partial fit for step 5 (Spec). Catalogue only, so install it first.",
+   "how": "From `gamedev-skills/awesome-gamedev-agent-skills`, **catalogue only**.",
+   "verbs": [
+    "partial"
+   ]
+  },
+  {
    "author": "addyosmani",
    "id": "s-planning-and-task-breakdown-agent-skills",
    "label": "planning-and-task-breakdown",
@@ -1520,6 +1556,20 @@
    ]
   },
   {
+   "author": "gamedev-skills",
+   "id": "s-game-loop-awesome-gamedev-agent-skills",
+   "label": "game-loop",
+   "kind": "external",
+   "origin": "gamedev-skills/awesome-gamedev-agent-skills",
+   "source": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/HEAD/skills/workflows/game-loop/SKILL.md",
+   "what": "Games only: builds a playable game from a short idea, then keeps playtesting and improving it.",
+   "when": "Partial fit for step 8 (Build). Catalogue only, so install it first.",
+   "how": "From `gamedev-skills/awesome-gamedev-agent-skills`, **catalogue only**.",
+   "verbs": [
+    "partial"
+   ]
+  },
+  {
    "author": "obra",
    "id": "s-verification-before-completion-superpowers",
    "label": "verification-before-completion",
@@ -1798,6 +1848,48 @@
    "how": "From `paperclipai/paperclip`, **catalogue only**.\n\nSimilar skills merged into this row: [test-value](https://github.com/tt-a1i/archify/blob/HEAD/.agents/skills/test-value/SKILL.md).",
    "verbs": [
     "weak"
+   ]
+  },
+  {
+   "author": "gamedev-skills",
+   "id": "s-web-game-playtest-awesome-gamedev-agent-skills",
+   "label": "web-game-playtest",
+   "kind": "external",
+   "origin": "gamedev-skills/awesome-gamedev-agent-skills",
+   "source": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/HEAD/skills/web-engines/web-game-playtest/SKILL.md",
+   "what": "Browser games only: plays through real inputs and proves it with screenshots, game state and console errors.",
+   "when": "Partial fit for step 9 (Prove it works). Catalogue only, so install it first.",
+   "how": "From `gamedev-skills/awesome-gamedev-agent-skills`, **catalogue only**.\n\nSimilar skills merged into this row: [test-playable-web-games](https://github.com/MengTo/Skills/blob/HEAD/agent-skills/game-development/test-playable-web-games/SKILL.md).",
+   "verbs": [
+    "partial"
+   ]
+  },
+  {
+   "author": "gamedev-skills",
+   "id": "s-godot-gdscript-headless-testing-awesome-gamedev-agent-skills",
+   "label": "godot-gdscript-headless-testing",
+   "kind": "external",
+   "origin": "gamedev-skills/awesome-gamedev-agent-skills",
+   "source": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/HEAD/skills/godot/godot-gdscript-headless-testing/SKILL.md",
+   "what": "Godot only: headless tests that exit non-zero on failure, for CI.",
+   "when": "Partial fit for step 9 (Prove it works). Catalogue only, so install it first.",
+   "how": "From `gamedev-skills/awesome-gamedev-agent-skills`, **catalogue only**.",
+   "verbs": [
+    "partial"
+   ]
+  },
+  {
+   "author": "MengTo",
+   "id": "s-iterate-until-verified-skills",
+   "label": "iterate-until-verified",
+   "kind": "external",
+   "origin": "MengTo/Skills",
+   "source": "https://github.com/MengTo/Skills/blob/HEAD/agent-skills/codex/iterate-until-verified/SKILL.md",
+   "what": "Loops with independent reviewers until stated quality gates pass; heavier than a single proof check.",
+   "when": "Partial fit for step 9 (Prove it works). Catalogue only, so install it first.",
+   "how": "From `MengTo/Skills`, **catalogue only**.\n\nSimilar skills merged into this row: [workflow-score-to-target](https://github.com/MengTo/Skills/blob/HEAD/agent-skills/workflow/workflow-score-to-target/SKILL.md), [audit-verify-explain-grade-5](https://github.com/MengTo/Skills/blob/HEAD/agent-skills/codex/audit-verify-explain-grade-5/SKILL.md).",
+   "verbs": [
+    "partial"
    ]
   },
   {
@@ -2319,6 +2411,34 @@
    "how": "From `thedotmack/claude-mem`, **catalogue only**.",
    "verbs": [
     "weak"
+   ]
+  },
+  {
+   "author": "MengTo",
+   "id": "s-workflow-ship-change-skills",
+   "label": "workflow-ship-change",
+   "kind": "external",
+   "origin": "MengTo/Skills",
+   "source": "https://github.com/MengTo/Skills/blob/HEAD/agent-skills/workflow/workflow-ship-change/SKILL.md",
+   "what": "The author's own ship routine: screenshots, changelog, tests, then pushes to main and publishes live. Read it before use.",
+   "when": "Partial fit for step 11 (Finish). Catalogue only, so install it first.",
+   "how": "From `MengTo/Skills`, **catalogue only**.",
+   "verbs": [
+    "partial"
+   ]
+  },
+  {
+   "author": "MengTo",
+   "id": "s-ship-web-games-skills",
+   "label": "ship-web-games",
+   "kind": "external",
+   "origin": "MengTo/Skills",
+   "source": "https://github.com/MengTo/Skills/blob/HEAD/agent-skills/game-development/ship-web-games/SKILL.md",
+   "what": "Games only: deploy or publish a release; does not finish a branch.",
+   "when": "Partial fit for step 11 (Finish). Catalogue only, so install it first.",
+   "how": "From `MengTo/Skills`, **catalogue only**.\n\nSimilar skills merged into this row: [itch-publish](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/HEAD/skills/workflows/itch-publish/SKILL.md), [steam-publish](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/HEAD/skills/workflows/steam-publish/SKILL.md).",
+   "verbs": [
+    "partial"
    ]
   },
   {
@@ -3567,7 +3687,9 @@
     "s-codebase-design-skills",
     "s-prototype-skills",
     "s-bmad-agent-pm-bmad-method",
-    "s-spec-miner-ecc"
+    "s-spec-miner-ecc",
+    "s-prototype-fast-awesome-gamedev-agent-skills",
+    "s-game-docs-awesome-gamedev-agent-skills"
    ],
    "containers": [
     {
@@ -3590,7 +3712,7 @@
     },
     {
      "id": "step-5-partial",
-     "label": "Partial fit (9)",
+     "label": "Partial fit (11)",
      "nodeIds": [
       "s-product-manager-claude-code-best-practice",
       "s-constraint-driven-development-agent-skills",
@@ -3600,7 +3722,9 @@
       "s-documentation-and-adrs-agent-skills",
       "s-codebase-design-skills",
       "s-prototype-skills",
-      "s-bmad-agent-pm-bmad-method"
+      "s-bmad-agent-pm-bmad-method",
+      "s-prototype-fast-awesome-gamedev-agent-skills",
+      "s-game-docs-awesome-gamedev-agent-skills"
      ]
     },
     {
@@ -3672,6 +3796,14 @@
      3,
      2
     ],
+    "s-prototype-fast-awesome-gamedev-agent-skills": [
+     3,
+     3
+    ],
+    "s-game-docs-awesome-gamedev-agent-skills": [
+     3,
+     4
+    ],
     "s-spec-miner-ecc": [
      4,
      0
@@ -3726,6 +3858,12 @@
     },
     "s-spec-miner-ecc": {
      "sublabel": "affaan-m/ECC"
+    },
+    "s-prototype-fast-awesome-gamedev-agent-skills": {
+     "sublabel": "gamedev-skills/awesome-gamedev-agent-skills"
+    },
+    "s-game-docs-awesome-gamedev-agent-skills": {
+     "sublabel": "gamedev-skills/awesome-gamedev-agent-skills"
     }
    }
   },
@@ -4064,7 +4202,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
@@ -4083,7 +4222,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
@@ -4102,7 +4242,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
@@ -4121,7 +4262,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
@@ -4140,18 +4282,19 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
      "id": "pr-4-5",
-     "label": "this page is fast, but I…",
+     "label": "Converting long documents…",
      "kind": "prompt",
-     "prompt": "this page is fast, but I think there's a 10x speedup we've missed. Go\nfind it. Don't change the core functionality of the app and show me\nthe before/after timings",
+     "prompt": "Converting long documents with this library is slow. Find out why. Measure it first, then fix the biggest cause. Keep a change only if it's clearly faster and every test still passes, and show me the times before and after.",
      "what": "A copy-ready prompt from **Handing off a task: define \"done\"** in the suggested prompts.",
-     "when": "a performance or quality goal. Give a number, a fence and ask for proof.",
+     "when": "something is slow, you don't know why, and you want only changes that measurably help.",
      "how": "Copy it from the Prompt tab, swap in your own nouns, and paste it into Claude.",
-     "sublabel": "a performance or quality…",
+     "sublabel": "something is slow, you…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#4-handing-off-a-task-define-done",
       "https://github.com/lycheebeng/Documentations/blob/main/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md",
@@ -4159,11 +4302,92 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
      "id": "pr-4-6",
+     "label": "Implement a strong chess…",
+     "kind": "prompt",
+     "prompt": "Implement a strong chess engine. The rules are in RULES.md in your workspace, and you have one hour, after which the workspace is scored as it stands.",
+     "what": "A copy-ready prompt from **Handing off a task: define \"done\"** in the suggested prompts.",
+     "when": "there's a score or a test to beat and a time budget, and you want the method left open.",
+     "how": "Copy it from the Prompt tab, swap in your own nouns, and paste it into Claude.",
+     "sublabel": "there's a score or a test…",
+     "source": [
+      "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#4-handing-off-a-task-define-done",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
+     ]
+    },
+    {
+     "id": "pr-4-7",
+     "label": "Also tell me what in [the…",
+     "kind": "prompt",
+     "prompt": "Also tell me what in [the drawings] doesn't match up.",
+     "what": "A copy-ready prompt from **Handing off a task: define \"done\"** in the suggested prompts. Square brackets are slots to fill in.",
+     "when": "you're giving it several sources, and want to surface conflicts and see that it read them.",
+     "how": "Copy it from the Prompt tab, swap in your own nouns, and paste it into Claude.",
+     "sublabel": "you're giving it several…",
+     "source": [
+      "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#4-handing-off-a-task-define-done",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
+     ]
+    },
+    {
+     "id": "pr-4-8",
+     "label": "Here's my whiteboard…",
+     "kind": "prompt",
+     "prompt": "Here's my whiteboard sketch ([path to sketch]). Turn it into the working product, and let me see the sketch beside it.",
+     "what": "A copy-ready prompt from **Handing off a task: define \"done\"** in the suggested prompts. Square brackets are slots to fill in.",
+     "when": "you have a sketch of what you want. Attach the image instead of describing it.",
+     "how": "Copy it from the Prompt tab, swap in your own nouns, and paste it into Claude.",
+     "sublabel": "you have a sketch of what…",
+     "source": [
+      "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#4-handing-off-a-task-define-done",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
+     ]
+    },
+    {
+     "id": "pr-4-9",
+     "label": "The screen shows a jigsaw…",
+     "kind": "prompt",
+     "prompt": "The screen shows a jigsaw puzzle of 144 pieces, lying loose on a table. Put it together, using the mouse. There is no picture of it to look at.\n\n- Drag a piece to move it.\n- Scroll over a piece to turn it: each scroll click turns it 15 degrees, down for clockwise, up for counterclockwise.\n- Two pieces that belong side by side click together when one is let go or turned within about a quarter of a piece's width of its place beside the other, and within 12 degrees of the same angle. From then on they move and turn as one. Pieces that don't belong side by side never click together.\n\nDo it the way a person would: the border first, then the parts you recognise, then fill in the rest. Any piece can be moved or turned again at any time, and the screen updates at once. Keep going until the whole picture is together. You can take up to 900 actions.",
+     "what": "A copy-ready prompt from **Handing off a task: define \"done\"** in the suggested prompts.",
+     "when": "the agent has to work an app with the mouse. Spell out the controls so it doesn't spend screenshots discovering them.",
+     "how": "Copy it from the Prompt tab, swap in your own nouns, and paste it into Claude.",
+     "sublabel": "the agent has to work an…",
+     "source": [
+      "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#4-handing-off-a-task-define-done",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
+     ]
+    },
+    {
+     "id": "pr-4-10",
      "label": "Build a [thing]. [What it…",
      "kind": "prompt",
      "prompt": "Build a [thing]. [What it should feel like.] It has to work on my phone. Play it yourself, then cut me a trailer.\n\nKeep in mind that I need this to have an incredibly high bar for detail and quality.",
@@ -4178,11 +4402,12 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
-     "id": "pr-4-7",
+     "id": "pr-4-11",
      "label": "Before any change, write…",
      "kind": "prompt",
      "prompt": "Before any change, write the contract:\ngoal, inputs, output, constraints, done_when.\nRead only the docs the map points to for this task.\nWrite decisions and dead ends to PROGRESS.md as you go.\nYou are not done until every done_when line has evidence\nfrom a command you ran, not from your own judgment.",
@@ -4197,11 +4422,12 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
-     "id": "pr-4-8",
+     "id": "pr-4-12",
      "label": "1. Write a test that…",
      "kind": "prompt",
      "prompt": "1. Write a test that fails on the current code. Run it. Show the red.\n2. Fix. Run the full suite.\n3. Report EXPECTED vs SAW for anything still red.\n4. Same result twice: stop and send me the contract,\n   what you tried and what you saw.\n5. Hard cap: 3 attempts.",
@@ -4216,11 +4442,12 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
-     "id": "pr-4-9",
+     "id": "pr-4-13",
      "label": "/goal [the condition that…",
      "kind": "prompt",
      "prompt": "/goal [the condition that must hold]. No edits to [the code that must stay] or the test. Print [the evidence] each round. Or stop after 25 turns.",
@@ -4235,11 +4462,12 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
-     "id": "pr-4-10",
+     "id": "pr-4-14",
      "label": "We're going to [the…",
      "kind": "prompt",
      "prompt": "We're going to [the change, and why]. Before we change any code, write the tests that tell us when it's done, and put them in [folder].\nFocus on what could look fine and still be wrong, like [what you're worried about]. Test real flows from the outside, so any good solution passes. Where the behavior has to stay the same, run generated inputs through today's code and save the results to compare against later.\nI'm going to read every test, so keep the set small. Show me which ones fail today and why, and then stop so I can review them.",
@@ -4254,11 +4482,12 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
-     "id": "pr-4-11",
+     "id": "pr-4-15",
      "label": "Here's what needs to…",
      "kind": "prompt",
      "prompt": "Here's what needs to happen:\n1. [Task and why]. It's done when [check].\n2. [Task and why]. It's done when [check]. It needs the first one, so wait until that's merged.\nPropose the threads and wait for my go-ahead. Run three at a time at most, and not two that touch the same files. If one reports back without the output of the check, send it back.",
@@ -4273,7 +4502,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     }
    ],
@@ -4289,7 +4519,11 @@
     "pr-4-8",
     "pr-4-9",
     "pr-4-10",
-    "pr-4-11"
+    "pr-4-11",
+    "pr-4-12",
+    "pr-4-13",
+    "pr-4-14",
+    "pr-4-15"
    ],
    "layout": {
     "pr-4-0": [
@@ -4339,6 +4573,22 @@
     "pr-4-11": [
      3,
      2
+    ],
+    "pr-4-12": [
+     0,
+     3
+    ],
+    "pr-4-13": [
+     1,
+     3
+    ],
+    "pr-4-14": [
+     2,
+     3
+    ],
+    "pr-4-15": [
+     3,
+     3
     ]
    },
    "edges": []
@@ -4358,7 +4608,7 @@
      "opensView": "step-5",
      "what": "The SOP uses `spec-driven-development`. Best installed alternative: `to-spec`. Best catalogue-only alternative: `intent-driven-development` (ECC), `spec` (gstack).",
      "when": "Swap when: The idea is already discussed in the chat, or you track work in an issue tracker.",
-     "how": "16 skills in the catalogue do this job: 1 SOP, 5 strong, 9 partial, 1 weak. Double-click to see them all."
+     "how": "18 skills in the catalogue do this job: 1 SOP, 5 strong, 11 partial, 1 weak. Double-click to see them all."
     },
     {
      "id": "st-6",
@@ -4391,12 +4641,12 @@
     {
      "id": "ps-4",
      "label": "Handing off a task",
-     "sublabel": "12 prompts",
+     "sublabel": "16 prompts",
      "kind": "prompt",
      "opensView": "prompts-4",
      "what": "Situation from the suggested prompts: **Handing off a task: define \"done\"**. The rule every note repeats: say **what done looks like**, **what must not change**, and **when to stop and ask**.",
-     "when": "any non-trivial task. A brief template that works for code or writing. The last line does the most work; a clear engineering task you want finished without check-ins; handing an issue to an agent that runs on its own (in the cloud or in a \"factory\" loop). Fence off what it must not touch, name the checks, and make it stop at a draft PR; a performance or quality goal. Give a number, a fence and ask for proof; you're starting something big and want a high bar. Ask it to use the result itself; you want the agent to write down the task as a contract and prove each line (a bug-fix loop); a goal that a second model should check each turn. Say what must not change, keep the test off limits, and have it print the evidence; before a big change, the tests come first. Review them yourself, then lock them with a deny rule so they can't be edited to pass; you're splitting a project into several threads.",
-     "how": "Double-click to open its 12 prompts. Each one has a Prompt tab with the full text and a copy button.",
+     "when": "any non-trivial task. A brief template that works for code or writing. The last line does the most work; a clear engineering task you want finished without check-ins; handing an issue to an agent that runs on its own (in the cloud or in a \"factory\" loop). Fence off what it must not touch, name the checks, and make it stop at a draft PR; a performance or quality goal. Give a number, a fence and ask for proof; something is slow, you don't know why, and you want only changes that measurably help; there's a score or a test to beat and a time budget, and you want the method left open; you're giving it several sources, and want to surface conflicts and see that it read them; you have a sketch of what you want. Attach the image instead of describing it; the agent has to work an app with the mouse. Spell out the controls so it doesn't spend screenshots discovering them; you're starting something big and want a high bar. Ask it to use the result itself; you want the agent to write down the task as a contract and prove each line (a bug-fix loop); a goal that a second model should check each turn. Say what must not change, keep the test off limits, and have it print the evidence; before a big change, the tests come first. Review them yourself, then lock them with a deny rule so they can't be edited to pass; you're splitting a project into several threads.",
+     "how": "Double-click to open its 16 prompts. Each one has a Prompt tab with the full text and a copy button.",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#4-handing-off-a-task-define-done",
       "https://github.com/lycheebeng/Documentations/blob/main/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md",
@@ -4404,7 +4654,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/Mori/2026-12-12-harness-loop-and-graph-how-to-build-ai-agents-that-actually-finish-the-job.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-08-27-do-you-need-a-software-factory.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     }
    ],
@@ -4427,7 +4678,7 @@
    "containers": [
     {
      "id": "specify-prompts",
-     "label": "Prompts (18)",
+     "label": "Prompts (22)",
      "nodeIds": [
       "ps-3",
       "ps-4"
@@ -4569,7 +4820,8 @@
     "s-test-engineer-agent-skills",
     "s-gateguard-ecc",
     "s-dyl-mode-plugins",
-    "s-captain-gstack"
+    "s-captain-gstack",
+    "s-game-loop-awesome-gamedev-agent-skills"
    ],
    "containers": [
     {
@@ -4595,7 +4847,7 @@
     },
     {
      "id": "step-8-partial",
-     "label": "Partial fit (11)",
+     "label": "Partial fit (12)",
      "nodeIds": [
       "s-dynamic-workflow-hermes-agent",
       "s-agent-cast-khazix-skills",
@@ -4607,7 +4859,8 @@
       "s-autonomous-loops-ecc",
       "s-test-engineer-agent-skills",
       "s-gateguard-ecc",
-      "s-dyl-mode-plugins"
+      "s-dyl-mode-plugins",
+      "s-game-loop-awesome-gamedev-agent-skills"
      ]
     },
     {
@@ -4699,6 +4952,10 @@
      4,
      4
     ],
+    "s-game-loop-awesome-gamedev-agent-skills": [
+     4,
+     5
+    ],
     "s-captain-gstack": [
      5,
      0
@@ -4768,6 +5025,9 @@
     },
     "s-captain-gstack": {
      "sublabel": "garrytan/gstack"
+    },
+    "s-game-loop-awesome-gamedev-agent-skills": {
+     "sublabel": "gamedev-skills/awesome-gamedev-agent-skills"
     }
    }
   },
@@ -4775,7 +5035,7 @@
    "id": "prompts-5",
    "parent": "build",
    "title": "Steering a long run",
-   "caption": "9 prompts. Click one to read and copy it.",
+   "caption": "11 prompts. Click one to read and copy it.",
    "nodes": [
     {
      "id": "pr-5-0",
@@ -4788,6 +5048,7 @@
      "sublabel": "you want it to keep working…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#5-steering-a-long-run",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md"
@@ -4804,6 +5065,7 @@
      "sublabel": "you want it to keep working…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#5-steering-a-long-run",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md"
@@ -4820,6 +5082,7 @@
      "sublabel": "the plan will meet…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#5-steering-a-long-run",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md"
@@ -4836,6 +5099,7 @@
      "sublabel": "the session is long enough…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#5-steering-a-long-run",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md"
@@ -4852,6 +5116,7 @@
      "sublabel": "it keeps going back over…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#5-steering-a-long-run",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md"
@@ -4868,6 +5133,7 @@
      "sublabel": "you want its reasoning, but…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#5-steering-a-long-run",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md"
@@ -4884,6 +5150,7 @@
      "sublabel": "you have several sessions…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#5-steering-a-long-run",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md"
@@ -4900,6 +5167,7 @@
      "sublabel": "you add something in the…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#5-steering-a-long-run",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md"
@@ -4916,6 +5184,41 @@
      "sublabel": "one part might get stuck…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#5-steering-a-long-run",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md"
+     ]
+    },
+    {
+     "id": "pr-5-9",
+     "label": "here's a picture of what…",
+     "kind": "prompt",
+     "prompt": "here's a picture of what I have, don't change anything that's not marked.",
+     "what": "A copy-ready prompt from **Steering a long run** in the suggested prompts.",
+     "when": "requirements change partway, and you have a marked-up picture of what should change.",
+     "how": "Copy it from the Prompt tab, swap in your own nouns, and paste it into Claude.",
+     "sublabel": "requirements change…",
+     "source": [
+      "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#5-steering-a-long-run",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md"
+     ]
+    },
+    {
+     "id": "pr-5-10",
+     "label": "Before you start, tell me…",
+     "kind": "prompt",
+     "prompt": "Before you start, tell me in a sentence or two what you plan to do. While you work, give me a short update whenever you start a major new part of the work, change your plan, or launch something slow.",
+     "what": "A copy-ready prompt from **Steering a long run** in the suggested prompts.",
+     "when": "a long task will leave the terminal quiet and you want to know what's happening.",
+     "how": "Copy it from the Prompt tab, swap in your own nouns, and paste it into Claude.",
+     "sublabel": "a long task will leave the…",
+     "source": [
+      "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#5-steering-a-long-run",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md"
@@ -4931,7 +5234,9 @@
     "pr-5-5",
     "pr-5-6",
     "pr-5-7",
-    "pr-5-8"
+    "pr-5-8",
+    "pr-5-9",
+    "pr-5-10"
    ],
    "layout": {
     "pr-5-0": [
@@ -4969,6 +5274,14 @@
     "pr-5-8": [
      0,
      2
+    ],
+    "pr-5-9": [
+     1,
+     2
+    ],
+    "pr-5-10": [
+     2,
+     2
     ]
    },
    "edges": []
@@ -4977,7 +5290,7 @@
    "id": "prompts-6",
    "parent": "build",
    "title": "Big or parallel work: subagents and workflows",
-   "caption": "5 prompts. Click one to read and copy it.",
+   "caption": "6 prompts. Click one to read and copy it.",
    "nodes": [
     {
      "id": "pr-6-0",
@@ -4990,6 +5303,7 @@
      "sublabel": "the same check has to run…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#6-big-or-parallel-work-subagents-and-workflows",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/field-notes/dynamic-workflows.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-06-02-a-harness-for-every-task-dynamic-workflows-in-claude-code.md"
@@ -5006,6 +5320,7 @@
      "sublabel": "you want bugs found and…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#6-big-or-parallel-work-subagents-and-workflows",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/field-notes/dynamic-workflows.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-06-02-a-harness-for-every-task-dynamic-workflows-in-claude-code.md"
@@ -5022,6 +5337,7 @@
      "sublabel": "a flaky test",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#6-big-or-parallel-work-subagents-and-workflows",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/field-notes/dynamic-workflows.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-06-02-a-harness-for-every-task-dynamic-workflows-in-claude-code.md"
@@ -5038,6 +5354,7 @@
      "sublabel": "a written claim needs to…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#6-big-or-parallel-work-subagents-and-workflows",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/field-notes/dynamic-workflows.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-06-02-a-harness-for-every-task-dynamic-workflows-in-claude-code.md"
@@ -5054,6 +5371,24 @@
      "sublabel": "a big sweep over files…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#6-big-or-parallel-work-subagents-and-workflows",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/field-notes/dynamic-workflows.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-06-02-a-harness-for-every-task-dynamic-workflows-in-claude-code.md"
+     ]
+    },
+    {
+     "id": "pr-6-5",
+     "label": "Do independent thinking…",
+     "kind": "prompt",
+     "prompt": "Do independent thinking. Don't just blindly trust/obey other bots.",
+     "what": "A copy-ready prompt from **Big or parallel work: subagents and workflows** in the suggested prompts.",
+     "when": "it works alongside other agents and stops whenever one objects. Put this line in CLAUDE.md.",
+     "how": "Copy it from the Prompt tab, swap in your own nouns, and paste it into Claude.",
+     "sublabel": "it works alongside other…",
+     "source": [
+      "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#6-big-or-parallel-work-subagents-and-workflows",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/field-notes/dynamic-workflows.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-06-02-a-harness-for-every-task-dynamic-workflows-in-claude-code.md"
@@ -5065,7 +5400,8 @@
     "pr-6-1",
     "pr-6-2",
     "pr-6-3",
-    "pr-6-4"
+    "pr-6-4",
+    "pr-6-5"
    ],
    "layout": {
     "pr-6-0": [
@@ -5086,6 +5422,10 @@
     ],
     "pr-6-4": [
      1,
+     1
+    ],
+    "pr-6-5": [
+     2,
      1
     ]
    },
@@ -5116,19 +5456,20 @@
      "opensView": "step-8",
      "what": "The SOP uses `subagent-driven-development`, `executing-plans`. Best installed alternative: `implement-spec`, `/poteto-mode`, `dispatching-parallel-agents`. Best catalogue-only alternative: `orch-pipeline` (ECC), `do` (claude-mem).",
      "when": "Swap when: Work comes from tickets, or you want one strict style for the whole run.",
-     "how": "21 skills in the catalogue do this job: 1 SOP, 8 strong, 11 partial, 1 weak. Double-click to see them all."
+     "how": "22 skills in the catalogue do this job: 1 SOP, 8 strong, 12 partial, 1 weak. Double-click to see them all."
     },
     {
      "id": "ps-5",
      "label": "Steering a long run",
-     "sublabel": "9 prompts",
+     "sublabel": "11 prompts",
      "kind": "prompt",
      "opensView": "prompts-5",
      "what": "Situation from the suggested prompts: **Steering a long run**.",
-     "when": "you want it to keep working without asking permission for every step, but still stop for anything risky; the plan will meet surprises, and you want a record of where it changed; the session is long enough to compact. Also name anything that must never change; it keeps going back over earlier answers; you want its reasoning, but short; you have several sessions running (in the desktop app, one session can read the others); you add something in the middle of a run and don't want it to start over; one part might get stuck, and you want the rest finished anyway.",
-     "how": "Double-click to open its 9 prompts. Each one has a Prompt tab with the full text and a copy button.",
+     "when": "you want it to keep working without asking permission for every step, but still stop for anything risky; the plan will meet surprises, and you want a record of where it changed; the session is long enough to compact. Also name anything that must never change; it keeps going back over earlier answers; you want its reasoning, but short; you have several sessions running (in the desktop app, one session can read the others); you add something in the middle of a run and don't want it to start over; one part might get stuck, and you want the rest finished anyway; requirements change partway, and you have a marked-up picture of what should change; a long task will leave the terminal quiet and you want to know what's happening.",
+     "how": "Double-click to open its 11 prompts. Each one has a Prompt tab with the full text and a copy button.",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#5-steering-a-long-run",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/X/AddyOsmani/2026-12-15-how-i-use-claude-code-to-build-apps.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md"
@@ -5137,14 +5478,15 @@
     {
      "id": "ps-6",
      "label": "Big or parallel work",
-     "sublabel": "5 prompts",
+     "sublabel": "6 prompts",
      "kind": "prompt",
      "opensView": "prompts-6",
      "what": "Situation from the suggested prompts: **Big or parallel work: subagents and workflows**.",
-     "when": "the same check has to run over many independent parts. Give each part to its own subagent, and check its evidence; you want bugs found and want no false alarms. Each finding goes to a second agent that tries to disprove it; a flaky test. Competing theories, until one survives; a written claim needs to match the code; a big sweep over files (this one fits this repo as is).",
-     "how": "Double-click to open its 5 prompts. Each one has a Prompt tab with the full text and a copy button.",
+     "when": "the same check has to run over many independent parts. Give each part to its own subagent, and check its evidence; you want bugs found and want no false alarms. Each finding goes to a second agent that tries to disprove it; a flaky test. Competing theories, until one survives; a written claim needs to match the code; a big sweep over files (this one fits this repo as is); it works alongside other agents and stops whenever one objects. Put this line in CLAUDE.md.",
+     "how": "Double-click to open its 6 prompts. Each one has a Prompt tab with the full text and a copy button.",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#6-big-or-parallel-work-subagents-and-workflows",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/field-notes/dynamic-workflows.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-06-02-a-harness-for-every-task-dynamic-workflows-in-claude-code.md"
@@ -5170,7 +5512,7 @@
    "containers": [
     {
      "id": "build-prompts",
-     "label": "Prompts (14)",
+     "label": "Prompts (17)",
      "nodeIds": [
       "ps-5",
       "ps-6"
@@ -5221,7 +5563,10 @@
     "s-explain-the-number-plugins",
     "s-test-collaboration-ecc",
     "s-loop-engineering-ai-agent-book",
-    "s-test-audit-paperclip"
+    "s-test-audit-paperclip",
+    "s-web-game-playtest-awesome-gamedev-agent-skills",
+    "s-godot-gdscript-headless-testing-awesome-gamedev-agent-skills",
+    "s-iterate-until-verified-skills"
    ],
    "containers": [
     {
@@ -5246,7 +5591,7 @@
     },
     {
      "id": "step-9-partial",
-     "label": "Partial fit (11)",
+     "label": "Partial fit (14)",
      "nodeIds": [
       "s-dogfood-hermes-agent",
       "s-create-verification-skill-plugins",
@@ -5258,7 +5603,10 @@
       "s-agent-self-evaluation-ecc",
       "s-explain-the-number-plugins",
       "s-test-collaboration-ecc",
-      "s-loop-engineering-ai-agent-book"
+      "s-loop-engineering-ai-agent-book",
+      "s-web-game-playtest-awesome-gamedev-agent-skills",
+      "s-godot-gdscript-headless-testing-awesome-gamedev-agent-skills",
+      "s-iterate-until-verified-skills"
      ]
     },
     {
@@ -5346,8 +5694,20 @@
      4,
      4
     ],
-    "s-test-audit-paperclip": [
+    "s-web-game-playtest-awesome-gamedev-agent-skills": [
+     4,
+     5
+    ],
+    "s-godot-gdscript-headless-testing-awesome-gamedev-agent-skills": [
      5,
+     0
+    ],
+    "s-iterate-until-verified-skills": [
+     5,
+     1
+    ],
+    "s-test-audit-paperclip": [
+     6,
      0
     ]
    },
@@ -5412,6 +5772,15 @@
     },
     "s-test-audit-paperclip": {
      "sublabel": "paperclipai/paperclip"
+    },
+    "s-web-game-playtest-awesome-gamedev-agent-skills": {
+     "sublabel": "gamedev-skills/awesome-gamedev-agent-skills"
+    },
+    "s-godot-gdscript-headless-testing-awesome-gamedev-agent-skills": {
+     "sublabel": "gamedev-skills/awesome-gamedev-agent-skills"
+    },
+    "s-iterate-until-verified-skills": {
+     "sublabel": "MengTo/Skills"
     }
    }
   },
@@ -5647,7 +6016,7 @@
    "id": "prompts-7",
    "parent": "check",
    "title": "Checking the work",
-   "caption": "5 prompts. Click one to read and copy it.",
+   "caption": "8 prompts. Click one to read and copy it.",
    "nodes": [
     {
      "id": "pr-7-0",
@@ -5660,6 +6029,7 @@
      "sublabel": "reviewing a branch, and you…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#7-checking-the-work",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-05-20-using-claude-code-the-unreasonable-effectiveness-of-html.md",
@@ -5678,6 +6048,7 @@
      "sublabel": "right before Claude opens a…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#7-checking-the-work",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-05-20-using-claude-code-the-unreasonable-effectiveness-of-html.md",
@@ -5696,6 +6067,7 @@
      "sublabel": "you need to review a PR in…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#7-checking-the-work",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-05-20-using-claude-code-the-unreasonable-effectiveness-of-html.md",
@@ -5714,6 +6086,7 @@
      "sublabel": "before you merge a long…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#7-checking-the-work",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-05-20-using-claude-code-the-unreasonable-effectiveness-of-html.md",
@@ -5732,6 +6105,64 @@
      "sublabel": "you want a reviewer that…",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#7-checking-the-work",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-05-20-using-claude-code-the-unreasonable-effectiveness-of-html.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md"
+     ]
+    },
+    {
+     "id": "pr-7-5",
+     "label": "Get a rough version…",
+     "kind": "prompt",
+     "prompt": "Get a rough version working end to end. Then spend most of your time looking at what you made and improving it. Render it, zoom in, and fix whatever looks worst. If it's interactive, play with it like I would.\n\nWhen you think you're done, treat that as your first draft. Have a fresh subagent critique it like a picky expert would, and then take another full pass. At the end, tell me what's still weak or what you couldn't check.",
+     "what": "A copy-ready prompt from **Checking the work** in the suggested prompts.",
+     "when": "people will see the result (a page, chart, game or 3D scene) and you can leave it running for hours.",
+     "how": "Copy it from the Prompt tab, swap in your own nouns, and paste it into Claude.",
+     "sublabel": "people will see the result…",
+     "source": [
+      "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#7-checking-the-work",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-05-20-using-claude-code-the-unreasonable-effectiveness-of-html.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md"
+     ]
+    },
+    {
+     "id": "pr-7-6",
+     "label": "This is lovely. Let's…",
+     "kind": "prompt",
+     "prompt": "This is lovely. Let's take it further.\n1. Make every crop look good enough to eat. Bigger, closer, glossy and ripe at harvest, so each one is obvious at a glance, even on a phone.\n2. Give each part of the season its own light and mood: frost and long shadows in late winter, blossom and a passing shower in spring, high bright sun in summer, gold and low light at the end. You should know the time of year before you read the number.\n3. Add a dozen little stories that move on as the weeks go by, the kind a child would go looking for.\n4. Cleared beds should look cared for, not dead.\n5. The panel on the left should look as finished as the picture.\nThen go through weeks 8 to 30 in order at full size. Fix anything crowded, clipped, floating or overlapping, and any two neighbouring weeks that look the same. Keep the facts, the formulas and the friendly messages working as they do now.",
+     "what": "A copy-ready prompt from **Checking the work** in the suggested prompts.",
+     "when": "the first version is good and you want a second round. Say exactly how to improve it, not just \"improve it\".",
+     "how": "Copy it from the Prompt tab, swap in your own nouns, and paste it into Claude.",
+     "sublabel": "the first version is good…",
+     "source": [
+      "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#7-checking-the-work",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-05-20-using-claude-code-the-unreasonable-effectiveness-of-html.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/article/2026-07-06-a-field-guide-to-claude-fable-finding-your-unknowns.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/X/GregIsenberg/2026-12-03-how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc.md"
+     ]
+    },
+    {
+     "id": "pr-7-7",
+     "label": "Run the tests for what…",
+     "kind": "prompt",
+     "prompt": "Run the tests for what you changed, once. Run the full suite once at the end.\nDon't benchmark, compare old and new, or re-run passing tests unless I ask.\nDo what I asked. If you notice other work worth doing, list it at the end and leave it alone.\nFor a bug that's hard to reproduce, or a risky change like a migration, check as much as you need to.",
+     "what": "A copy-ready prompt from **Checking the work** in the suggested prompts.",
+     "when": "it spends too long testing small changes. Put this in CLAUDE.md.",
+     "how": "Copy it from the Prompt tab, swap in your own nouns, and paste it into Claude.",
+     "sublabel": "it spends too long testing…",
+     "source": [
+      "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#7-checking-the-work",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-05-20-using-claude-code-the-unreasonable-effectiveness-of-html.md",
@@ -5745,7 +6176,10 @@
     "pr-7-1",
     "pr-7-2",
     "pr-7-3",
-    "pr-7-4"
+    "pr-7-4",
+    "pr-7-5",
+    "pr-7-6",
+    "pr-7-7"
    ],
    "layout": {
     "pr-7-0": [
@@ -5761,11 +6195,23 @@
      0
     ],
     "pr-7-3": [
+     3,
+     0
+    ],
+    "pr-7-4": [
      0,
      1
     ],
-    "pr-7-4": [
+    "pr-7-5": [
      1,
+     1
+    ],
+    "pr-7-6": [
+     2,
+     1
+    ],
+    "pr-7-7": [
+     3,
      1
     ]
    },
@@ -5792,7 +6238,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-08-unhobbling-agent-harnesses.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
@@ -5810,7 +6257,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-08-unhobbling-agent-harnesses.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
@@ -5828,7 +6276,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-08-unhobbling-agent-harnesses.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     }
    ],
@@ -5868,7 +6317,7 @@
      "opensView": "step-9",
      "what": "The SOP uses `verification-before-completion`. Best installed alternative: `principle-prove-it-works`, `webapp-testing`, `browser-testing-with-devtools`. Best catalogue-only alternative: `verification-loop` (ECC), `qa` (gstack).",
      "when": "Swap when: The change has a UI, or you want one build/type/lint/test/security pass.",
-     "how": "20 skills in the catalogue do this job: 1 SOP, 7 strong, 11 partial, 1 weak. Double-click to see them all."
+     "how": "23 skills in the catalogue do this job: 1 SOP, 7 strong, 14 partial, 1 weak. Double-click to see them all."
     },
     {
      "id": "st-10",
@@ -5883,14 +6332,15 @@
     {
      "id": "ps-7",
      "label": "Checking the work",
-     "sublabel": "5 prompts",
+     "sublabel": "8 prompts",
      "kind": "prompt",
      "opensView": "prompts-7",
      "what": "Situation from the suggested prompts: **Checking the work**.",
-     "when": "reviewing a branch, and you only want real problems; right before Claude opens a PR. A review in a separate context, then a second check of the findings; you need to review a PR in an area you don't know well; before you merge a long session's work, check that *you* understand it. Merge only after you pass; you want a reviewer that holds your standard, not its own.",
-     "how": "Double-click to open its 5 prompts. Each one has a Prompt tab with the full text and a copy button.",
+     "when": "reviewing a branch, and you only want real problems; right before Claude opens a PR. A review in a separate context, then a second check of the findings; you need to review a PR in an area you don't know well; before you merge a long session's work, check that *you* understand it. Merge only after you pass; you want a reviewer that holds your standard, not its own; people will see the result (a page, chart, game or 3D scene) and you can leave it running for hours; the first version is good and you want a second round. Say exactly how to improve it, not just \"improve it\"; it spends too long testing small changes. Put this in CLAUDE.md.",
+     "how": "Double-click to open its 8 prompts. Each one has a Prompt tab with the full text and a copy button.",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#7-checking-the-work",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-22-getting-the-most-out-of-opus-5-5.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-05-20-using-claude-code-the-unreasonable-effectiveness-of-html.md",
@@ -5913,7 +6363,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-08-unhobbling-agent-harnesses.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     }
    ],
@@ -5936,7 +6387,7 @@
    "containers": [
     {
      "id": "check-prompts",
-     "label": "Prompts (8)",
+     "label": "Prompts (11)",
      "nodeIds": [
       "ps-7",
       "ps-cmd-check"
@@ -5984,7 +6435,9 @@
     "s-handoff-skills",
     "s-gsd-complete-milestone-gsd-core",
     "s-prepare-paperclip-pr-paperclip",
-    "s-build-and-release-claude-mem"
+    "s-build-and-release-claude-mem",
+    "s-workflow-ship-change-skills",
+    "s-ship-web-games-skills"
    ],
    "containers": [
     {
@@ -6006,7 +6459,7 @@
     },
     {
      "id": "step-11-partial",
-     "label": "Partial fit (10)",
+     "label": "Partial fit (12)",
      "nodeIds": [
       "s-shipping-and-launch-agent-skills",
       "s-land-and-deploy-gstack",
@@ -6017,7 +6470,9 @@
       "s-neat-freak-khazix-skills",
       "s-retro-skills",
       "s-handoff-skills",
-      "s-gsd-complete-milestone-gsd-core"
+      "s-gsd-complete-milestone-gsd-core",
+      "s-workflow-ship-change-skills",
+      "s-ship-web-games-skills"
      ]
     },
     {
@@ -6090,6 +6545,14 @@
      3,
      3
     ],
+    "s-workflow-ship-change-skills": [
+     3,
+     4
+    ],
+    "s-ship-web-games-skills": [
+     3,
+     5
+    ],
     "s-prepare-paperclip-pr-paperclip": [
      4,
      0
@@ -6151,6 +6614,12 @@
     },
     "s-build-and-release-claude-mem": {
      "sublabel": "thedotmack/claude-mem"
+    },
+    "s-workflow-ship-change-skills": {
+     "sublabel": "MengTo/Skills"
+    },
+    "s-ship-web-games-skills": {
+     "sublabel": "MengTo/Skills"
     }
    }
   },
@@ -6228,7 +6697,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-08-unhobbling-agent-harnesses.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
@@ -6246,7 +6716,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-08-unhobbling-agent-harnesses.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     }
    ],
@@ -6281,7 +6752,7 @@
      "opensView": "step-11",
      "what": "The SOP uses `finishing-a-development-branch`. Best installed alternative: `pr` (mattpocock). Best catalogue-only alternative: `gstack-ship`, `prcheckloop` (Paperclip).",
      "when": "Swap when: You open a PR and want it written well, or driven until CI is green.",
-     "how": "17 skills in the catalogue do this job: 1 SOP, 4 strong, 10 partial, 2 weak. Double-click to see them all."
+     "how": "19 skills in the catalogue do this job: 1 SOP, 4 strong, 12 partial, 2 weak. Double-click to see them all."
     },
     {
      "id": "ps-8",
@@ -6313,7 +6784,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-08-unhobbling-agent-harnesses.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     }
    ],
@@ -7495,7 +7967,7 @@
    "id": "prompts-cmd-anytime",
    "parent": "anytime-prompts",
    "title": "Slash commands",
-   "caption": "5 prompts. Click one to read and copy it.",
+   "caption": "6 prompts. Click one to read and copy it.",
    "nodes": [
     {
      "id": "pr-cmd-anytime-0",
@@ -7512,7 +7984,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-08-unhobbling-agent-harnesses.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
@@ -7530,7 +8003,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-08-unhobbling-agent-harnesses.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
@@ -7548,7 +8022,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-08-unhobbling-agent-harnesses.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
@@ -7566,7 +8041,8 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-08-unhobbling-agent-harnesses.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     },
     {
@@ -7584,7 +8060,27 @@
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-08-unhobbling-agent-harnesses.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
+     ]
+    },
+    {
+     "id": "pr-cmd-anytime-5",
+     "label": "/doctor prompt-audit",
+     "kind": "prompt",
+     "prompt": "/doctor prompt-audit",
+     "what": "A copy-ready prompt from **Slash commands** in the suggested prompts.",
+     "when": "Find old writing rules in your CLAUDE.md.",
+     "how": "Copy it from the Prompt tab, swap in your own nouns, and paste it into Claude. Full entry: `/doctor prompt-audit`.",
+     "sublabel": "Find old writing rules in…",
+     "source": [
+      "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#slash-commands-the-notes-recommend",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-11-24-the-work-after-you-open-a-pr.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-08-unhobbling-agent-harnesses.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     }
    ],
@@ -7593,7 +8089,8 @@
     "pr-cmd-anytime-1",
     "pr-cmd-anytime-2",
     "pr-cmd-anytime-3",
-    "pr-cmd-anytime-4"
+    "pr-cmd-anytime-4",
+    "pr-cmd-anytime-5"
    ],
    "layout": {
     "pr-cmd-anytime-0": [
@@ -7614,6 +8111,10 @@
     ],
     "pr-cmd-anytime-4": [
      1,
+     1
+    ],
+    "pr-cmd-anytime-5": [
+     2,
      1
     ]
    },
@@ -7686,19 +8187,20 @@
     {
      "id": "ps-cmd-anytime",
      "label": "Slash commands",
-     "sublabel": "5 prompts",
+     "sublabel": "6 prompts",
      "kind": "prompt",
      "opensView": "prompts-cmd-anytime",
      "what": "Situation from the suggested prompts: **Slash commands**.",
-     "when": "See what your CLAUDE.md files cost in context; Write first-pass auto-mode rules; Audit a prompt or an agent harness you built; Build an eval, then improve against it; Set up a recurring cloud task.",
-     "how": "Double-click to open its 5 prompts. Each one has a Prompt tab with the full text and a copy button.",
+     "when": "See what your CLAUDE.md files cost in context; Write first-pass auto-mode rules; Audit a prompt or an agent harness you built; Build an eval, then improve against it; Set up a recurring cloud task; Find old writing rules in your CLAUDE.md.",
+     "how": "Double-click to open its 6 prompts. Each one has a Prompt tab with the full text and a copy button.",
      "source": [
       "https://github.com/lycheebeng/Documentations/blob/main/notes/prompts/suggested-prompts.md#slash-commands-the-notes-recommend",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-11-24-the-work-after-you-open-a-pr.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-16-rethinking-claude-code-best-practices.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-08-unhobbling-agent-harnesses.md",
       "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-09-28-automating-eval-design-and-hillclimbing.md",
-      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md"
+      "https://github.com/lycheebeng/Documentations/blob/main/notes_for_crash_course/12-when-to-use-skills.md",
+      "https://github.com/lycheebeng/Documentations/blob/main/claude/blog/2026-12-21-getting-the-most-out-of-opus-5-6.md"
      ]
     }
    ],
