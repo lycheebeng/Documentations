@@ -1,6 +1,6 @@
 # Prompt intake log
 
-One line per note checked by the `prompt-intake` skill (`.github/skills/prompt-intake/SKILL.md`), run by `.github/workflows/prompt-intake.yml` on every push to main that adds notes.
+One line per note checked by the `prompt-intake` skill (`.github/skills/prompt-intake/SKILL.md`), run by the prompt-intake job in `.github/workflows/pipeline.yml` on every push to main that adds notes.
 
 2026-12-19  all 115 notes in notes/  first full scan, ~90 candidates; see suggested-prompts.md "What was filtered out"
 2026-12-19  notes/X/AddyOsmani/2026-12-18-testing-for-coding-agents.md  found 2, added 1 (10) | dropped: "$100 order should cost $100, $101 → $90.90" is an example of a spec, not a prompt

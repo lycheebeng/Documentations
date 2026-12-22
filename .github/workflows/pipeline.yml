@@ -1,0 +1,225 @@
+# One pipeline for every automatic update in this repo. Map of what triggers what: docs/pipeline-map.html
+#
+#   trigger                                   job             opens PR on branch
+#   schedule Mon+Thu (new repos in star lists) star-sync       star-list-sync
+#   push to main that ADDS notes/**.md         prompt-intake   prompt-intake
+#                                              course-review   course-intake
+#   push to main that edits the SOP file or    skill-map       skill-map-rebuild
+#   suggested-prompts.md (by hand)
+#   "Run workflow" button                      the stage you pick (default: all)
+#
+# Every job ends in a pull request, never a commit to main. Merging one of those PRs does not start
+# another Claude job: their files are excluded below, or only reach skill-map, which then finds nothing to do.
+name: Repo pipeline
+
+on:
+  schedule:
+    - cron: "0 1 * * 1,4" # Mon + Thu, 01:00 UTC. GitHub has no "starred into a list" event, so it polls.
+  push:
+    branches: [main]
+    paths: # the last matching pattern wins
+      - "notes/**.md"
+      - "!notes/prompts/**" # prompt-intake's own output
+      - "notes/prompts/suggested-prompts.md"
+      - "github_repositories/SOP-skill-alternatives.md"
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Which stage to run
+        type: choice
+        default: all
+        options: [all, star-sync, prompt-intake, course-review, skill-map]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: repo-pipeline-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: plan (what changed?)
+    runs-on: ubuntu-latest
+    outputs:
+      star: ${{ steps.plan.outputs.star }}
+      notes: ${{ steps.plan.outputs.notes }}
+      map: ${{ steps.plan.outputs.map }}
+      added: ${{ steps.plan.outputs.added }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # need the push's "before" commit to diff against
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          STAGE: ${{ inputs.stage }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          star=false; notes=false; map=false; added=""
+          case "$EVENT" in
+            schedule) star=true ;;
+            workflow_dispatch)
+              # manual run: no file list, so the skills find their own material from their logs
+              [ "$STAGE" = all ] || [ "$STAGE" = star-sync ] && star=true
+              [ "$STAGE" = all ] || [ "$STAGE" = prompt-intake ] || [ "$STAGE" = course-review ] && notes=true
+              [ "$STAGE" = skill-map ] && map=true ;;
+            push)
+              if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+                added=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- 'notes/**.md' ':!notes/prompts/**' | tr '\n' ' ')
+                [ -n "$added" ] && notes=true
+                git diff --quiet "$BEFORE" "$GITHUB_SHA" -- github_repositories/SOP-skill-alternatives.md notes/prompts/suggested-prompts.md || map=true
+              else
+                notes=true; map=true # first push of a branch: let the skills look for themselves
+              fi ;;
+          esac
+          {
+            echo "star=$star"; echo "notes=$notes"; echo "map=$map"; echo "added=$added"
+          } | tee -a "$GITHUB_OUTPUT"
+          {
+            echo "### Stages this run"; echo
+            echo "| stage | runs |"; echo "|---|---|"
+            echo "| star-sync | $star |"
+            echo "| prompt-intake | $notes |"
+            echo "| course-review | $notes |"
+            echo "| skill-map | $map |"
+            echo; echo "New notes: ${added:-none listed}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  star-sync:
+    name: star-sync (new repos -> notes, SOP alternatives)
+    needs: plan
+    if: needs.plan.outputs.star == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Sync notes with star lists
+        run: python .github/scripts/sync_star_lists.py
+        env:
+          GH_TOKEN: ${{ secrets.STAR_LISTS_PAT }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      - name: Rebuild the SOP skill map (the SOP alternatives may have changed)
+        run: |
+          if ! git diff --quiet -- github_repositories/SOP-skill-alternatives.md; then
+            python3 skill-maps/sop-alternatives/build_map.py --no-check
+          fi
+      - name: Open pull request (only if something changed)
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: star-list-sync
+          delete-branch: true
+          commit-message: "Sync star list notes"
+          title: "Star list sync"
+          body: |
+            New or removed repos in the GitHub star lists.
+            See `github_repositories/sync-report.md` for the list.
+            Not covered here, do by hand: the skill-finder skill when a new list appears, and a `docs/JOURNAL.md` entry.
+          add-paths: |
+            github_repositories/**
+            skill-maps/sop-alternatives/**
+
+  prompt-intake:
+    name: prompt-intake (new notes -> suggested prompts)
+    needs: plan
+    if: needs.plan.outputs.notes == 'true' && (github.event_name != 'workflow_dispatch' || inputs.stage == 'all' || inputs.stage == 'prompt-intake')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Check new notes for prompts
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          FILES: ${{ needs.plan.outputs.added }}
+        run: |
+          claude -p "Follow .github/skills/prompt-intake/SKILL.md exactly. Notes to check: ${FILES:-none given, find them as the skill says}" \
+            --permission-mode acceptEdits --allowedTools "Read,Write,Edit,Glob,Grep,Bash(git log:*)"
+      - name: Rebuild the SOP skill map (new prompts go on its phase views)
+        run: |
+          if ! git diff --quiet -- notes/prompts/suggested-prompts.md; then
+            python3 skill-maps/sop-alternatives/build_map.py --no-check
+          fi
+      - name: Open pull request (only if something changed)
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: prompt-intake
+          delete-branch: true
+          commit-message: "Prompt intake: check new notes for suggested prompts"
+          title: "Prompt intake"
+          body: |
+            New notes were checked for suggested prompts.
+            See `notes/prompts/intake-log.md` for what was found, added and dropped.
+          add-paths: |
+            notes/prompts/**
+            skill-maps/sop-alternatives/**
+
+  course-review:
+    name: course-review (new notes -> course intake report)
+    needs: plan
+    if: needs.plan.outputs.notes == 'true' && (github.event_name != 'workflow_dispatch' || inputs.stage == 'all' || inputs.stage == 'course-review')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the skill reads git log since the last INTAKE-LOG.md date
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Review new material against the course (report only, no lesson edits)
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          FILES: ${{ needs.plan.outputs.added }}
+        run: |
+          claude -p "Follow the Review phase of .github/skills/course-intake/SKILL.md exactly. Do NOT do the Apply phase and do not edit any lesson HTML: nobody can approve items in this run, the report goes to a pull request. Notes just added: ${FILES:-none listed, find them as the skill says}. End without asking a question." \
+            --permission-mode acceptEdits \
+            --allowedTools "Read,Write,Edit,Glob,Grep,Task,Bash(python course/check_course.py:*),Bash(git log:*),Bash(sort:*)"
+      - name: Open pull request (only if something changed)
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: course-intake
+          delete-branch: true
+          commit-message: "Course intake: review new notes"
+          title: "Course intake review"
+          body: |
+            New notes were reviewed against the course. Nothing in the lessons has changed.
+            Read the newest report in `course/research/`, then tell Claude locally which items to apply
+            (the course-intake skill's Apply phase).
+          add-paths: |
+            course/research/**
+            course/note-map.md
+            course/INTAKE-LOG.md
+
+  skill-map:
+    name: skill-map (hand edits -> rebuilt SOP map)
+    needs: plan
+    if: needs.plan.outputs.map == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild the SOP skill map
+        run: python3 skill-maps/sop-alternatives/build_map.py --no-check
+      - name: Open pull request (only if the map was stale)
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: skill-map-rebuild
+          delete-branch: true
+          commit-message: "SOP skill map: rebuild from the edited sources"
+          title: "SOP skill map rebuild"
+          body: |
+            `SOP-skill-alternatives.md` or `suggested-prompts.md` changed on main without the map being rebuilt.
+          add-paths: |
+            skill-maps/sop-alternatives/**

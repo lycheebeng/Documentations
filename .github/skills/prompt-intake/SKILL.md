@@ -1,6 +1,6 @@
 ---
 name: prompt-intake
-description: Scan new notes in notes/ for suggested prompts, judge whether each is worth keeping, and add the good ones to notes/prompts/suggested-prompts.md under the right situation. Use when new notes were added and the user asks to check them for prompts, or /prompt-intake. The GitHub workflow prompt-intake.yml runs it on every push that adds notes.
+description: Scan new notes in notes/ for suggested prompts, judge whether each is worth keeping, and add the good ones to notes/prompts/suggested-prompts.md under the right situation. Use when new notes were added and the user asks to check them for prompts, or /prompt-intake. The prompt-intake job in .github/workflows/pipeline.yml runs it on every push that adds notes.
 ---
 
 # Prompt intake
