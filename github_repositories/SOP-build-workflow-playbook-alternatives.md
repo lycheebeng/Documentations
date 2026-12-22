@@ -132,6 +132,8 @@ Keep `/sharpen` for expert depth. The closest installed swap is `leader`.
 - `documentation-and-adrs` (installed) records the decisions.
 - `doc-coauthoring` (installed) co-writes any doc in stages.
 
+**For games** (awesome-gamedev-agent-skills, catalogue only): `prototype-fast` builds a throwaway prototype to answer one question, and `game-docs` writes a one-page design doc.
+
 ### 6. Plan (SOP: `writing-plans`)
 
 **`planning-and-task-breakdown`** (agent-skills, installed)
@@ -203,6 +205,7 @@ Keep `/sharpen` for expert depth. The closest installed swap is `leader`.
 - `arena` and `swarm` (pstack, installed) have several agents compete on one task.
 - `gan-style-harness` (ECC) loops a generator and an evaluator.
 - `autonomous-loops` (ECC) runs long unattended.
+- `game-loop` (awesome-gamedev-agent-skills, catalogue only) builds a playable game from a short idea and keeps playtesting it. Games only.
 
 ### 9. Prove it works (SOP: `verification-before-completion`)
 
@@ -214,6 +217,12 @@ Keep `/sharpen` for expert depth. The closest installed swap is `leader`.
 - **Swap or add when:** the change has a UI.
 - **Prompt:** `test the search box in the browser with misspelled names`
 - **You get:** real browser runs, through Playwright or Chrome DevTools, with screenshots and console output as evidence.
+
+**For games** (catalogue only): `web-game-playtest` (awesome-gamedev-agent-skills) and `test-playable-web-games` (MengTo/Skills) play a browser game through real inputs and collect evidence. `godot-gdscript-headless-testing` runs Godot tests in CI.
+
+**`iterate-until-verified`** (MengTo/Skills, catalogue only)
+- **What it does:** loops with subagents or independent reviewers until the quality gates you state pass.
+- **Use it when:** one proof check is not enough, for example search results must be judged against a reference list.
 
 **`create-verification-skill`** (pstack, installed)
 - **What it does:** writes a reusable verification skill for this project, so step 9 becomes one command.
@@ -279,6 +288,8 @@ Keep `/sharpen` for expert depth. The closest installed swap is `leader`.
 - `gstack-ship` runs tests, review, the version bump and the PR in one go. Follow it with `land-and-deploy` and `canary` to merge, deploy and watch production.
 - `prcheckloop` (Paperclip) loops until every PR check is green. `check-pr` also deals with review comments.
 - `babysit` (claude-mem) stays with the PR until it is clean.
+- `workflow-ship-change` (MengTo/Skills) is its author's ship routine. It pushes to main and publishes live, so read it before using it.
+- For games, `ship-web-games` (MengTo/Skills), `itch-publish` and `steam-publish` (awesome-gamedev-agent-skills) publish a release.
 
 **Also installed:** `shipping-and-launch` (agent-skills) is a pre-launch checklist with a staged rollout.
 

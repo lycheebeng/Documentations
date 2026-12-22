@@ -25,3 +25,7 @@
 | [shanraisshan/claude-code-best-practice](claude-code-best-practice.md) | A reference repo of Claude Code best practices: skills, subagents, commands, hooks, memory and settings, with working examples of each feature and tips from the… | 9 | 15 |
 | [NousResearch/hermes-agent](hermes-agent.md) | Nous Research's self-improving agent that lives on your server and talks to you over Telegram, Discord, Slack and more. It learns skills from experience and shi… | 185 | 0 |
 | [mksglu/context-mode](context-mode.md) | A local plugin that keeps bulky tool output out of the context window: commands run in a sandbox, raw output is indexed in SQLite FTS5, and only a short searchab… | 4 | 0 |
+| [hindsightai/hindsight](hindsight.md) | Long-term agent memory that aims to make agents learn: a server with retain, recall and reflect, an MCP server and coding-agent integrations. | 20 | 0 |
+| [mukul975/Anthropic-Cybersecurity-Skills](Anthropic-Cybersecurity-Skills.md) | A community library of cybersecurity skills (not from Anthropic) for forensics, detection, hunting, cloud, identity and authorized offensive testing. | 818 | 0 |
+| [RinDig/icm-architect](icm-architect.md) | Designs a process or restructures a folder or repo so that the folder structure itself is the agent architecture. | 1 | 0 |
+| [benchflow-ai/awesome-evals](awesome-evals.md) | An annotated library of resources for building and evaluating AI agents, with a runnable patterns playbook. | 0 | 0 |

@@ -19,3 +19,11 @@ Tools to improve notes.
 | [MiniMax-AI/minimax-code](minimax-code.md) | MiniMax's open-source coding harness `mcode`: TUI, headless exec, SDKs, multi-workline coordination, bring-your-own-key and subagents, with skills for office fi… | 49 | 4 |
 | [koala73/worldmonitor](worldmonitor.md) | A real-time global intelligence dashboard, API and MCP server: conflicts, chokepoints, vessels, military flights, markets, tariffs, sanctions, hazards and count… | 44 | 0 |
 | [langbot-app/LangBot](LangBot.md) | Puts AI agents into chat apps (Discord, Telegram, Slack, WeChat, QQ, Lark and more) with any model or a Dify/n8n/Coze app, plus knowledge bases, plugins, MCP an… | 13 | 0 |
+| [KKKKhazix/AIHOT](AIHOT.md) | A self-hosted website framework that collects from your sources, has an LLM pick and cluster hot topics, and publishes daily, weekly and monthly digests. | 0 | 0 |
+| [1jehuang/jcode](jcode.md) | A coding agent harness written in Rust for running many sessions in parallel with low memory use. | 1 | 0 |
+| [MengTo/Skills](Skills.md) | Meng To's skills for designers and builders: web design and motion, three.js and 3D, game development, procedural film, illustration, video editing and UI. | 310 | 0 |
+| [cayden970207/nb3-pixel-character-craft](nb3-pixel-character-craft.md) | Makes true-pixel 2D game character and pet sprite sheets with Nano Banana 3. | 1 | 0 |
+| [gamedev-skills/awesome-gamedev-agent-skills](awesome-gamedev-agent-skills.md) | 82 game development skills plus a router for Godot, Unity, Unreal, Bevy, Phaser, three.js, Roblox and more. | 83 | 0 |
+| [funsanity/Spine-AI-Generator](Spine-AI-Generator.md) | Splits one 2D character illustration into parts, rigs it and exports Spine resources for game engines. | 0 | 0 |
+| [EvoLinkAI/Awesome-Nano-Banana-3-use-cases-and-prompts-library](Awesome-Nano-Banana-3-use-cases-and-prompts-library.md) | Nano Banana 3 use cases and prompts, plus five skills for parallax sites, Live2D-style characters, 2.5D posters, shop images and relighting (via the paid EvoLink API). | 5 | 0 |
+| [patch-gg/pixelfx](pixelfx.md) | 244 pixel art effects written as code, with sprite sheet export and a skill for making new ones. | 1 | 0 |
